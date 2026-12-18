@@ -28,21 +28,29 @@ interface IndexResult {
   indexed: number;
   remaining: number;
   failed: string[];
+  failedIds: string[];
 }
 
 /** Runs the extraction in batches until every imported Drive file has its text stored. */
 async function indexAll(onProgress: (msg: string) => void): Promise<string> {
   let total = 0;
   const failed: string[] = [];
+  const skip: string[] = [];
   for (let round = 0; round < 40; round++) {
-    const res = await fetch("/api/admin/drive-index", { method: "POST", credentials: "same-origin" }).catch(() => null);
+    const res = await fetch("/api/admin/drive-index", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ skip }),
+    }).catch(() => null);
     const j = (await res?.json().catch(() => null)) as ApiResult<IndexResult> | null;
     if (!j) return "Network error";
     if (!j.ok) return j.error.message;
     total += j.data.indexed;
     failed.push(...j.data.failed);
+    skip.push(...j.data.failedIds);
     onProgress(`Read ${total} files so far, ${j.data.remaining} to go...`);
-    if (j.data.remaining === 0 || (j.data.indexed === 0 && j.data.failed.length >= j.data.remaining)) break;
+    if (j.data.remaining === 0) break;
   }
   return `Stored the text of ${total} files.${failed.length ? ` ${failed.length} could not be read: ${failed.slice(0, 3).join("; ")}` : ""}`;
 }

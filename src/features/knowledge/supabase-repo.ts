@@ -134,7 +134,14 @@ export function createSupabaseRepo(getClient: ClientFactory = createSessionClien
         page: c.page ?? null,
       }));
       for (let i = 0; i < rows.length; i += 200)
-        fail("addChunks", (await db.from("chunks").insert(rows.slice(i, i + 200))).error);
+        fail(
+          "addChunks",
+          (
+            await db
+              .from("chunks")
+              .upsert(rows.slice(i, i + 200), { onConflict: "asset_id,ord", ignoreDuplicates: true })
+          ).error,
+        );
     },
     async getChunks(ids) {
       if (!ids.length) return [];
