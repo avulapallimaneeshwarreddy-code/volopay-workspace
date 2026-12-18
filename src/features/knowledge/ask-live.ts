@@ -1,7 +1,7 @@
 import type { AskAnswer, AuthContext, Citation } from "@/contracts";
 import { liveDriveConfig, readDriveChunks, searchDrive } from "@/integrations/drive/live";
 import { groqAnswer } from "./llm/groq";
-import { indexOne, isStubChunk } from "./drive-index";
+import { isStubChunk } from "./drive-index";
 import { bm25, tokenize, type Hit } from "./search";
 import { searchWeb } from "./web";
 

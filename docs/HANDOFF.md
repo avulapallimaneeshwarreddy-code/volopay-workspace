@@ -83,6 +83,6 @@ Do not claim live discovery unless a search key is configured, do not claim emai
 
 ## Drive text stored in the library (branch feat/drive-index)
 
-- Drive-imported assets start with one catalogue chunk (title, path, link). `POST /api/admin/drive-index` (admin, session/RLS, batches of 10) reads each file via the service account and stores its text as chunks 1..40 (`repo.addChunks`). The Admin > Drive card has a "Read file text for Ask" button that loops until done. Ask also stores a file's text the first time it has to read it live.
+- Drive-imported assets start with one catalogue chunk (title, path, link). `POST /api/admin/drive-index` (admin, session/RLS, batches of 10) reads each file via the service account and stores its text as chunks 1..40 (`repo.addChunks`). The Admin > Drive card has a "Read file text for Ask" button that loops until done.
 - Anything that searches the library (Ask, Mail drafts, Decks) now finds that text. Needs `GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON`/`GOOGLE_DRIVE_ROOT_ID` in Production and the account as Viewer on the Shared Drive.
 - Not done: refreshing text of files changed in Drive after indexing (chunks are only added, no delete, because chunk delete RLS is unverified).
