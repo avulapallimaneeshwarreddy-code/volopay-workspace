@@ -10,6 +10,7 @@ import { Composer } from "./Composer";
 import { FieldsEditor } from "./FieldsEditor";
 import { NextActionEditor } from "./NextActionEditor";
 import { RepliesPanel } from "@/components/outreach/RepliesPanel";
+import { CompanyCards } from "./CompanyCard";
 import { useContacts } from "./useContacts";
 
 function Body({ request, reload }: { request: RequestRecord; reload: () => void }) {
@@ -40,12 +41,32 @@ function Body({ request, reload }: { request: RequestRecord; reload: () => void 
   const active = selected ?? contacts.contacts.find((r) => r.contact.id === selectedId)?.contact ?? null;
 
   return (
-    <div className="flex max-w-[1120px] flex-col gap-8">
+    <div className="flex flex-col gap-8">
+      <nav
+        aria-label="Steps"
+        className="sticky top-0 z-30 -mx-1 flex gap-1 overflow-x-auto rounded-full bg-white/90 p-1 shadow-sm ring-1 ring-black/5 backdrop-blur"
+      >
+        {[
+          ["#company-h", "Company"],
+          ["#contacts-h", "Contacts"],
+          ["#draft", "Draft"],
+          ["#followup", "Follow-up"],
+        ].map(([h, l]) => (
+          <a
+            key={h}
+            href={h}
+            className="whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium hover:bg-black/[0.06]"
+          >
+            {l}
+          </a>
+        ))}
+      </nav>
       <Card>
         <h2 className="mb-5 text-xl font-semibold tracking-tight text-ink">Request</h2>
         <FieldsEditor fields={fields} onChange={setFields} idPrefix="rd" />
         <p className="mt-2 text-xs text-muted">Changing the objective re-ranks the contacts below.</p>
       </Card>
+      <CompanyCards companies={fields.companies} />
       <section aria-labelledby="contacts-h">
         <h2 id="contacts-h" className="mb-2 text-xl font-semibold tracking-tight text-ink">
           Contacts
@@ -70,12 +91,16 @@ function Body({ request, reload }: { request: RequestRecord; reload: () => void 
           onSave={choose}
         />
       </section>
-      {active ? (
-        <Composer key={active.id} requestId={request.id} contact={active} desiredNextStep={fields.desiredNextStep} />
-      ) : (
-        <p className="text-sm text-muted">Choose a contact with &quot;Use in email&quot; to start a draft.</p>
-      )}
-      <NextActionEditor request={request} onSaved={reload} />
+      <div id="draft" className="scroll-mt-16">
+        {active ? (
+          <Composer key={active.id} requestId={request.id} contact={active} desiredNextStep={fields.desiredNextStep} />
+        ) : (
+          <p className="text-sm text-muted">Select a contact to start a draft.</p>
+        )}
+      </div>
+      <div id="followup" className="scroll-mt-16">
+        <NextActionEditor request={request} onSaved={reload} />
+      </div>
       {request.messages?.length ? (
         <Card>
           <h2 className="mb-2 text-xl font-semibold tracking-tight text-ink">Messages</h2>

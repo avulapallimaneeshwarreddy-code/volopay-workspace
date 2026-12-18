@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import type { Contact, Draft, SendResult } from "@/contracts";
 
 import { createDraft, sendEmail } from "@/components/lib/client";
+import { useStatus } from "@/components/lib/status";
 import { useFixtureUser } from "@/components/lib/user";
 import { Button, Card, ErrorNote, Field, Select, TextArea, TextInput } from "@/components/ui/primitives";
 import { DraftFacts } from "./DraftFacts";
@@ -26,6 +27,7 @@ export function Composer({
   desiredNextStep: string;
 }) {
   const user = useFixtureUser();
+  const testMode = useStatus()?.mailProvider === "test_sink";
   const [conversation, setConversation] = useState("");
   const [nextStep, setNextStep] = useState(desiredNextStep);
   const [draft, setDraft] = useState<DraftWithSources | null>(null);
@@ -151,6 +153,16 @@ export function Composer({
             <Field id="cp-body" label="Body">
               <TextArea id="cp-body" rows={10} value={draft.body} onChange={(e) => patch({ body: e.target.value })} />
             </Field>
+            {contact.verification !== "verified" ? (
+              <p role="note" className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                This contact is not verified. Check the person and address before sending.
+              </p>
+            ) : null}
+            {draft.body.trim().split(/\s+/).filter(Boolean).length > 120 ? (
+              <p role="note" className="text-xs text-amber-900">
+                Draft is over 120 words. Shorter emails get more replies.
+              </p>
+            ) : null}
             {attachment ? (
               <label className="flex items-start gap-2 text-sm">
                 <input
@@ -171,7 +183,13 @@ export function Composer({
                 {preview ? "Hide preview" : "Preview"}
               </Button>
               <Button disabled={!canSend} aria-busy={sending} onClick={send}>
-                {sending ? "Sending..." : result?.state === "send_uncertain" ? "Retry same send" : "Send email"}
+                {sending
+                  ? "Sending..."
+                  : result?.state === "send_uncertain"
+                    ? "Retry same send"
+                    : testMode
+                      ? "Send email (test sink, not delivered)"
+                      : "Send email"}
               </Button>
             </div>
             {preview ? (

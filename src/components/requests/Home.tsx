@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { getRequest, listAssets, listRequests, type RequestRecord } from "@/components/lib/client";
 import { useAsync } from "@/components/lib/useAsync";
 import { useFixtureUser } from "@/components/lib/user";
@@ -40,7 +40,17 @@ export function Home() {
   const router = useRouter();
   const [text, setText] = useState("");
   const { loading, data } = useAsync(() => loadProgress(user.email), `home-${user.key}`);
-  const go = () => router.push(`/requests/new?q=${encodeURIComponent(text.trim())}&extract=1`);
+  const textRef = useRef("");
+  const [micKey, setMicKey] = useState(0);
+  const setBoth = (t: string) => {
+    textRef.current = t;
+    setText(t);
+  };
+  const go = () => {
+    const q = (textRef.current || text).trim();
+    setMicKey((k) => k + 1); // remounting VoiceInput stops any live recording
+    router.push(`/requests/new?q=${encodeURIComponent(q)}&extract=1&auto=1`);
+  };
   const DONE = [...SENT, "closed", "lost", "archived"];
   const needs = (data?.rows ?? []).filter((r) => !DONE.includes(r.stage)).slice(0, 5);
   const label = (r: RequestRecord) => r.nextAction || r.fields.need || r.stage?.replaceAll("_", " ");
@@ -56,14 +66,14 @@ export function Home() {
             aria-label="What do you want to do?"
             rows={3}
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => setBoth(e.target.value)}
             placeholder="e.g. Find a commercial card network contact in India for AP > Cards"
           />
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button disabled={!text.trim()} onClick={go}>
               Go
             </Button>
-            <VoiceInput getText={() => text} onText={setText} onDone={() => {}} />
+            <VoiceInput key={micKey} getText={() => textRef.current} onText={setBoth} onDone={() => {}} />
           </div>
         </Card>
       </section>

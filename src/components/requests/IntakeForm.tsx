@@ -1,9 +1,9 @@
 "use client";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Contact, RequestFields } from "@/contracts";
 import { saveRequest } from "@/components/lib/client";
-import { AP_CARDS_EXAMPLE, extractRequest } from "@/components/lib/extract";
+import { extractRequest } from "@/components/lib/extract";
 import { Button, Card, ErrorNote, Field, FixtureNotice, PageHeader, TextArea } from "@/components/ui/primitives";
 import { ContactResults } from "./ContactResults";
 import { FieldsEditor } from "./FieldsEditor";
@@ -72,10 +72,17 @@ export function IntakeForm() {
     }
     setFields(next);
   };
-  const [searched, setSearched] = useState(false);
+  const [searched, setSearched] = useState(params.get("auto") === "1" && !!prefill.trim());
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const contacts = useContacts(fields, searched);
+  const autoRan = useRef(false);
+  useEffect(() => {
+    if (!searched || autoRan.current || !fields.need) return;
+    autoRan.current = true;
+    void contacts.run();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const persist = async (c: Contact | null, hash: string) => {
     setSaving(true);
@@ -116,9 +123,6 @@ export function IntakeForm() {
             <Button variant="secondary" disabled={!text.trim()} onClick={() => runExtract(text)}>
               Extract fields
             </Button>
-            <Button variant="secondary" onClick={() => updateText(AP_CARDS_EXAMPLE)}>
-              Use AP Cards example
-            </Button>
           </div>
         </Card>
         {
@@ -127,7 +131,7 @@ export function IntakeForm() {
               <span className="font-semibold text-ink">We understood: </span>
               {fields.need ? searchPlan(fields).summary.split(":")[0] : "type what you need above"}
             </p>
-            <details open={!!fields.need || undefined}>
+            <details>
               <summary className="cursor-pointer text-sm font-semibold text-ink">Edit details (optional)</summary>
               <div className="mt-4">
                 <FieldsEditor fields={fields} onChange={onControls} />

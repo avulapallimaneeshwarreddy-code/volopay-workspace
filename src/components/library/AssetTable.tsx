@@ -14,7 +14,8 @@ export function AssetTable({ assets }: { assets: Asset[] }) {
     const url = typeof res.data === "string" ? res.data : res.data.url;
     window.open(url, "_blank", "noopener,noreferrer");
   };
-  if (assets.length === 0) return <EmptyState title="No assets yet">Upload a file to get started.</EmptyState>;
+  if (assets.length === 0)
+    return <EmptyState title="No documents yet">Add a document above to get started.</EmptyState>;
   return (
     <div className="overflow-x-auto">
       {err ? <ErrorNote message={err} /> : null}

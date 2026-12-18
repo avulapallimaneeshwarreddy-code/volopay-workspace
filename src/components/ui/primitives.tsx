@@ -129,16 +129,18 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
-    <p role="status" className="text-sm text-muted">
-      {label}...
-    </p>
+    <div role="status" className="flex animate-pulse flex-col gap-3">
+      <span className="sr-only">{label}...</span>
+      <div className="h-5 w-1/3 rounded-full bg-black/[0.08]" />
+      <div className="h-24 rounded-2xl bg-black/[0.06]" />
+    </div>
   );
 }
 
 export function FixtureNotice({ show }: { show?: boolean }) {
   return show ? (
     <p className="mb-4 rounded-full bg-amber-50 px-4 py-1.5 text-xs text-amber-900">
-      Showing local fixture data because this API route is not available yet.
+      Sample data, not real contacts or documents.
     </p>
   ) : null;
 }

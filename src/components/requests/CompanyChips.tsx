@@ -34,7 +34,7 @@ export function CompanyChips({
             type="button"
             aria-label={`Remove ${c.name}`}
             onClick={() => onChange(value.filter((x) => x.name !== c.name))}
-            className="flex h-5 w-5 items-center justify-center rounded-full text-muted hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-brand-indigo"
+            className="flex h-6 w-6 items-center justify-center rounded-full text-muted hover:bg-black/10 focus-visible:outline-2 focus-visible:outline-brand-indigo"
           >
             ×
           </button>

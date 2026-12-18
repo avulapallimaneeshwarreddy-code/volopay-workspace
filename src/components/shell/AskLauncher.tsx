@@ -40,7 +40,7 @@ export function AskLauncher() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label="Ask Hercules"
-        className="fixed bottom-5 right-5 z-50 flex h-14 items-center gap-2 rounded-full bg-gradient-to-r from-brand-pink to-brand-indigo px-5 text-sm font-semibold text-white shadow-lg transition active:scale-95 md:right-6"
+        className="fixed bottom-5 right-5 z-50 flex h-14 items-center gap-2 rounded-full bg-gradient-to-r from-brand-pink to-brand-indigo px-5 text-sm font-semibold text-white shadow-lg transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:right-6"
       >
         <span aria-hidden>✦</span> Ask
       </button>
