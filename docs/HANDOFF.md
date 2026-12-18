@@ -72,3 +72,9 @@ Do not claim live discovery unless a search key is configured, do not claim emai
 - Drive needs `GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON` and `GOOGLE_DRIVE_ROOT_ID` (the shared drive id). Set `GOOGLE_DRIVE_IMPERSONATE=1` (domain-wide delegation, drive.readonly) so Drive applies each asker's own permissions; without it the service account's access applies to everyone in the workspace. Hits under Hiring/Performance/Meetings-style folders are dropped (same deny list as the import policy); unknown ancestry is dropped too.
 - Drive reads Docs, Slides, Sheets, txt, md, csv only for now (no PDF/docx). Web and Drive citations use `assetId` `web:n` / `drive:<id>` with external URLs (contracts untouched).
 - Untested live: Groq, Tavily, Drive.
+
+## Library page (branch feat/library)
+
+- Search over title, tags and note; file-type chips; list/grid toggle (Design opens as a grid with lazy thumbnails for image files). Upload is a button that opens a short form (file, title, optional description); tags, product, state and external approval sit under "More options".
+- Assets imported from Drive (tag `drive:<id>`) show "Open in Drive" instead of Download.
+- Descriptions are stored as a `note:` tag because the Asset contract has no description field; the UI hides `note:`/`drive:` tags.
