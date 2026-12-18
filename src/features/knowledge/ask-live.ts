@@ -1,6 +1,5 @@
 import type { AskAnswer, AuthContext, Citation } from "@/contracts";
-import { liveDriveConfig, searchDrive } from "@/integrations/drive/live";
-import { chunkText, textToPieces } from "./chunk";
+import { liveDriveConfig, readDriveChunks, searchDrive } from "@/integrations/drive/live";
 import { groqAnswer } from "./llm/groq";
 import { bm25, tokenize, type Hit } from "./search";
 import { searchWeb } from "./web";
@@ -25,7 +24,7 @@ async function drivePassages(ctx: AuthContext, question: string): Promise<Passag
     const files = await searchDrive(cfg, ctx.email, keywordsOf(question));
     const out: Passage[] = [];
     for (const f of files) {
-      const best = bm25(question, chunkText(f.id, textToPieces(f.text)))[0];
+      const best = bm25(question, f.chunks)[0];
       if (!best || best.coverage < 0.3) continue;
       out.push({
         title: f.name,
@@ -46,6 +45,44 @@ async function drivePassages(ctx: AuthContext, question: string): Promise<Passag
   }
 }
 
+/** For library files that came from Drive, reads their real text now (the catalogue only holds titles). */
+async function importedPassages(
+  ctx: AuthContext,
+  question: string,
+  hits: Hit[],
+  libraryCiteOf: (h: Hit) => Citation,
+): Promise<Passage[]> {
+  const cfg = liveDriveConfig();
+  if (!cfg) return [];
+  const seen = new Set<string>();
+  const targets = hits
+    .filter((h) => h.asset.tags.some((t) => t.startsWith("drive:")) && !seen.has(h.asset.id) && !!seen.add(h.asset.id))
+    .slice(0, 3);
+  const out = await Promise.all(
+    targets.map(async (h): Promise<Passage[]> => {
+      const driveId = h.asset.tags.find((t) => t.startsWith("drive:"))!.slice(6);
+      try {
+        const chunks = await readDriveChunks(cfg, ctx.email, {
+          id: driveId,
+          title: h.asset.title,
+          fileType: h.asset.fileType,
+        });
+        return bm25(question, chunks)
+          .slice(0, 2)
+          .map((b) => ({
+            title: h.asset.title,
+            text: b.chunk.text.slice(0, PASSAGE_CHARS),
+            cite: { ...libraryCiteOf(h), excerpt: b.chunk.text.slice(0, 320), page: b.chunk.page },
+          }));
+      } catch (err) {
+        console.warn("ask drive read failed:", err instanceof Error ? err.message : err);
+        return [];
+      }
+    }),
+  );
+  return out.flat();
+}
+
 /**
  * Answers from every permitted source at once: Library hits the caller may read, Shared Drive files
  * (the caller's own Drive permissions when impersonation is on), and live web results. Returns null
@@ -61,15 +98,22 @@ export async function askLive(
   webWanted: boolean,
   diag: { note?: string } = {},
 ): Promise<AskAnswer | null> {
-  const [drive, web] = scoped
-    ? [[], []]
-    : await Promise.all([drivePassages(ctx, question), webWanted ? searchWeb(question) : Promise.resolve([])]);
+  const [drive, web, imported] = await Promise.all([
+    scoped ? [] : drivePassages(ctx, question),
+    scoped || !webWanted ? [] : searchWeb(question),
+    importedPassages(ctx, question, strongLibrary, libraryCite),
+  ]);
+  const isDrive = (h: Hit) => h.asset.tags.some((t) => t.startsWith("drive:"));
   const passages: Passage[] = [
-    ...strongLibrary.slice(0, 4).map((h) => ({
-      title: h.asset.title,
-      text: h.chunk.text.slice(0, PASSAGE_CHARS),
-      cite: libraryCite(h),
-    })),
+    ...imported,
+    ...strongLibrary
+      .filter((h) => !isDrive(h))
+      .slice(0, 4)
+      .map((h) => ({
+        title: h.asset.title,
+        text: h.chunk.text.slice(0, PASSAGE_CHARS),
+        cite: libraryCite(h),
+      })),
     ...drive,
     ...web.slice(0, 4).map((w, i) => ({
       title: `${w.title} (web)`,
