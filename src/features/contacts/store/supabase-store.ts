@@ -42,23 +42,21 @@ export function createSupabaseStore(
         });
         byContact.set(e.contact_id, list);
       }
-      return rows.map(
-        (r): Contact => ({
-          id: r.id as string,
-          fullName: (r.full_name as string | null) ?? null,
-          designation: r.designation as string,
-          organization: r.organization as string,
-          brand: (r.brand as string | null) ?? undefined,
-          orgRoles: (r.org_roles as Contact["orgRoles"]) ?? [],
-          market: r.market as string,
-          capabilities: (r.capabilities as string[]) ?? [],
-          linkedinUrl: (r.linkedin_url as string | null) ?? null,
-          evidence: byContact.get(r.id as string) ?? [],
-          verification: r.verification as Contact["verification"],
-          source: "imported_list",
-          synthetic: false,
-        }),
-      );
+      return rows.map((r): Contact => ({
+        id: r.id as string,
+        fullName: (r.full_name as string | null) ?? null,
+        designation: r.designation as string,
+        organization: r.organization as string,
+        brand: (r.brand as string | null) ?? undefined,
+        orgRoles: (r.org_roles as Contact["orgRoles"]) ?? [],
+        market: r.market as string,
+        capabilities: (r.capabilities as string[]) ?? [],
+        linkedinUrl: (r.linkedin_url as string | null) ?? null,
+        evidence: byContact.get(r.id as string) ?? [],
+        verification: r.verification as Contact["verification"],
+        source: "imported_list",
+        synthetic: false,
+      }));
     },
     async insertMany(ctx, contacts) {
       if (contacts.length === 0) return;
