@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 import { STAGES, type AuthContext, type SendInput, type SendResult } from "@/contracts";
 import { getAssetCatalog } from "./assets";
 import { getMailProvider, MailDefiniteFailure } from "./mail";
+import { readMailConfig } from "./mail/config";
+import { assertRecipientAllowed, rateLimitActive, reserveSendSlot } from "./mail/safety";
 import { getRepo, type OutreachRepo } from "./repo";
 import { ServiceError, type StoredMessage } from "./types";
 
@@ -55,9 +57,13 @@ export async function sendEmail(ctx: AuthContext, input: SendInput): Promise<Sen
   if (!draft) throw new ServiceError("not_found", "Draft not found");
   if (draft.channel !== "email") throw new ServiceError("validation", "Only email drafts can be sent");
 
+  assertRecipientAllowed(input.to); // before claiming: a rejected recipient leaves the draft untouched
+
   // Re-checked on every real send, never trusted from the draft's earlier recommendation.
   const attachments = await loadAttachments(ctx, input.attachmentAssetIds);
 
+  // Rate limit before claiming so a refusal is a clean error and leaves the draft untouched.
+  const releaseSlot = rateLimitActive() ? reserveSendSlot(ctx.userId) : undefined;
   const claimed = await repo.claimForSend(ws, draft.id, {
     idempotencyKey: input.idempotencyKey,
     toAddress: input.to,
@@ -67,6 +73,7 @@ export async function sendEmail(ctx: AuthContext, input: SendInput): Promise<Sen
     attachmentAssetIds: input.attachmentAssetIds,
   });
   if (!claimed) {
+    releaseSlot?.();
     // Lost a race with the same key (double click) or the draft is already being/been sent.
     const again = await repo.getMessageByKey(ws, input.idempotencyKey);
     if (again) return replay(repo, ws, input.idempotencyKey, again);
@@ -82,7 +89,7 @@ export async function sendEmail(ctx: AuthContext, input: SendInput): Promise<Sen
     });
     const res = await Promise.race([
       provider.send({
-        from: process.env.MAIL_FROM ?? "outreach@volopay.test",
+        from: readMailConfig().from,
         to: input.to,
         subject: input.subject,
         text: input.body,
@@ -103,7 +110,7 @@ export async function sendEmail(ctx: AuthContext, input: SendInput): Promise<Sen
     // Definite failure => failed (user may retry with a new key). Anything else: outcome unknown,
     // so send_uncertain, which is never retried automatically.
     patch =
-      e instanceof MailDefiniteFailure
+      e instanceof ServiceError || e instanceof MailDefiniteFailure
         ? { state: "failed", providerAccepted: false, error: e.message }
         : {
             state: "send_uncertain",
@@ -112,6 +119,7 @@ export async function sendEmail(ctx: AuthContext, input: SendInput): Promise<Sen
           };
   }
 
+  if (patch.state === "failed") releaseSlot?.();
   const final = (await repo.updateMessage(ws, claimed.id, patch)) ?? { ...claimed, ...patch };
   await repo.addAudit({
     workspaceId: ws,
