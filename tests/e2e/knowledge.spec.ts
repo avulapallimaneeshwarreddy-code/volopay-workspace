@@ -6,8 +6,8 @@ import { listAssets } from "../helpers/api";
 test("product user asks a question and gets a cited answer", async ({ page, context, baseURL }) => {
   await loginAs(context, "product", baseURL);
   await page.goto("/ask");
-  await page.getByRole("textbox").first().fill("What is the card controls roadmap status?");
-  await page.getByRole("button", { name: /^ask/i }).click();
+  await page.locator("main").getByRole("textbox").first().fill("What is the card controls roadmap status?");
+  await page.locator("main").getByRole("button", { name: /^ask/i }).click();
   const citation = page.getByTestId("citation").first();
   await expect(citation).toBeVisible();
   await expect(citation).not.toBeEmpty();

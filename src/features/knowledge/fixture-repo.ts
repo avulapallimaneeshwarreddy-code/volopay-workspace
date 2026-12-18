@@ -64,6 +64,10 @@ export function createFixtureRepo(dir: string | null): KnowledgeRepo {
       files.set(asset.id, f);
       persist();
     },
+    async addChunks(_ws, assetId, cs) {
+      chunks.set(assetId, [...(chunks.get(assetId) ?? []), ...cs]);
+      persist();
+    },
     async getChunks(ids) {
       return ids.flatMap((id) => chunks.get(id) ?? []);
     },

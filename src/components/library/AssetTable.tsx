@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Asset } from "@/contracts";
 import { getDownloadUrl } from "@/components/lib/client";
 import { Badge, Button, EmptyState, ErrorNote } from "@/components/ui/primitives";
+import { driveUrl, noteOf, visibleTags } from "./assetMeta";
 
 export function AssetTable({ assets }: { assets: Asset[] }) {
   const [err, setErr] = useState<string>();
@@ -46,11 +47,12 @@ export function AssetTable({ assets }: { assets: Asset[] }) {
             <tr key={a.id} className="border-t border-hairline transition-colors hover:bg-black/[0.02]">
               <td className="px-4 py-4 font-medium">
                 {a.title} <span className="text-xs font-normal text-muted">rev {a.revision}</span>
+                {noteOf(a) ? <div className="text-xs font-normal text-muted">{noteOf(a)}</div> : null}
               </td>
               <td className="px-4 py-3 font-medium">{a.fileType}</td>
               <td className="px-4 py-3 font-medium">
                 <span className="flex flex-wrap gap-1">
-                  {a.tags.map((t) => (
+                  {visibleTags(a).map((t) => (
                     <Badge key={t}>{t}</Badge>
                   ))}
                 </span>
@@ -64,9 +66,21 @@ export function AssetTable({ assets }: { assets: Asset[] }) {
                 </Badge>
               </td>
               <td className="px-4 py-4">
-                <Button variant="ghost" onClick={() => download(a)} aria-label={`Download ${a.title}`}>
-                  Download
-                </Button>
+                {driveUrl(a) ? (
+                  <a
+                    href={driveUrl(a)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open ${a.title} in Drive`}
+                    className="text-sm font-medium text-brand-indigo underline decoration-black/20 underline-offset-4 hover:decoration-current"
+                  >
+                    Open in Drive
+                  </a>
+                ) : (
+                  <Button variant="ghost" onClick={() => download(a)} aria-label={`Download ${a.title}`}>
+                    Download
+                  </Button>
+                )}
               </td>
             </tr>
           ))}

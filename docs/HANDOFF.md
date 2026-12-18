@@ -4,7 +4,7 @@ Hercules is an internal Volopay tool: request, live-searched or reviewed contact
 
 ## Current state (update this after every change)
 
-- Last updated: 2026-12-18 evening IST. `main` includes the Apple-style UI branch (`ui/apple-polish`, already merged).
+- Last updated: 2026-12-18 night IST. App sections now: Requests, Mail (email + LinkedIn note), Library, Ask, Builder, Settings. The Contacts page and Home were removed (live search stays inside Requests; contacts import/list API routes remain but have no UI). Mail drafts use the shared Groq client (`src/lib/groq.ts`: `GROQ_API_KEY`, `GROQ_API_KEY_2` fallback, model discovery); admin health check at `/api/health/ai`. Previous note: `main` includes the Apple-style UI branch (`ui/apple-polish`, already merged).
 - Login: one field, work email, emailed sign-in link, @volopay.co only (database trigger plus app check). Needs Supabase dashboard Site URL and Redirect URL set to the live URL and `/auth/callback`; not yet confirmed by the owner.
 - Live contact search: `SEARCH_PROVIDER=tavily` and key set in Vercel; verified 2026-12-18 against real Tavily responses (branch `agent/tavily-verify`): Tavily often returns the profile URL as the title with `# Name / Headline: ... at Company / Current role:` in the content, and titles like `Name - Title at Company`; the parser now handles both. Recall is still modest (0 to 1 strong candidates per company in 6 trials, e.g. Razorpay 1, Freshworks 1, Zoho 1, Zerodha/Infosys/Swiggy 0); precision is deliberately strict (employer must be in the headline).
 - Real email: Gmail SMTP configured in Vercel (allowlist gmail.com); one test send from Settings, Email test, still to be confirmed by the owner.
@@ -15,6 +15,8 @@ Hercules is an internal Volopay tool: request, live-searched or reviewed contact
 - Test scripts (account B, 2026-12-18): `supabase/tests/run.sh` passes again (seed order fixed, `seed_knowledge.sql` loaded, checks keyed to current seed ids, artifact and `inbound_replies` checks added). Live scripts and `SUPABASE_TEST=1` tests no longer hardcode the demo password: set `DEMO_USER_PASSWORD` to the current one (it was randomised on the live project, so the owner must reset the @volopay.test demo users to a known password in Supabase first). API tests honour `OUTREACH_DATA_DIR`. Verified locally: unit 123, API 29, e2e 18 (`PW_CHROME=/usr/bin/google-chrome`), policy tests all pass. Live runs not done (no Supabase access from this sandbox).
 - Drive import (account B, 2026-12-18): Settings, "Import from Google Drive". An admin pastes folder links, previews and imports. Only partnership/product collateral is taken; hiring, meetings, performance, pay and people-data folders or names are skipped (deny wins). Files land as `planned`, never approved for external use, tagged `drive:<id>`; re-imports are skipped, and updating a changed file is not built. Auth is a Google service account (`GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON`, read-only scope), so the owner only shares the chosen folders with its email, with no personal sign-in. Tested with a synthetic tree in fixture mode; not yet run against real Drive.
 - Google sign-in: not built.
+
+- Mail (2026-12-18): `/mail` (compose, AI draft grounded in approved live Product assets, preview, send through the SMTP pipeline with allowlist, hourly limit and audit) and `/mail/linkedin` (profile screenshots or pasted text to name/company/role via Groq vision, note filled from a template saved in the browser). Routes `POST /api/mail/{draft,send,profile,note}`. Not yet tested against live Groq or real SMTP.
 
 ## Where things are
 
@@ -72,3 +74,15 @@ Do not claim live discovery unless a search key is configured, do not claim emai
 - Drive needs `GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON` and `GOOGLE_DRIVE_ROOT_ID` (the shared drive id). Set `GOOGLE_DRIVE_IMPERSONATE=1` (domain-wide delegation, drive.readonly) so Drive applies each asker's own permissions; without it the service account's access applies to everyone in the workspace. Hits under Hiring/Performance/Meetings-style folders are dropped (same deny list as the import policy); unknown ancestry is dropped too.
 - Drive reads Docs, Slides, Sheets, txt, md, csv only for now (no PDF/docx). Web and Drive citations use `assetId` `web:n` / `drive:<id>` with external URLs (contracts untouched).
 - Untested live: Groq, Tavily, Drive.
+
+## Library page (branch feat/library)
+
+- Search over title, tags and note; file-type chips; list/grid toggle (Design opens as a grid with lazy thumbnails for image files). Upload is a button that opens a short form (file, title, optional description); tags, product, state and external approval sit under "More options".
+- Assets imported from Drive (tag `drive:<id>`) show "Open in Drive" instead of Download.
+- Descriptions are stored as a `note:` tag because the Asset contract has no description field; the UI hides `note:`/`drive:` tags.
+
+## Drive text stored in the library (branch feat/drive-index)
+
+- Drive-imported assets start with one catalogue chunk (title, path, link). `POST /api/admin/drive-index` (admin, session/RLS, batches of 10) reads each file via the service account and stores its text as chunks 1..40 (`repo.addChunks`). The Admin > Drive card has a "Read file text for Ask" button that loops until done. Ask also stores a file's text the first time it has to read it live.
+- Anything that searches the library (Ask, Mail drafts, Decks) now finds that text. Needs `GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON`/`GOOGLE_DRIVE_ROOT_ID` in Production and the account as Viewer on the Shared Drive.
+- Not done: refreshing text of files changed in Drive after indexing (chunks are only added, no delete, because chunk delete RLS is unverified).

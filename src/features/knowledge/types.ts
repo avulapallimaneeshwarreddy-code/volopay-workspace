@@ -37,6 +37,8 @@ export interface KnowledgeRepo {
   getAsset(workspaceId: string, id: string): Promise<StoredAsset | null>;
   insertAsset(asset: StoredAsset, chunks: Chunk[], file: StoredFile): Promise<void>;
   getChunks(assetIds: string[]): Promise<Chunk[]>;
+  /** Adds chunks to an existing asset (used to attach text extracted later, e.g. from Drive). */
+  addChunks(workspaceId: string, assetId: string, chunks: Chunk[]): Promise<void>;
   getFile(assetId: string): Promise<StoredFile | null>;
   /** Backend-issued short-lived URL (Supabase storage). Fixture repo returns null; we sign our own token. */
   createSignedUrl(assetId: string, ttlSeconds: number): Promise<string | null>;

@@ -1,10 +1,7 @@
 "use client";
 import { useState } from "react";
 import { MailTabs } from "./MailTabs";
-
-const input =
-  "mt-1.5 w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none";
-const btn = "rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50";
+import { Banner, Card, Field, inputCls, PageShell, primaryBtn } from "./ui";
 
 interface Result<T> {
   ok: boolean;
@@ -21,7 +18,7 @@ export function MailComposer() {
   const [body, setBody] = useState("");
   const [drafted, setDrafted] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ kind: "ok" | "err" | "info"; text: string } | null>(null);
 
   async function draft() {
     setBusy(true);
@@ -39,7 +36,7 @@ export function MailComposer() {
       setDrafted(true);
       if (j.data.source === "template")
         setMsg({
-          kind: "ok",
+          kind: "info",
           text: `AI is unavailable (${j.data.aiError ?? "unknown"}); used a basic template. Edit below.`,
         });
     } catch (e) {
@@ -71,68 +68,69 @@ export function MailComposer() {
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-2">
-      <section className="space-y-5">
-        <MailTabs active="email" />
-        <label className="block text-sm font-medium text-neutral-700">
-          To
-          <input
-            className={input}
-            type="email"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            placeholder="name@company.com"
-          />
-        </label>
-        <label className="block text-sm font-medium text-neutral-700">
-          Context (what is this email about?)
-          <textarea className={input} rows={5} value={context} onChange={(e) => setContext(e.target.value)} />
-        </label>
-        <label className="block text-sm font-medium text-neutral-700">
-          Notes (tone, ask, anything to include)
-          <textarea className={input} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
-        </label>
-        <label className="block text-sm font-medium text-neutral-700">
-          Attachments
-          <input className={input} type="file" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
-        </label>
-        <button className={`${btn} bg-neutral-900 text-white`} disabled={busy || !context.trim()} onClick={draft}>
-          {busy ? "Working…" : "Draft with AI"}
-        </button>
-      </section>
-      <section className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5">
-        <h2 className="text-base font-semibold text-neutral-900">Preview</h2>
-        {drafted ? (
-          <>
+    <PageShell title="Mail" tabs={<MailTabs active="email" />}>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Card title="Compose">
+          <Field label="To">
             <input
-              className={input}
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              aria-label="Subject"
+              className={inputCls}
+              type="email"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              placeholder="name@company.com"
             />
+          </Field>
+          <Field label="Context" hint="What is this email about?">
             <textarea
-              className={input}
-              rows={14}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              aria-label="Body"
+              className={inputCls}
+              rows={5}
+              value={context}
+              onChange={(e) => setContext(e.target.value)}
+              placeholder="e.g. Intro to Volopay AR automation for a finance advisory firm"
             />
-            {files.length > 0 && (
-              <p className="text-xs text-neutral-500">Attached: {files.map((f) => f.name).join(", ")}</p>
-            )}
-            <button
-              className={`${btn} bg-blue-600 text-white`}
-              disabled={busy || !to || !subject || !body}
-              onClick={send}
-            >
-              Send
-            </button>
-          </>
-        ) : (
-          <p className="text-sm text-neutral-400">Your draft will appear here for review before sending.</p>
-        )}
-        {msg && <p className={`text-sm ${msg.kind === "ok" ? "text-green-700" : "text-red-600"}`}>{msg.text}</p>}
-      </section>
-    </div>
+          </Field>
+          <Field label="Notes" hint="Tone, the ask, anything to include">
+            <textarea className={inputCls} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </Field>
+          <Field label="Attachments">
+            <input
+              className={`${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-sm`}
+              type="file"
+              multiple
+              onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
+            />
+          </Field>
+          <button className={primaryBtn} disabled={busy || !context.trim()} onClick={draft}>
+            {busy ? "Working…" : drafted ? "Redraft with AI" : "Draft with AI"}
+          </button>
+        </Card>
+        <Card title="Preview">
+          {drafted ? (
+            <>
+              <Field label="Subject">
+                <input className={inputCls} value={subject} onChange={(e) => setSubject(e.target.value)} />
+              </Field>
+              <Field label="Message">
+                <textarea className={inputCls} rows={14} value={body} onChange={(e) => setBody(e.target.value)} />
+              </Field>
+              {files.length > 0 && (
+                <p className="text-xs text-neutral-500">Attached: {files.map((f) => f.name).join(", ")}</p>
+              )}
+              <div className="flex items-center justify-between gap-3">
+                <span className="truncate text-sm text-neutral-500">To: {to || "add a recipient"}</span>
+                <button className={primaryBtn} disabled={busy || !to || !subject || !body} onClick={send}>
+                  Send email
+                </button>
+              </div>
+            </>
+          ) : (
+            <p className="rounded-xl border border-dashed border-neutral-300 px-4 py-12 text-center text-sm text-neutral-500">
+              Your draft will appear here for review before sending.
+            </p>
+          )}
+          {msg && <Banner kind={msg.kind}>{msg.text}</Banner>}
+        </Card>
+      </div>
+    </PageShell>
   );
 }

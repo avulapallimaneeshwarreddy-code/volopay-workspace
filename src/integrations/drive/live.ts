@@ -1,3 +1,6 @@
+import type { Chunk } from "@/features/knowledge/types";
+import { chunkText, textToPieces } from "@/features/knowledge/chunk";
+import { extractChunks } from "@/features/knowledge/extract";
 import { accessToken, readServiceAccount } from "./auth";
 import { classifyPath } from "./policy";
 import { FOLDER_MIME } from "./types";
@@ -9,7 +12,7 @@ const TEXT_EXPORT: Record<string, string> = {
   "application/vnd.google-apps.presentation": "text/plain",
   "application/vnd.google-apps.spreadsheet": "text/csv",
 };
-const FILE_EXT = /\.(txt|md|csv)$/i;
+const FILE_EXT = /\.(txt|md|csv|pdf|docx)$/i;
 const MAX_BYTES = 2 * 1024 * 1024;
 const MAX_DEPTH = 8;
 
@@ -19,7 +22,7 @@ export interface LiveDriveFile {
   name: string;
   path: string;
   url: string;
-  text: string;
+  chunks: Chunk[];
 }
 
 export interface LiveDriveConfig {
@@ -96,19 +99,13 @@ export async function searchDrive(
     // Unknown ancestry is treated as excluded: never guess that a file is outside a private folder.
     if (!dirs || "skip" in classifyDenyOnly([...dirs, f.name])) continue;
     try {
-      const id = encodeURIComponent(f.id);
-      const res = await get(
-        exportAs
-          ? `${API}/files/${id}/export?mimeType=${encodeURIComponent(exportAs)}`
-          : `${API}/files/${id}?alt=media&supportsAllDrives=true`,
-      );
-      const text = (await res.text()).slice(0, MAX_BYTES);
+      const chunks = await fetchChunks(get, f.id, f.name, exportAs);
       out.push({
         id: f.id,
         name: f.name,
         path: dirs.join(" / "),
         url: f.webViewLink ?? `https://drive.google.com/file/d/${f.id}/view`,
-        text,
+        chunks,
       });
     } catch {
       /* unreadable for this user: skip it */
@@ -121,4 +118,43 @@ export async function searchDrive(
 function classifyDenyOnly(segments: string[]): { skip: string } | { ok: true } {
   const d = classifyPath(segments);
   return "skip" in d && d.skip.startsWith("excluded") ? d : { ok: true };
+}
+
+type Getter = (url: string) => Promise<Response>;
+
+async function fetchChunks(get: Getter, id: string, name: string, exportAs?: string): Promise<Chunk[]> {
+  const enc = encodeURIComponent(id);
+  if (exportAs) {
+    const res = await get(`${API}/files/${enc}/export?mimeType=${encodeURIComponent(exportAs)}`);
+    return chunkText(id, textToPieces((await res.text()).slice(0, MAX_BYTES)));
+  }
+  const res = await get(`${API}/files/${enc}?alt=media&supportsAllDrives=true`);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  return extractChunks(id, name, bytes);
+}
+
+const EXPORT_BY_TYPE: Record<string, string> = {
+  gdoc: "text/plain",
+  gslides: "text/plain",
+  gsheet: "text/csv",
+};
+
+/** Text chunks of one known Drive file (an imported library asset), read as the asker or the service account. */
+export async function readDriveChunks(
+  cfg: LiveDriveConfig,
+  userEmail: string,
+  file: { id: string; title: string; fileType: string },
+  env: Record<string, string | undefined> = process.env,
+): Promise<Chunk[]> {
+  const sa = readServiceAccount(env);
+  if (!sa) return [];
+  const token = await accessToken(sa, cfg.asUser ? userEmail : undefined);
+  const get: Getter = async (url) => {
+    const res = await fetch(url, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(15000) });
+    if (!res.ok) throw new Error(`Drive returned ${res.status}`);
+    return res;
+  };
+  const exportAs = EXPORT_BY_TYPE[file.fileType];
+  const ext = exportAs || /\.(pdf|docx|txt|md)$/i.test(file.title) ? "" : `.${file.fileType}`;
+  return fetchChunks(get, file.id, `${file.title}${ext}`, exportAs);
 }
