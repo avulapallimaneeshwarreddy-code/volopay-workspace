@@ -1,4 +1,4 @@
-import type { Contact, ContactProvider, RequestFields } from "@/contracts";
+import type { CompanyInfo, Contact, ContactProvider, RequestFields } from "@/contracts";
 import { orgInfo, resolveOrg, companyKey, normalizeName } from "../aliases";
 import { roleKeywordsIn } from "../liveScore";
 import { clusterQuery, planRoles, roleFit, rolePlan } from "../roleTarget";
@@ -7,6 +7,7 @@ import { backendFromEnv, SearchError, type Backend, type SearchHit } from "./liv
 import { cacheGet, cacheSet, maxPerHour, takeQuota } from "./live-search/guard";
 import { groqKeys } from "@/lib/groq";
 import { companyWebsite, publicDetailsFor } from "./live-search/publicInfo";
+import { buildCompanyInfo } from "./live-search/companyInfo";
 import { extractPeople } from "./live-search/llmExtract";
 import { clean, hitEvidence, isProfileHit, mentionsCompany, parseProfileHit, shortHash } from "./live-search/parse";
 
@@ -92,6 +93,8 @@ export class LiveProvider implements ContactProvider {
   notices: string[] = [];
   /** Planned search roles per company of the last search (also set when not configured). */
   plans: SearchPlanEntry[] = [];
+  /** Company-level facts (LinkedIn page, website, HQ, description) found in the last search. */
+  companyInfos: CompanyInfo[] = [];
   private readonly env: Record<string, string | undefined>;
   private readonly backend: Backend | null;
   constructor(private readonly opts: LiveOptions = {}) {
@@ -107,6 +110,7 @@ export class LiveProvider implements ContactProvider {
 
   async search(fields: RequestFields): Promise<Contact[]> {
     this.notices = [];
+    this.companyInfos = [];
     const companies = fields.companies.map((c) => c.name.trim()).filter(Boolean);
     const roles = planRoles(rolePlan(fields), this.maxQueries());
     this.plans = [...new Set(companies)].map((company) => ({ company, roles }));
@@ -173,6 +177,8 @@ export class LiveProvider implements ContactProvider {
         ...(stem ? [{ query: `site:${stem}.com ${topic} partner leader`.replace(/\s+/g, " ") }] : []),
       );
     }
+    // One extra query for company-level facts (LinkedIn company page, HQ, about text).
+    queries.push({ query: `"${names[0]}" company about headquarters LinkedIn website`.replace(/\s+/g, " ") });
     const before = errors.size;
     const perQuery = await Promise.all(queries.map((q) => this.run(backend, q, errors, max)));
     const all = perQuery.flat();
@@ -183,6 +189,8 @@ export class LiveProvider implements ContactProvider {
     const organization = canon ?? company;
     const brand = canon && companyKey(company) !== companyKey(canon) ? company : undefined;
     const pages = all.filter((h) => !isProfileHit(h));
+    const companyInfo = buildCompanyInfo(company, all, { names: matchNames, domain, stem, today });
+    if (companyInfo) this.companyInfos.push(companyInfo);
     const website = companyWebsite(all, {
       domain,
       stem,

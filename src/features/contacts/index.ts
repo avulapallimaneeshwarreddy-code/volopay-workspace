@@ -1,4 +1,4 @@
-import type { AuthContext, Contact, ContactProvider, RankedContact, RequestFields } from "@/contracts";
+import type { AuthContext, CompanyInfo, Contact, ContactProvider, RankedContact, RequestFields } from "@/contracts";
 import { rankContactList, type RankOptions } from "./rank";
 import { LiveProvider } from "./providers/live";
 import { SeededDirectoryProvider } from "./providers/seeded";
@@ -27,6 +27,8 @@ export interface RankResult {
   noResults: string[];
   /** Planned search roles per company that was looked up live (for the UI). */
   searchPlan: { company: string; roles: string[] }[];
+  /** Company-level facts per searched company, from fetched sources only. */
+  companies: CompanyInfo[];
 }
 
 export function defaultProviders(ctx?: AuthContext): ContactProvider[] {
@@ -55,10 +57,12 @@ export async function rankContacts(
   const uncovered = fields.companies.filter((c) => c.name.trim() && !known.has(companyKey(c.name)));
   const notices: string[] = [];
   const searchPlan: RankResult["searchPlan"] = [];
+  const companies: CompanyInfo[] = [];
   for (const p of list.filter(isLive)) {
     if (uncovered.length === 0) continue;
     add(await p.search({ ...fields, companies: uncovered }));
     notices.push(...((p as { notices?: string[] }).notices ?? []));
+    companies.push(...((p as { companyInfos?: CompanyInfo[] }).companyInfos ?? []));
     searchPlan.push(...((p as { plans?: RankResult["searchPlan"] }).plans ?? []));
   }
   const providerLabel = list.map((p) => (p as { label?: string }).label ?? p.id).join(" | ");
@@ -69,7 +73,7 @@ export async function rankContacts(
   const noResults = [
     ...new Set(fields.companies.map((c) => c.name.trim()).filter((n) => n && !covered.has(companyKey(n)))),
   ];
-  return { contacts, providerLabel, noResults, searchPlan, notices: [...new Set(notices)] };
+  return { contacts, providerLabel, noResults, searchPlan, companies, notices: [...new Set(notices)] };
 }
 
 import { SEEDED_CONTACTS, SYNTHETIC_CONTACTS } from "./fixtures";

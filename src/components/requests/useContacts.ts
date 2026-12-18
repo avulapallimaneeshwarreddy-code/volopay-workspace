@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { RankedContact, RequestFields } from "@/contracts";
+import type { CompanyInfo, RankedContact, RequestFields } from "@/contracts";
 import { rankContacts } from "@/components/lib/client";
 
 /** Ranks contacts; re-ranks when `fields.objective` changes (and on manual `run`). */
@@ -11,6 +11,7 @@ export function useContacts(fields: RequestFields | null, auto: boolean) {
     noResults?: string[];
     notices?: string[];
     searchPlan?: { company: string; roles: string[] }[];
+    companies?: CompanyInfo[];
     error?: string;
     fixture?: boolean;
     loading: boolean;
@@ -36,6 +37,7 @@ export function useContacts(fields: RequestFields | null, auto: boolean) {
             noResults: (res.data as { noResults?: string[] }).noResults,
             notices: (res.data as { notices?: string[] }).notices,
             searchPlan: (res.data as { searchPlan?: { company: string; roles: string[] }[] }).searchPlan,
+            companies: (res.data as { companies?: CompanyInfo[] }).companies,
             fixture: res.fixture,
             loading: false,
           }

@@ -66,7 +66,7 @@ function Body({ request, reload }: { request: RequestRecord; reload: () => void 
         <FieldsEditor fields={fields} onChange={setFields} idPrefix="rd" />
         <p className="mt-2 text-xs text-muted">Changing the objective re-ranks the contacts below.</p>
       </Card>
-      <CompanyCards companies={fields.companies} />
+      <CompanyCards companies={fields.companies} info={contacts.companies} />
       <section aria-labelledby="contacts-h">
         <h2 id="contacts-h" className="mb-2 text-xl font-semibold tracking-tight text-ink">
           Contacts
