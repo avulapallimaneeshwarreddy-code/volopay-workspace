@@ -5,11 +5,26 @@ export interface NavItem {
   match: readonly string[];
 }
 
-export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Home", match: ["/"] },
-  { href: "/library/product", label: "Library", match: ["/library", "/ask", "/vault", "/builder"] },
-  { href: "/requests", label: "Outreach", match: ["/requests"] },
-  { href: "/contacts", label: "Contacts", match: ["/contacts"] },
+export interface NavGroup {
+  title: string;
+  items: readonly NavItem[];
+}
+
+export const NAV_GROUPS: readonly NavGroup[] = [
+  { title: "Workspace", items: [{ href: "/", label: "Home", match: ["/"] }] },
+  {
+    title: "Outreach",
+    items: [
+      { href: "/requests", label: "Requests", match: ["/requests"] },
+      { href: "/mail", label: "Mail", match: ["/mail"] },
+    ],
+  },
+  {
+    title: "Knowledge",
+    items: [{ href: "/library/product", label: "Library", match: ["/library", "/ask", "/vault", "/builder"] }],
+  },
 ];
 
-export const SETTINGS_ITEM: NavItem = { href: "/admin", label: "Settings (Admin)", match: ["/admin"] };
+export const NAV_ITEMS: readonly NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
+
+export const SETTINGS_ITEM: NavItem = { href: "/admin", label: "Settings", match: ["/admin"] };
