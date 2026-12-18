@@ -6,7 +6,7 @@ Hercules is an internal Volopay tool: request, live-searched or reviewed contact
 
 - Last updated: 2026-12-18 evening IST. `main` includes the Apple-style UI branch (`ui/apple-polish`, already merged).
 - Login: one field, work email, emailed sign-in link, @volopay.co only (database trigger plus app check). Needs Supabase dashboard Site URL and Redirect URL set to the live URL and `/auth/callback`; not yet confirmed by the owner.
-- Live contact search: `SEARCH_PROVIDER=tavily` and key set in Vercel; not yet verified against real Tavily responses.
+- Live contact search: `SEARCH_PROVIDER=tavily` and key set in Vercel; verified 2026-12-18 against real Tavily responses (branch `agent/tavily-verify`): Tavily often returns the profile URL as the title with `# Name / Headline: ... at Company / Current role:` in the content, and titles like `Name - Title at Company`; the parser now handles both. Recall is still modest (0 to 1 strong candidates per company in 6 trials, e.g. Razorpay 1, Freshworks 1, Zoho 1, Zerodha/Infosys/Swiggy 0); precision is deliberately strict (employer must be in the headline).
 - Real email: Gmail SMTP configured in Vercel (allowlist gmail.com); one test send from Settings, Email test, still to be confirmed by the owner.
 - GitHub repo visibility: public at last check; the owner was asked to make it private.
 - LLM Ask: built (`src/features/knowledge/llm/answer.ts`, Anthropic SDK, structured output, citation validation, lexical fallback). Turn on with `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in Vercel; not yet tested against the live API.

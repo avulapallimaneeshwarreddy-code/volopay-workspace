@@ -5,7 +5,7 @@ import { clusterQuery, planRoles, roleFit, rolePlan } from "../roleTarget";
 import { seniorityScore } from "../rank";
 import { backendFromEnv, SearchError, type Backend, type SearchHit } from "./live-search/backends";
 import { cacheGet, cacheSet, maxPerHour, takeQuota } from "./live-search/guard";
-import { clean, hitEvidence, isProfileHit, mentionsCompany, parseLinkedInTitle, shortHash } from "./live-search/parse";
+import { clean, hitEvidence, isProfileHit, mentionsCompany, parseProfileHit, shortHash } from "./live-search/parse";
 
 import { LIVE_CARD_LABEL as _L } from "../labels";
 export { _L as LIVE_CARD_LABEL };
@@ -176,7 +176,7 @@ export class LiveProvider implements ContactProvider {
       const k = profileKey(h.url);
       if (seen.has(k)) continue;
       seen.add(k);
-      const p = parseLinkedInTitle(h.title);
+      const p = parseProfileHit(h);
       // Unparseable headlines show neither company nor role: dropped, never shown as "maybe".
       if (p.fullName === null || p.designation === null || p.company === null) continue;
       // (1) the company must be in the headline's company part, not just the bio snippet.
