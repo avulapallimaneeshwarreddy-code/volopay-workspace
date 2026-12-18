@@ -11,26 +11,32 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (pathname === "/login") return <main id="main">{children}</main>;
   return (
     <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-soft"
+      >
         Skip to content
       </a>
-      <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
-        <Link href="/" className="text-lg font-semibold text-indigo-700">
-          Hercules
-        </Link>
-        <div className="flex items-center gap-4">
-          <ModeBadge />
-          <UserSwitcher />
+      <header className="glass sticky top-0 z-40 border-b border-hairline">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2.5 md:flex-nowrap md:px-8">
+          <Link
+            href="/"
+            className="rounded-full text-lg font-semibold tracking-[-0.03em] text-[#1d1d1f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-indigo"
+          >
+            <span className="brand-gradient-text">Hercules</span>
+          </Link>
+          <div className="order-3 -mx-1 w-full min-w-0 md:order-none md:mx-0 md:w-auto md:flex-1">
+            <SideNav />
+          </div>
+          <div className="ml-auto flex items-center gap-3 md:ml-0">
+            <ModeBadge />
+            <UserSwitcher />
+          </div>
         </div>
       </header>
-      <div className="flex flex-1 flex-col md:flex-row">
-        <aside className="border-b border-slate-200 bg-white p-2 md:w-56 md:border-r md:border-b-0 md:p-3">
-          <SideNav />
-        </aside>
-        <main id="main" className="min-w-0 flex-1 bg-slate-50 p-4 md:p-8">
-          {children}
-        </main>
-      </div>
+      <main id="main" className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-10 md:px-8 md:py-14">
+        {children}
+      </main>
     </div>
   );
 }

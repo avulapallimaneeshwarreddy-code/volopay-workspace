@@ -17,53 +17,53 @@ export function AssetTable({ assets }: { assets: Asset[] }) {
   return (
     <div className="overflow-x-auto">
       {err ? <ErrorNote message={err} /> : null}
-      <table className="w-full text-left text-sm">
+      <table className="w-full min-w-[640px] text-left text-sm">
         <caption className="sr-only">Assets</caption>
-        <thead className="text-slate-600">
+        <thead className="text-xs font-medium uppercase tracking-wide text-muted">
           <tr>
-            <th scope="col" className="py-2 pr-4">
+            <th scope="col" className="px-4 py-3 font-medium">
               Title
             </th>
-            <th scope="col" className="py-2 pr-4">
+            <th scope="col" className="px-4 py-3 font-medium">
               Type
             </th>
-            <th scope="col" className="py-2 pr-4">
+            <th scope="col" className="px-4 py-3 font-medium">
               Tags
             </th>
-            <th scope="col" className="py-2 pr-4">
+            <th scope="col" className="px-4 py-3 font-medium">
               State
             </th>
-            <th scope="col" className="py-2 pr-4">
+            <th scope="col" className="px-4 py-3 font-medium">
               External
             </th>
-            <th scope="col" className="py-2">
+            <th scope="col" className="px-4 py-4">
               <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
         <tbody>
           {assets.map((a) => (
-            <tr key={a.id} className="border-t border-slate-100">
-              <td className="py-2 pr-4 font-medium">
-                {a.title} <span className="text-xs font-normal text-slate-600">rev {a.revision}</span>
+            <tr key={a.id} className="border-t border-hairline transition-colors hover:bg-black/[0.02]">
+              <td className="px-4 py-4 font-medium">
+                {a.title} <span className="text-xs font-normal text-muted">rev {a.revision}</span>
               </td>
-              <td className="py-2 pr-4">{a.fileType}</td>
-              <td className="py-2 pr-4">
+              <td className="px-4 py-3 font-medium">{a.fileType}</td>
+              <td className="px-4 py-3 font-medium">
                 <span className="flex flex-wrap gap-1">
                   {a.tags.map((t) => (
                     <Badge key={t}>{t}</Badge>
                   ))}
                 </span>
               </td>
-              <td className="py-2 pr-4">
+              <td className="px-4 py-3 font-medium">
                 <Badge tone={a.publishState === "live" ? "green" : "amber"}>{a.publishState}</Badge>
               </td>
-              <td className="py-2 pr-4">
+              <td className="px-4 py-3 font-medium">
                 <Badge tone={a.approvedForExternal ? "green" : "slate"}>
                   {a.approvedForExternal ? "Approved" : "Internal only"}
                 </Badge>
               </td>
-              <td className="py-2">
+              <td className="px-4 py-4">
                 <Button variant="ghost" onClick={() => download(a)} aria-label={`Download ${a.title}`}>
                   Download
                 </Button>

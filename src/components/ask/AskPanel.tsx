@@ -31,9 +31,9 @@ export function AskPanel() {
   };
 
   return (
-    <div className="flex max-w-3xl flex-col gap-4">
+    <div className="flex max-w-[820px] flex-col gap-6">
       <Card>
-        <form onSubmit={submit} className="grid gap-3">
+        <form onSubmit={submit} className="grid gap-5">
           <Field id="ask-q" label="Ask a question" hint="Answers cite only documents you can access.">
             <TextInput
               id="ask-q"
@@ -66,27 +66,28 @@ export function AskPanel() {
           <div aria-live="polite">
             <FixtureNotice show={fixture} />
             <div className="mb-2 flex items-center gap-2">
-              <h2 className="text-lg font-medium">Answer</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-ink">Answer</h2>
               <Badge tone={EVIDENCE_TONE[answer.evidence]}>Evidence: {answer.evidence}</Badge>
             </div>
-            <p className="whitespace-pre-wrap text-sm text-slate-800">{answer.answer}</p>
+            <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground">{answer.answer}</p>
             <h3 className="mt-4 text-sm font-medium">Citations</h3>
             {answer.citations.length === 0 ? (
-              <p className="text-sm text-slate-600">
-                No supporting documents found, so treat this answer as unverified.
-              </p>
+              <p className="text-sm text-muted">No supporting documents found, so treat this answer as unverified.</p>
             ) : (
               <ol className="mt-1 list-decimal pl-5 text-sm">
                 {answer.citations.map((c, i) => (
                   <li key={`${c.assetId}-${i}`} className="mb-2" data-testid="citation">
-                    <a href={c.url} className="font-medium text-indigo-700 underline">
+                    <a
+                      href={c.url}
+                      className="font-medium text-brand-indigo underline decoration-black/20 underline-offset-4 hover:decoration-current"
+                    >
                       {c.title}
                     </a>
-                    <span className="text-slate-600">
+                    <span className="text-muted">
                       {c.section ? `, ${c.section}` : ""}
                       {c.page ? `, p.${c.page}` : ""}
                     </span>
-                    <blockquote className="border-l-2 border-slate-300 pl-2 text-slate-700">{c.excerpt}</blockquote>
+                    <blockquote className="border-l-2 border-hairline pl-3 text-muted">{c.excerpt}</blockquote>
                   </li>
                 ))}
               </ol>

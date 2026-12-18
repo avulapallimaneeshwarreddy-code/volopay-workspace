@@ -42,12 +42,12 @@ export function IntakeForm() {
         title="New request"
         subtitle="Describe what you need in plain language. You can edit everything we extract."
       />
-      <div className="flex max-w-4xl flex-col gap-6">
+      <div className="flex max-w-[1120px] flex-col gap-8">
         <Card>
           <Field id="nl" label="What do you need?">
             <TextArea id="nl" rows={4} value={text} onChange={(e) => setText(e.target.value)} />
           </Field>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-5 flex flex-wrap gap-2">
             <Button disabled={!text.trim()} onClick={() => setFields(extractRequest(text))}>
               Extract fields
             </Button>
@@ -58,9 +58,9 @@ export function IntakeForm() {
         </Card>
         {fields ? (
           <Card>
-            <h2 className="mb-3 text-lg font-medium">Review request</h2>
+            <h2 className="mb-5 text-xl font-semibold tracking-tight text-ink">Review request</h2>
             <FieldsEditor fields={fields} onChange={setFields} />
-            <div className="mt-4 flex gap-2">
+            <div className="mt-6 flex flex-wrap gap-2">
               <Button
                 disabled={!fields.need || contacts.loading}
                 onClick={() => {
@@ -79,13 +79,13 @@ export function IntakeForm() {
         {error ? <ErrorNote message={error} /> : null}
         {searched ? (
           <section aria-labelledby="results-h">
-            <h2 id="results-h" className="mb-2 text-lg font-medium">
+            <h2 id="results-h" className="mb-2 text-xl font-semibold tracking-tight text-ink">
               Contacts
             </h2>
             <FixtureNotice show={contacts.fixture} />
             {contacts.error ? <ErrorNote message={contacts.error} /> : null}
             {contacts.loading ? (
-              <p role="status" className="text-sm text-slate-600">
+              <p role="status" className="text-sm text-muted">
                 Ranking contacts...
               </p>
             ) : null}

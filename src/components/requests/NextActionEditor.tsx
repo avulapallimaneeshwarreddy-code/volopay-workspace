@@ -31,8 +31,8 @@ export function NextActionEditor({ request, onSaved }: { request: RequestRecord;
 
   return (
     <Card>
-      <h2 className="mb-3 text-lg font-medium">Next action</h2>
-      <div className="grid gap-3 md:grid-cols-2">
+      <h2 className="mb-5 text-xl font-semibold tracking-tight text-ink">Next action</h2>
+      <div className="grid gap-5 md:grid-cols-2">
         <Field id="na-action" label="Next action">
           <TextInput id="na-action" value={action} onChange={(e) => setAction(e.target.value)} />
         </Field>
@@ -52,7 +52,7 @@ export function NextActionEditor({ request, onSaved }: { request: RequestRecord;
           </Select>
         </Field>
       </div>
-      <div className="mt-3 flex items-center gap-3">
+      <div className="mt-6 flex items-center gap-3">
         <Button disabled={busy} onClick={save}>
           Save next action
         </Button>

@@ -36,9 +36,12 @@ export function ContactResults({
   const missing = (
     <ul className="mb-3 flex flex-col gap-2" data-testid="no-verified-results">
       {noResults.map((n) => (
-        <li key={n} className="rounded-md border border-dashed border-slate-300 p-3 text-sm text-slate-800">
+        <li key={n} className="rounded-2xl border border-dashed border-hairline p-3 text-sm text-foreground">
           No verified contacts for {n}. Import a reviewed CSV or add one manually.{" "}
-          <Link href="/contacts" className="text-indigo-700 underline">
+          <Link
+            href="/contacts"
+            className="text-brand-indigo underline decoration-black/20 underline-offset-4 hover:decoration-current"
+          >
             Go to Contacts
           </Link>
         </li>
@@ -58,8 +61,8 @@ export function ContactResults({
     <div>
       {notice}
       {noResults.length ? missing : null}
-      {providerLabel ? <p className="mb-2 text-xs text-slate-600">Provider: {providerLabel}</p> : null}
-      <ul className="flex flex-col gap-3" aria-live="polite">
+      {providerLabel ? <p className="mb-2 text-xs text-muted">Provider: {providerLabel}</p> : null}
+      <ul className="flex flex-col gap-4" aria-live="polite">
         {contacts.map((r) => (
           <li key={r.contact.id}>
             <ContactCard ranked={r} selected={selectedId === r.contact.id} busy={busy} onUse={onUse} onSave={onSave} />

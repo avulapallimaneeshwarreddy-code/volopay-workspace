@@ -8,15 +8,15 @@ const OPTIONS: { value: Objective; label: string }[] = [
 export function ObjectiveToggle({ value, onChange }: { value?: Objective; onChange: (o: Objective) => void }) {
   return (
     <fieldset>
-      <legend className="mb-1 text-sm font-medium text-slate-800">Objective</legend>
+      <legend className="mb-2 text-sm font-medium text-foreground">Objective</legend>
       <div role="radiogroup" className="flex flex-wrap gap-2">
         {OPTIONS.map((o) => (
           <label
             key={o.value}
-            className={`cursor-pointer rounded-md border px-3 py-2 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-indigo-600 ${
+            className={`cursor-pointer rounded-full border px-4 py-2.5 text-sm transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-indigo ${
               value === o.value
-                ? "border-indigo-600 bg-indigo-50 text-indigo-900"
-                : "border-slate-300 bg-white text-slate-800"
+                ? "border-ink bg-ink text-white"
+                : "border-hairline bg-surface text-foreground hover:bg-black/5"
             }`}
           >
             <input

@@ -22,16 +22,17 @@ export function LibraryTabs({ active }: { active: string }) {
     };
   }, []);
   return (
-    <nav aria-label="Library sections" className="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200">
+    <nav
+      aria-label="Library sections"
+      className="mb-6 flex gap-1 overflow-x-auto rounded-full bg-black/[0.04] p-1 w-fit max-w-full"
+    >
       {TABS.filter((t) => !t.leadership || leader).map((t) => (
         <Link
           key={t.href}
           href={t.href}
           aria-current={active === t.href ? "page" : undefined}
-          className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${
-            active === t.href
-              ? "border-indigo-600 text-indigo-800"
-              : "border-transparent text-slate-600 hover:text-slate-900"
+          className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ${
+            active === t.href ? "bg-surface text-ink shadow-soft" : "text-muted hover:text-ink"
           }`}
         >
           {t.label}

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { getRequest, listAssets, listRequests, type RequestRecord } from "@/components/lib/client";
 import { useAsync } from "@/components/lib/useAsync";
 import { useFixtureUser } from "@/components/lib/user";
-import { Button, Card, Field, PageHeader, TextArea } from "@/components/ui/primitives";
+import { Button, Card, Field, TextArea } from "@/components/ui/primitives";
 import { ASKED_KEY } from "@/components/ask/asked";
 import { GettingStarted, type Progress } from "./GettingStarted";
 import { RequestTable } from "./RequestTable";
@@ -42,9 +42,17 @@ export function Home() {
   const go = () => router.push(`/requests/new?q=${encodeURIComponent(text.trim())}&extract=1`);
   return (
     <>
-      <PageHeader title="Home" subtitle={user.email ? `Signed in as ${user.email}` : undefined} />
-      <div className="flex max-w-4xl flex-col gap-6">
-        <Card>
+      <section className="animate-rise pb-12 pt-4 md:pb-16 md:pt-10">
+        <h1 className="max-w-4xl text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.04em] text-[#1d1d1f] md:text-[4.25rem]">
+          Reach the <span className="brand-gradient-text">right people</span>, faster.
+        </h1>
+        <p className="mt-5 max-w-2xl text-lg text-muted md:text-xl">
+          {user.email ? `Signed in as ${user.email}` : "Hercules is your outreach workspace."}
+        </p>
+      </section>
+      <h2 className="sr-only">Overview</h2>
+      <div className="flex max-w-4xl flex-col gap-8">
+        <Card className="md:p-9">
           <Field id="home-need" label="Who do you need to reach, and why?">
             <TextArea
               id="home-need"
@@ -54,16 +62,16 @@ export function Home() {
               placeholder="e.g. We need a commercial card network route in India for AP > Cards"
             />
           </Field>
-          <div className="mt-3">
+          <div className="mt-5">
             <Button disabled={!text.trim()} onClick={go}>
               Find the right people
             </Button>
           </div>
         </Card>
         <Card>
-          <h2 className="mb-3 text-lg font-medium">Getting started</h2>
+          <h2 className="mb-5 text-xl font-semibold tracking-[-0.025em]">Getting started</h2>
           {loading || !data ? (
-            <p role="status" className="text-sm text-slate-600">
+            <p role="status" className="text-sm text-muted">
               Loading...
             </p>
           ) : (
@@ -71,9 +79,9 @@ export function Home() {
           )}
         </Card>
         <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-lg font-medium">Recent requests</h2>
-            <Link href="/requests" className="text-sm text-indigo-700 underline">
+          <div className="mb-5 flex items-baseline justify-between">
+            <h2 className="text-xl font-semibold tracking-[-0.025em]">Recent requests</h2>
+            <Link href="/requests" className="link text-sm font-medium">
               All outreach
             </Link>
           </div>

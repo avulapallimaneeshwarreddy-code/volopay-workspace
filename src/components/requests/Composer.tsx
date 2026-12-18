@@ -89,11 +89,11 @@ export function Composer({
   return (
     <Card>
       <div id="composer" tabIndex={-1} className="scroll-mt-4" />
-      <h2 className="mb-1 text-lg font-medium">Compose email</h2>
-      <p className="mb-3 text-sm text-slate-700">
+      <h2 className="mb-1 text-xl font-semibold tracking-tight text-ink">Compose email</h2>
+      <p className="mb-6 text-sm text-muted">
         To: {contact.fullName ?? contact.designation}, {contact.organization}
       </p>
-      <div className="grid gap-3">
+      <div className="grid gap-5">
         <Field
           id="cp-conv"
           label="Paste conversation"
@@ -118,7 +118,7 @@ export function Composer({
             {draft.sources?.length ? (
               <div aria-label="Sources used">
                 <h3 className="mb-1 text-sm font-medium">Sources used</h3>
-                <ul className="list-disc pl-5 text-sm text-slate-700">
+                <ul className="list-disc pl-5 text-sm text-foreground">
                   {draft.sources.map((s, i) => (
                     <li key={`${s.assetId}-${i}`}>
                       <strong>{s.title}</strong>: {s.excerpt}
@@ -164,7 +164,7 @@ export function Composer({
                 </span>
               </label>
             ) : (
-              <p className="text-sm text-slate-600">No attachment recommended.</p>
+              <p className="text-sm text-muted">No attachment recommended.</p>
             )}
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" aria-pressed={preview} onClick={() => setPreview((p) => !p)}>
@@ -176,7 +176,7 @@ export function Composer({
             </div>
             {preview ? (
               <div
-                className="rounded-md border border-slate-200 bg-slate-50 p-3 text-sm"
+                className="rounded-2xl border border-hairline bg-black/[0.03] p-5 text-sm leading-relaxed"
                 aria-label="Email preview"
                 role="region"
               >

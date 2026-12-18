@@ -6,7 +6,17 @@ import type {
   TextareaHTMLAttributes,
 } from "react";
 
-const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
+/*
+ * Hercules UI primitives. Visual language: spacious, hairline borders, large radii, pill buttons.
+ * Reusable vocabulary for other components:
+ *   card surface:  rounded-[20px] border border-hairline bg-surface shadow-soft
+ *   muted text:    text-muted      headings: font-semibold tracking-tight
+ *   links:         className="link" (indigo, underline on hover)
+ *   motion:        animate-rise / animate-rise-2 / animate-rise-3, card-hover
+ *   gradient text: brand-gradient-text        dark hero: dark-ground
+ */
+
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-indigo";
 
 export function Button({
   variant = "primary",
@@ -14,20 +24,22 @@ export function Button({
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" }) {
   const styles = {
-    primary: "bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300",
-    secondary: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:text-slate-400",
-    ghost: "text-indigo-700 hover:bg-indigo-50 disabled:text-slate-400",
+    primary: "bg-[#1d1d1f] text-white hover:bg-black active:scale-[0.98] disabled:bg-[#1d1d1f]/30 disabled:text-white",
+    secondary:
+      "bg-black/[0.06] text-[#1d1d1f] hover:bg-black/[0.1] active:scale-[0.98] disabled:text-[#1d1d1f]/40 disabled:hover:bg-black/[0.06]",
+    ghost:
+      "text-brand-indigo hover:bg-brand-indigo/10 active:scale-[0.98] disabled:text-[#1d1d1f]/40 disabled:hover:bg-transparent",
   }[variant];
   return (
     <button
       type="button"
-      className={`inline-flex items-center justify-center gap-1 rounded-md px-3 py-2 text-sm font-medium disabled:cursor-not-allowed ${styles} ${focus} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold transition duration-200 disabled:cursor-not-allowed ${styles} ${focus} ${className}`}
       {...props}
     />
   );
 }
 
-const fieldBase = `w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 ${focus}`;
+const fieldBase = `w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm text-[#1d1d1f] placeholder:text-[#6e6e73] shadow-[inset_0_1px_0_rgba(0,0,0,0.02)] transition duration-150 hover:border-black/25 focus:border-brand-indigo focus:outline-none focus:ring-4 focus:ring-brand-indigo/20 disabled:bg-black/[0.03] disabled:text-[#6e6e73]`;
 
 export function Field({
   label,
@@ -41,29 +53,33 @@ export function Field({
   id: string;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-slate-800">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-semibold text-[#1d1d1f]">
         {label}
       </label>
       {children}
-      {hint ? <p className="text-xs text-slate-600">{hint}</p> : null}
+      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
     </div>
   );
 }
 
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={fieldBase} {...props} />;
+  return <input {...props} className={`${fieldBase} ${props.className ?? ""}`} />;
 }
 export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={fieldBase} {...props} />;
+  return <textarea {...props} className={`${fieldBase} ${props.className ?? ""}`} />;
 }
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={fieldBase} {...props} />;
+  return <select {...props} className={`${fieldBase} ${props.className ?? ""}`} />;
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-lg border border-slate-200 bg-white p-4 shadow-sm ${className}`}>{children}</section>
+    <section
+      className={`animate-rise rounded-[20px] border border-hairline bg-surface p-6 shadow-soft md:p-7 ${className}`}
+    >
+      {children}
+    </section>
   );
 }
 
@@ -75,21 +91,27 @@ export function Badge({
   tone?: "slate" | "green" | "amber" | "indigo" | "red";
 }) {
   const t = {
-    slate: "bg-slate-100 text-slate-800",
+    slate: "bg-black/[0.06] text-[#1d1d1f]",
     green: "bg-green-100 text-green-900",
     amber: "bg-amber-100 text-amber-900",
-    indigo: "bg-indigo-100 text-indigo-900",
+    indigo: "bg-brand-indigo/10 text-[#3d41a8]",
     red: "bg-red-100 text-red-900",
   }[tone];
-  return <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${t}`}>{children}</span>;
+  return (
+    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${t}`}>
+      {children}
+    </span>
+  );
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-        {subtitle ? <p className="mt-1 text-sm text-slate-600">{subtitle}</p> : null}
+    <div className="animate-rise mb-10 flex flex-wrap items-end justify-between gap-4 pt-2">
+      <div className="min-w-0">
+        <h1 className="text-[2rem] font-semibold leading-[1.1] tracking-[-0.035em] text-[#1d1d1f] md:text-[2.5rem]">
+          {title}
+        </h1>
+        {subtitle ? <p className="mt-2 max-w-2xl text-base text-muted md:text-lg">{subtitle}</p> : null}
       </div>
       {actions}
     </div>
@@ -98,7 +120,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function ErrorNote({ message }: { message: string }) {
   return (
-    <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
+    <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">
       {message}
     </p>
   );
@@ -106,16 +128,16 @@ export function ErrorNote({ message }: { message: string }) {
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed border-slate-300 p-8 text-center">
-      <p className="font-medium text-slate-800">{title}</p>
-      {children ? <div className="mt-1 text-sm text-slate-600">{children}</div> : null}
+    <div className="rounded-[20px] border border-dashed border-black/15 bg-black/[0.015] px-8 py-12 text-center">
+      <p className="text-base font-semibold text-[#1d1d1f]">{title}</p>
+      {children ? <div className="mt-1.5 text-sm text-muted">{children}</div> : null}
     </div>
   );
 }
 
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
-    <p role="status" className="text-sm text-slate-600">
+    <p role="status" className="text-sm text-muted">
       {label}...
     </p>
   );
@@ -123,8 +145,56 @@ export function Loading({ label = "Loading" }: { label?: string }) {
 
 export function FixtureNotice({ show }: { show?: boolean }) {
   return show ? (
-    <p className="mb-3 rounded-md bg-amber-50 px-3 py-1.5 text-xs text-amber-900">
+    <p className="mb-4 rounded-full bg-amber-50 px-4 py-1.5 text-xs text-amber-900">
       Showing local fixture data because this API route is not available yet.
     </p>
   ) : null;
+}
+
+/** Titled content block with generous spacing. */
+export function Section({
+  title,
+  action,
+  children,
+  className = "",
+}: {
+  title?: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section className={`animate-rise ${className}`}>
+      {title || action ? (
+        <div className="mb-4 flex items-baseline justify-between gap-3">
+          {title ? <h2 className="text-xl font-semibold tracking-[-0.025em] text-[#1d1d1f]">{title}</h2> : <span />}
+          {action}
+        </div>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
+/** Large number with a small label. */
+export function Stat({ label, value }: { label: string; value: ReactNode }) {
+  return (
+    <div>
+      <p className="text-3xl font-semibold tracking-[-0.03em] text-[#1d1d1f]">{value}</p>
+      <p className="mt-1 text-sm text-muted">{label}</p>
+    </div>
+  );
+}
+
+/** Neutral pill for filters / tags. */
+export function Pill({ children, active = false }: { children: ReactNode; active?: boolean }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
+        active ? "bg-[#1d1d1f] text-white" : "bg-black/[0.06] text-[#1d1d1f]"
+      }`}
+    >
+      {children}
+    </span>
+  );
 }

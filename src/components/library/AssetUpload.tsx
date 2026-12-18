@@ -32,10 +32,15 @@ export function AssetUpload({ library, onUploaded }: { library: Library; onUploa
 
   return (
     <Card>
-      <form onSubmit={submit} className="grid gap-3 md:grid-cols-2">
-        <h2 className="text-lg font-medium md:col-span-2">Upload to this library</h2>
+      <form onSubmit={submit} className="grid gap-5 md:grid-cols-2">
+        <h2 className="text-xl font-semibold tracking-tight text-ink md:col-span-2">Upload to this library</h2>
         <Field id="up-file" label="File">
-          <input id="up-file" ref={fileRef} type="file" className="text-sm" />
+          <input
+            id="up-file"
+            ref={fileRef}
+            type="file"
+            className="text-sm file:mr-3 file:rounded-full file:border-0 file:bg-black/[0.06] file:px-4 file:py-2 file:text-sm file:font-medium hover:file:bg-black/10"
+          />
         </Field>
         <Field id="up-title" label="Title" hint="Defaults to the file name">
           <TextInput id="up-title" value={title} onChange={(e) => setTitle(e.target.value)} />

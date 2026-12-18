@@ -10,9 +10,16 @@ const DEMO_PASSWORD = "volopay-test-1234";
 
 export function LoginPanel() {
   return (
-    <div className="mx-auto mt-24 max-w-md px-4">
-      <h1 className="mb-2 text-2xl font-semibold text-slate-900">Sign in to Hercules</h1>
-      {IS_FIXTURE_AUTH ? <FixturePicker /> : <PasswordForm />}
+    <div className="dark-ground relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16">
+      <div className="animate-rise w-full max-w-md">
+        <p className="brand-gradient-text mb-4 text-center text-sm font-semibold uppercase tracking-[0.2em]">
+          Hercules
+        </p>
+        <h1 className="mb-3 text-center text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-white md:text-5xl">
+          Sign in to Hercules
+        </h1>
+        {IS_FIXTURE_AUTH ? <FixturePicker /> : <PasswordForm />}
+      </div>
     </div>
   );
 }
@@ -21,14 +28,14 @@ function FixturePicker() {
   const router = useRouter();
   return (
     <>
-      <p className="mb-6 text-sm text-slate-600">Local fixture mode: choose a test user.</p>
-      <Card>
+      <p className="mb-10 text-center text-base text-white/70">Local fixture mode: choose a test user.</p>
+      <Card className="glass-dark">
         <ul className="flex flex-col gap-3">
           {FIXTURE_USER_OPTIONS.map((u) => (
             <li key={u.key} className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-medium text-slate-900">{u.label}</p>
-                <p className="text-xs text-slate-600">Teams: {u.teams.join(", ")}</p>
+                <p className="text-sm font-semibold text-white">{u.label}</p>
+                <p className="text-xs text-white/65">Teams: {u.teams.join(", ")}</p>
               </div>
               <Button
                 onClick={() => {
@@ -69,9 +76,9 @@ function PasswordForm() {
 
   return (
     <>
-      <p className="mb-6 text-sm text-slate-600">Sign in with your work email and password.</p>
-      <Card>
-        <form onSubmit={submit} className="flex flex-col gap-4">
+      <p className="mb-10 text-center text-base text-white/70">Sign in with your work email and password.</p>
+      <Card className="glass-dark">
+        <form onSubmit={submit} className="flex flex-col gap-5 login-form">
           <Field id="email" label="Email">
             <TextInput
               id="email"
@@ -98,14 +105,14 @@ function PasswordForm() {
           </Button>
         </form>
       </Card>
-      <Card className="mt-4">
-        <h2 className="mb-2 text-sm font-medium text-slate-900">Demo accounts (synthetic)</h2>
+      <Card className="glass-dark mt-5">
+        <h2 className="mb-2 text-sm font-semibold text-white">Demo accounts (synthetic)</h2>
         <ul className="flex flex-col gap-2">
           {FIXTURE_USER_OPTIONS.map((u) => (
             <li key={u.key} className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-sm text-slate-900">{u.email}</p>
-                <p className="text-xs text-slate-600">Synthetic: {u.teams.join(", ")}</p>
+                <p className="text-sm text-white">{u.email}</p>
+                <p className="text-xs text-white/65">Synthetic: {u.teams.join(", ")}</p>
               </div>
               <Button
                 variant="secondary"

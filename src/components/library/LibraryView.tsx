@@ -16,10 +16,10 @@ export function LibraryView({ team, title, subtitle }: { team: Library; title: s
   return (
     <>
       <PageHeader title={title} subtitle={subtitle} />
-      <div className="flex max-w-5xl flex-col gap-6">
+      <div className="flex max-w-[1120px] flex-col gap-8">
         <AssetUpload library={team} onUploaded={reload} />
         <Card>
-          <div className="mb-3 max-w-xs">
+          <div className="mb-5 max-w-xs">
             <Field id="lib-filter" label="Filter by title or tag">
               <TextInput id="lib-filter" value={filter} onChange={(e) => setFilter(e.target.value)} />
             </Field>

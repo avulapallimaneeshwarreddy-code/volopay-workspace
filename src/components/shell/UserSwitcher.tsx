@@ -19,7 +19,7 @@ function SessionControls() {
   const user = useFixtureUser();
   return (
     <div className="flex items-center gap-3 text-sm">
-      {user.email ? <span className="text-slate-600">{user.email}</span> : null}
+      {user.email ? <span className="hidden text-muted md:inline">{user.email}</span> : null}
       <SignOutButton label="Switch account" />
       <SignOutButton />
     </div>
@@ -31,7 +31,7 @@ function FixtureSwitcher() {
   const router = useRouter();
   return (
     <div className="flex items-center gap-2 text-sm">
-      <label htmlFor="fixture-user" className="text-slate-600">
+      <label htmlFor="fixture-user" className="hidden text-muted sm:inline">
         Acting as
       </label>
       <select
@@ -41,7 +41,7 @@ function FixtureSwitcher() {
           setFixtureUser(e.target.value as FixtureUserKey);
           router.refresh();
         }}
-        className="rounded-md border border-slate-300 bg-white px-2 py-1 focus-visible:outline-2 focus-visible:outline-indigo-600"
+        className="rounded-full border-0 bg-black/[0.06] px-3 py-1.5 text-sm font-medium text-[#1d1d1f] hover:bg-black/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-indigo"
       >
         {FIXTURE_USER_OPTIONS.map((u) => (
           <option key={u.key} value={u.key}>
