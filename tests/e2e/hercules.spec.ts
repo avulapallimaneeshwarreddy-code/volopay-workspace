@@ -5,7 +5,7 @@ test("nav is Home / Library / Outreach plus Settings; test mode badge shows", as
   await loginAs(context, "product", baseURL);
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Primary" });
-  await expect(nav.getByRole("link")).toHaveText(["Home", "Library", "Outreach", "Settings (Admin)"]);
+  await expect(nav.getByRole("link")).toHaveText(["Home", "Library", "Outreach", "Contacts", "Settings (Admin)"]);
   await expect(page.getByTestId("mode-badge")).toHaveText("Test mode: email goes to a test sink");
   await expect(page).toHaveTitle("Hercules");
 });

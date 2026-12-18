@@ -23,7 +23,8 @@ async function check(name, fn) {
     console.log(`FAIL ${name}: ${e.message}`);
   }
 }
-const get = (path, init = {}) => fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(15000), ...init });
+const get = (path, init = {}) =>
+  fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(15000), ...init });
 const assert = (c, m) => {
   if (!c) throw new Error(m);
 };
@@ -36,11 +37,22 @@ await check("GET /login is 200 html", async () => {
 await check("GET / without session redirects to /login (or serves login)", async () => {
   const r = await get("/");
   assert([200, 302, 303, 307, 308].includes(r.status), `status ${r.status}`);
-  if (r.status !== 200) assert((r.headers.get("location") ?? "").includes("/login"), `redirects to ${r.headers.get("location")}`);
+  if (r.status !== 200)
+    assert((r.headers.get("location") ?? "").includes("/login"), `redirects to ${r.headers.get("location")}`);
 });
-for (const [m, p] of [["GET", "/api/assets"], ["GET", "/api/requests"], ["POST", "/api/ask"], ["POST", "/api/exports"], ["POST", "/api/outreach/send"]]) {
+for (const [m, p] of [
+  ["GET", "/api/assets"],
+  ["GET", "/api/requests"],
+  ["POST", "/api/ask"],
+  ["POST", "/api/exports"],
+  ["POST", "/api/outreach/send"],
+]) {
   await check(`${m} ${p} unauthenticated => 401 envelope`, async () => {
-    const r = await get(p, { method: m, headers: { "content-type": "application/json" }, body: m === "POST" ? "{}" : undefined });
+    const r = await get(p, {
+      method: m,
+      headers: { "content-type": "application/json" },
+      body: m === "POST" ? "{}" : undefined,
+    });
     assert(r.status === 401, `status ${r.status}`);
     const j = await r.json();
     assert(j.ok === false && j.error?.code === "unauthenticated", "wrong envelope");
@@ -56,7 +68,10 @@ if (fixture) {
     const r = await get("/api/assets", { headers: { cookie: "fixture_user=regular" } });
     const j = await r.json();
     const list = Array.isArray(j.data) ? j.data : (j.data?.assets ?? []);
-    assert(list.every((a) => a.library !== "leadership"), "leadership asset leaked");
+    assert(
+      list.every((a) => a.library !== "leadership"),
+      "leadership asset leaked",
+    );
   });
 }
 

@@ -158,6 +158,7 @@ export interface Draft {
   subject: string;
   body: string;
   facts: z.infer<typeof ExtractedFactSchema>[];
+  sources?: { assetId: string; title: string; excerpt: string }[]; // approved facts quoted in the draft
   recommendedAttachment: { assetId: string; title: string; revision: number; reason: string } | null;
   state: "draft" | "sending" | "sent" | "failed" | "send_uncertain";
 }
