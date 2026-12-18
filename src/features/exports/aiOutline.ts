@@ -2,7 +2,7 @@ import type { DeckOutline } from "@/contracts";
 import type { Chunk, StoredAsset } from "@/features/knowledge/types";
 
 const URL = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_MODEL = "llama-3.3-70b-versatile";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const MAX_SOURCE_CHARS = 12000;
 const MAX_SLIDES = 12;
 
@@ -74,7 +74,8 @@ export async function groqOutline(
       body: JSON.stringify({
         model: env.GROQ_MODEL || DEFAULT_MODEL,
         temperature: 0.3,
-        max_tokens: 2000,
+        max_tokens: 4000,
+        reasoning_effort: "low",
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM },
