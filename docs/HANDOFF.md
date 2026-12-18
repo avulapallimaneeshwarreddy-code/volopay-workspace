@@ -11,6 +11,7 @@ Hercules is an internal Volopay tool: request, live-searched or reviewed contact
 - GitHub repo visibility: public at last check; the owner was asked to make it private.
 - LLM Ask: built (`src/features/knowledge/llm/answer.ts`, Anthropic SDK, structured output, citation validation, lexical fallback). Turn on with `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in Vercel; not yet tested against the live API.
 - Admin user management (account B, 2026-12-18): Settings shows "Members and teams" for admins; `GET /api/admin/members`, `PATCH /api/admin/members/[userId]` (role, teams; admin only; no self-demotion; always one admin left). Tested in fixture mode (unit tests, curl, browser). Not yet exercised against live Supabase, which needs an admin account there first (see item 1).
+- Reply sync and campaigns: claimed by account B, scoping (needs a new migration and contract additions, so waiting on the owner).
 - Drive import, Google sign-in: not built.
 
 ## Where things are
