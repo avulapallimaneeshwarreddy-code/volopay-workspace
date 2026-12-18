@@ -38,6 +38,7 @@ export function groqKeys(env: Record<string, string | undefined> = process.env):
 
 export interface GroqResult {
   text: string | null;
+  finishReason?: string;
   /** Why the call failed, e.g. "no key set" or "key 1: HTTP 401; key 2: HTTP 429". Never includes a key. */
   error?: string;
 }
@@ -74,9 +75,9 @@ export async function groqComplete(
         }
       }
       if (res.ok) {
-        const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+        const j = (await res.json()) as { choices?: { message?: { content?: string }; finish_reason?: string }[] };
         const text = j.choices?.[0]?.message?.content;
-        if (text) return { text };
+        if (text) return { text, finishReason: j.choices?.[0]?.finish_reason };
         errs.push(`key ${i + 1}: empty reply`);
       } else {
         const detail = (await res.text().catch(() => "")).replace(/gsk_\w+/g, "").slice(0, 120);

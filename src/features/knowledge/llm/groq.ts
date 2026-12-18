@@ -1,9 +1,9 @@
+import { groqComplete, groqKeys } from "@/lib/groq";
 import { validate, type LlmAnswer, type Source } from "./answer";
 
-const URL = "https://api.groq.com/openai/v1/chat/completions";
 export const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
 
-export const groqConfigured = (env: Record<string, string | undefined> = process.env) => !!env.GROQ_API_KEY?.trim();
+export const groqConfigured = (env: Record<string, string | undefined> = process.env) => groqKeys(env).length > 0;
 
 const SYSTEM = [
   "You answer questions about Volopay using ONLY the numbered source passages provided. Sources are Library documents, Google Drive files and web pages.",
@@ -21,16 +21,11 @@ export async function groqAnswer(
   env: Record<string, string | undefined> = process.env,
   fetchImpl: typeof fetch = fetch,
 ): Promise<LlmAnswer | null> {
-  const key = env.GROQ_API_KEY?.trim();
-  if (!key || !sources.length) return null;
+  if (!groqConfigured(env) || !sources.length) return null;
   const blocks = sources.map((s, i) => `<source n="${i + 1}" title=${JSON.stringify(s.title)}>\n${s.text}\n</source>`);
   try {
-    const res = await fetchImpl(URL, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      signal: AbortSignal.timeout(20000),
-      body: JSON.stringify({
-        model: env.GROQ_MODEL?.trim() || GROQ_DEFAULT_MODEL,
+    const r = await groqComplete(
+      {
         temperature: 0,
         max_tokens: 500,
         response_format: { type: "json_object" },
@@ -38,16 +33,14 @@ export async function groqAnswer(
           { role: "system", content: SYSTEM },
           { role: "user", content: `<sources>\n${blocks.join("\n")}\n</sources>\n\nQuestion: ${question}` },
         ],
-      }),
-    });
-    if (!res.ok) {
-      console.warn(`ask groq: HTTP ${res.status}`);
+      },
+      { env, fetchImpl, timeoutMs: 20000 },
+    );
+    if (!r.text || r.finishReason !== "stop") {
+      console.warn("ask groq:", r.error ?? r.finishReason);
       return null;
     }
-    const body = (await res.json()) as { choices?: { message?: { content?: string }; finish_reason?: string }[] };
-    const choice = body.choices?.[0];
-    if (choice?.finish_reason !== "stop") return null;
-    const j = JSON.parse(choice.message?.content ?? "{}") as { evidence?: unknown; answer?: unknown };
+    const j = JSON.parse(r.text) as { evidence?: unknown; answer?: unknown };
     if (
       typeof j.answer !== "string" ||
       (j.evidence !== "supported" && j.evidence !== "partial" && j.evidence !== "none")

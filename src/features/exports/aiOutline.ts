@@ -1,3 +1,4 @@
+import { groqComplete, groqKeys } from "@/lib/groq";
 import type { DeckOutline } from "@/contracts";
 import type { Chunk, StoredAsset } from "@/features/knowledge/types";
 
@@ -64,15 +65,10 @@ export async function groqOutline(
   env: Record<string, string | undefined> = process.env,
   fetchImpl: typeof fetch = fetch,
 ): Promise<DeckOutline | null> {
-  const key = env.GROQ_API_KEY;
-  if (!key) return null;
+  if (groqKeys(env).length === 0) return null;
   try {
-    const res = await fetchImpl(URL, {
-      method: "POST",
-      signal: AbortSignal.timeout(30000),
-      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: env.GROQ_MODEL || DEFAULT_MODEL,
+    const r = await groqComplete(
+      {
         temperature: 0.3,
         max_tokens: 2000,
         response_format: { type: "json_object" },
@@ -83,11 +79,11 @@ export async function groqOutline(
             content: `<sources>\n${sourceBlocks(assets, chunks).join("\n")}\n</sources>\n\nRequest: ${request}`,
           },
         ],
-      }),
-    });
-    if (!res.ok) return null;
-    const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    return parseSlides(body.choices?.[0]?.message?.content ?? "", assets);
+      },
+      { env, fetchImpl, timeoutMs: 30000 },
+    );
+    if (!r.text) return null;
+    return parseSlides(r.text, assets);
   } catch {
     return null;
   }
