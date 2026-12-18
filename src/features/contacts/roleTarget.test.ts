@@ -97,7 +97,9 @@ describe("KPMG partnership + accounts receivable", () => {
       },
     ]);
     expect(calls).toHaveLength(4);
-    expect(calls[0]).toMatch(/^"KPMG" \("technology alliances".*"alliances".*\) India site:linkedin\.com\/in$/);
+    expect(calls[0]).toMatch(
+      /^"KPMG" \("Partner" OR "Principal" OR "Managing Director"\) \("technology alliances".*"alliances".*\) India site:linkedin\.com\/in$/,
+    );
   });
 
   it("caps queries by env and adds the domain disambiguator", async () => {

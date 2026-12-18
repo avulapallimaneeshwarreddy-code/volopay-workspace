@@ -88,7 +88,7 @@ export function parseProfileHit(h: SearchHit): ParsedProfile {
 }
 
 export function mentionsCompany(text: string, names: string[]): boolean {
-  const t = ` ${normalizeName(text)} `;
+  const t = ` ${normalizeName(text).replace(/[-/_]+/g, " ")} `;
   return names.some((n) => {
     const k = normalizeName(n);
     return k.length > 1 && t.includes(` ${k} `);

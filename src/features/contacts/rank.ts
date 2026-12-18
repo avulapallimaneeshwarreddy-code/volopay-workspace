@@ -18,7 +18,7 @@ export function seniorityScore(designation: string): number {
   const d = designation.toLowerCase();
   if (/chief|\bc[a-z]o\b|\bcfo\b|president\b(?!.*vice)/.test(d)) return 1;
   if (/\bevp\b|\bsvp\b|vice president|\bvp\b/.test(d)) return 0.9;
-  if (/\bhead\b|controller/.test(d)) return 0.8;
+  if (/\bhead\b|controller|\bpartner\b(?!ships?)|\bprincipal\b|managing director/.test(d)) return 0.8;
   if (/director/.test(d)) return 0.6;
   if (/lead|manager/.test(d)) return 0.45;
   return 0.3;

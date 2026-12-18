@@ -1,6 +1,7 @@
 import type { CompanyInfo, Contact, ContactProvider, RequestFields } from "@/contracts";
 import { orgInfo, resolveOrg, companyKey, normalizeName } from "../aliases";
 import { roleKeywordsIn } from "../liveScore";
+import { largeFirm, PARTNER_TERMS } from "../largeFirms";
 import { clusterQuery, planRoles, roleFit, rolePlan } from "../roleTarget";
 import { seniorityScore } from "../rank";
 import { backendFromEnv, SearchError, type Backend, type SearchHit } from "./live-search/backends";
@@ -61,7 +62,7 @@ export function buildQueries(names: string[], f: RequestFields, maxQueries: numb
   const market = clean(f.market, 40);
   return rolePlan(f)
     .clusters.slice(0, maxQueries)
-    .map((c) => clusterQuery(names, c, market, extra));
+    .map((c) => clusterQuery(names, c, market, extra, largeFirm(names) ? PARTNER_TERMS : []));
 }
 
 export interface SearchPlanEntry {
@@ -174,7 +175,9 @@ export class LiveProvider implements ContactProvider {
       queries.push(
         { query: `(${co}) ${topic} alliances partner leader ${clean(f.market, 30)}`.replace(/\s+/g, " ") },
         { query: `(${co}) ${topic} leadership team head director`.replace(/\s+/g, " ") },
-        ...(stem ? [{ query: `site:${stem}.com ${topic} partner leader`.replace(/\s+/g, " ") }] : []),
+        ...(largeFirm(names)?.sites ?? (stem ? [`${stem}.com`] : [])).map((site) => ({
+          query: `site:${site} ${clean(f.market, 30)} ${topic} partner leader`.replace(/\s+/g, " "),
+        })),
       );
     }
     // One extra query for company-level facts (LinkedIn company page, HQ, about text).
