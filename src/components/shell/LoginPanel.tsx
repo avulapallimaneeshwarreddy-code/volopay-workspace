@@ -7,15 +7,20 @@ import { createClient } from "@/lib/supabase/client";
 
 export function LoginPanel() {
   return (
-    <div className="dark-ground relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16">
-      <div className="animate-rise w-full max-w-md">
-        <p className="brand-gradient-text mb-4 text-center text-sm font-semibold uppercase tracking-[0.2em]">
-          Hercules
-        </p>
-        <h1 className="mb-3 text-center text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-white md:text-5xl">
-          Sign in to Hercules
-        </h1>
-        {IS_FIXTURE_AUTH ? <FixturePicker /> : <PasswordForm />}
+    <div className="grid min-h-screen md:grid-cols-2">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-black p-12 md:flex">
+        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-gradient-to-br from-brand-peach via-brand-pink to-brand-indigo opacity-60 blur-3xl" />
+        <p className="brand-gradient-text relative text-2xl font-semibold tracking-[-0.03em]">Hercules</p>
+        <h2 className="relative max-w-md text-5xl font-semibold leading-[1.05] tracking-[-0.04em] text-white">
+          Reach the right people, faster.
+        </h2>
+      </div>
+      <div className="flex items-center justify-center bg-white px-6 py-16">
+        <div className="animate-rise w-full max-w-sm">
+          <p className="brand-gradient-text mb-6 text-xl font-semibold tracking-[-0.03em] md:hidden">Hercules</p>
+          <h1 className="mb-2 text-4xl font-semibold leading-[1.08] tracking-[-0.04em] text-[#1d1d1f]">Sign in</h1>
+          {IS_FIXTURE_AUTH ? <FixturePicker /> : <PasswordForm />}
+        </div>
       </div>
     </div>
   );
@@ -25,14 +30,14 @@ function FixturePicker() {
   const router = useRouter();
   return (
     <>
-      <p className="mb-10 text-center text-base text-white/70">Local fixture mode: choose a test user.</p>
-      <Card className="glass-dark">
+      <p className="mb-8 text-base text-muted">Local fixture mode: choose a test user.</p>
+      <Card>
         <ul className="flex flex-col gap-3">
           {FIXTURE_USER_OPTIONS.map((u) => (
             <li key={u.key} className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold text-white">{u.label}</p>
-                <p className="text-xs text-white/65">Teams: {u.teams.join(", ")}</p>
+                <p className="text-sm font-semibold text-[#1d1d1f]">{u.label}</p>
+                <p className="text-xs text-muted">Teams: {u.teams.join(", ")}</p>
               </div>
               <Button
                 onClick={() => {
@@ -90,14 +95,14 @@ function PasswordForm() {
 
   return (
     <>
-      <p className="mb-10 text-center text-base text-white/70">Enter your @{DOMAIN} work email to get in.</p>
-      <Card className="glass-dark">
+      <p className="mb-8 text-base text-muted">Enter your @{DOMAIN} work email. We will email you a sign-in link.</p>
+      <Card>
         {sent ? (
-          <p role="status" className="text-sm text-white">
+          <p role="status" className="text-sm text-[#1d1d1f]">
             Check your inbox. We sent a sign-in link to {email.trim()}. Open it on this device to continue.
           </p>
         ) : (
-          <form onSubmit={submit} className="flex flex-col gap-5 login-form">
+          <form onSubmit={submit} className="flex flex-col gap-5">
             <Field id="email" label="Work email">
               <TextInput
                 id="email"
