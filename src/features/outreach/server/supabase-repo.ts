@@ -1,7 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import type { ClaimPatch, NewAudit, OutreachRepo } from "./repo";
-import { ServiceError, type AuditEvent, type FollowUpTask, type StoredMessage, type StoredRequest } from "./types";
+import {
+  ServiceError,
+  type AuditEvent,
+  type FollowUpTask,
+  type StoredMessage,
+  type StoredReply,
+  type StoredRequest,
+} from "./types";
 
 /**
  * Supabase implementation, acting as the signed-in user (RLS applies; there is no service role).
@@ -61,6 +68,19 @@ const FOLLOW_UP_COLS: Mapping = {
   dueAt: "due_at",
   ownerUserId: "assignee_user_id",
   done: "done",
+  createdAt: "created_at",
+};
+
+const REPLY_COLS: Mapping = {
+  id: "id",
+  workspaceId: "workspace_id",
+  requestId: "request_id",
+  messageId: "message_id",
+  fromAddress: "from_email",
+  outcome: "outcome",
+  summary: "summary",
+  receivedAt: "received_at",
+  loggedBy: "logged_by", // RLS: must equal auth.uid()
   createdAt: "created_at",
 };
 
@@ -203,6 +223,27 @@ export class SupabaseRepo implements OutreachRepo {
         .order("created_at"),
     );
     return (d ?? []).map((r) => fromRow<FollowUpTask>(r, FOLLOW_UP_COLS)!);
+  }
+  async setFollowUpDone(ws: string, id: string, done: boolean) {
+    const db = await this.db();
+    const d = check(await db.from("follow_up_tasks").update({ done }).eq("workspace_id", ws).eq("id", id).select());
+    return d && d.length ? fromRow<FollowUpTask>(d[0], FOLLOW_UP_COLS) : null;
+  }
+  async addReply(r: StoredReply) {
+    const db = await this.db();
+    check(await db.from("inbound_replies").insert(toRow(r, REPLY_COLS)));
+  }
+  async listReplies(ws: string, requestId: string) {
+    const db = await this.db();
+    const d = check(
+      await db
+        .from("inbound_replies")
+        .select("*")
+        .eq("workspace_id", ws)
+        .eq("request_id", requestId)
+        .order("received_at"),
+    );
+    return (d ?? []).map((r) => fromRow<StoredReply>(r, REPLY_COLS)!);
   }
   async addAudit(e: NewAudit) {
     const db = await this.db();

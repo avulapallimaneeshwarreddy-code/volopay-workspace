@@ -2,15 +2,23 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import type { ClaimPatch, NewAudit, OutreachRepo } from "./repo";
-import { ServiceError, type AuditEvent, type FollowUpTask, type StoredMessage, type StoredRequest } from "./types";
+import {
+  ServiceError,
+  type AuditEvent,
+  type FollowUpTask,
+  type StoredMessage,
+  type StoredReply,
+  type StoredRequest,
+} from "./types";
 
 interface Db {
   requests: StoredRequest[];
   messages: StoredMessage[];
   followUps: FollowUpTask[];
+  replies: StoredReply[];
   audit: AuditEvent[];
 }
-const empty = (): Db => ({ requests: [], messages: [], followUps: [], audit: [] });
+const empty = (): Db => ({ requests: [], messages: [], followUps: [], replies: [], audit: [] });
 
 /** Per-file serialization so read-modify-write is atomic within this process. */
 const chains = new Map<string, Promise<unknown>>();
@@ -128,6 +136,20 @@ export class FileRepo implements OutreachRepo {
   }
   listFollowUps(ws: string, requestId: string) {
     return this.tx((db) => db.followUps.filter((x) => x.workspaceId === ws && x.requestId === requestId), false);
+  }
+  setFollowUpDone(ws: string, id: string, done: boolean) {
+    return this.tx((db) => {
+      const t = db.followUps.find((x) => x.id === id && x.workspaceId === ws);
+      if (!t) return null;
+      t.done = done;
+      return { ...t };
+    }, true);
+  }
+  addReply(r: StoredReply) {
+    return this.tx((db) => void db.replies.push(r), true);
+  }
+  listReplies(ws: string, requestId: string) {
+    return this.tx((db) => db.replies.filter((x) => x.workspaceId === ws && x.requestId === requestId), false);
   }
   addAudit(e: NewAudit) {
     return this.tx((db) => void db.audit.push({ ...e, id: randomUUID(), createdAt: new Date().toISOString() }), true);

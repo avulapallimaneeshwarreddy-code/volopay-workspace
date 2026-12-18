@@ -9,6 +9,7 @@ import { ContactResults } from "./ContactResults";
 import { Composer } from "./Composer";
 import { FieldsEditor } from "./FieldsEditor";
 import { NextActionEditor } from "./NextActionEditor";
+import { RepliesPanel } from "@/components/outreach/RepliesPanel";
 import { useContacts } from "./useContacts";
 
 function Body({ request, reload }: { request: RequestRecord; reload: () => void }) {
@@ -86,6 +87,7 @@ function Body({ request, reload }: { request: RequestRecord; reload: () => void 
           </ul>
         </Card>
       ) : null}
+      <RepliesPanel requestId={request.id} />
     </div>
   );
 }

@@ -11,7 +11,8 @@ Hercules is an internal Volopay tool: request, live-searched or reviewed contact
 - GitHub repo visibility: public at last check; the owner was asked to make it private.
 - LLM Ask: built (`src/features/knowledge/llm/answer.ts`, Anthropic SDK, structured output, citation validation, lexical fallback). Turn on with `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in Vercel; not yet tested against the live API.
 - Admin user management (account B, 2026-12-18): Settings shows "Members and teams" for admins; `GET /api/admin/members`, `PATCH /api/admin/members/[userId]` (role, teams; admin only; no self-demotion; always one admin left). Tested in fixture mode (unit tests, curl, browser). Not yet exercised against live Supabase, which needs an admin account there first (see item 1).
-- Reply sync and campaigns: claimed by account B, scoping (needs a new migration and contract additions, so waiting on the owner).
+- Replies and follow-up sequences (account B, 2026-12-18; owner chose in-app only, no inbox reading): the request page has a "Replies and follow-ups" card. Log a reply (outcome + summary) and the request's open follow-ups close, except for out-of-office. "Start 3-step follow-up" schedules reminders at days 3, 7 and 14 after a sent email; nothing auto-sends. Routes: `POST /api/outreach/replies`, `POST /api/outreach/sequence`, `PATCH /api/outreach/follow-ups/[id]`. Tested in fixture mode (unit tests and browser). **Live needs migration `20260101000013_inbound_replies.sql` applied to Supabase first**; until then the request page will show an error on live once a message is sent. Gmail inbox sync is not built.
+- `supabase/tests/run.sh` fails on main before any policy test: migration 0011 inserts before `seed.sql` runs, and `policies.sql` inserts a non-@volopay.co user that migration 0012 now rejects. Not fixed (scripts/tests task).
 - Drive import, Google sign-in: not built.
 
 ## Where things are

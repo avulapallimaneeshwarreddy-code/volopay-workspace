@@ -252,4 +252,7 @@ export type AuditAction =
   | "asset.download"
   | "ask"
   | "export.generate"
-  | "access.denied";
+  | "access.denied"
+  | "reply.log"
+  | "sequence.start"
+  | "followup.update";
