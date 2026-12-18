@@ -51,9 +51,14 @@ async function importedPassages(
   question: string,
   hits: Hit[],
   libraryCiteOf: (h: Hit) => Citation,
+  diag: { drive?: string },
 ): Promise<Passage[]> {
+  const targets0 = hits.some((h) => h.asset.tags.some((t) => t.startsWith("drive:")));
   const cfg = liveDriveConfig();
-  if (!cfg) return [];
+  if (!cfg) {
+    if (targets0) diag.drive = "Drive is not connected on the server (key or root id missing)";
+    return [];
+  }
   const seen = new Set<string>();
   const targets = hits
     .filter((h) => h.asset.tags.some((t) => t.startsWith("drive:")) && !seen.has(h.asset.id) && !!seen.add(h.asset.id))
@@ -67,15 +72,18 @@ async function importedPassages(
           title: h.asset.title,
           fileType: h.asset.fileType,
         });
-        return bm25(question, chunks)
-          .slice(0, 2)
-          .map((b) => ({
-            title: h.asset.title,
-            text: b.chunk.text.slice(0, PASSAGE_CHARS),
-            cite: { ...libraryCiteOf(h), excerpt: b.chunk.text.slice(0, 320), page: b.chunk.page },
-          }));
+        const ranked = bm25(question, chunks);
+        const best = ranked.length ? ranked.slice(0, 2).map((r) => r.chunk) : chunks.slice(0, 2);
+        if (!best.length) diag.drive = `no readable text in ${h.asset.title}`;
+        return best.map((c) => ({
+          title: h.asset.title,
+          text: c.text.slice(0, PASSAGE_CHARS),
+          cite: { ...libraryCiteOf(h), excerpt: c.text.slice(0, 320), page: c.page },
+        }));
       } catch (err) {
-        console.warn("ask drive read failed:", err instanceof Error ? err.message : err);
+        const msg = err instanceof Error ? err.message : String(err);
+        console.warn("ask drive read failed:", msg);
+        diag.drive = `Drive read failed for ${h.asset.title}: ${msg.slice(0, 80)}`;
         return [];
       }
     }),
@@ -98,10 +106,12 @@ export async function askLive(
   webWanted: boolean,
   diag: { note?: string } = {},
 ): Promise<AskAnswer | null> {
-  const [drive, web, imported] = await Promise.all([
+  const d: { drive?: string } = {};
+  const imported = await importedPassages(ctx, question, strongLibrary, libraryCite, d);
+  const [drive, web] = await Promise.all([
     scoped ? [] : drivePassages(ctx, question),
-    scoped || !webWanted ? [] : searchWeb(question),
-    importedPassages(ctx, question, strongLibrary, libraryCite),
+    // Web too whenever the library could not give real text.
+    scoped || !(webWanted || imported.length === 0) ? [] : searchWeb(question),
   ]);
   const isDrive = (h: Hit) => h.asset.tags.some((t) => t.startsWith("drive:"));
   const passages: Passage[] = [
@@ -121,7 +131,7 @@ export async function askLive(
       cite: { assetId: `web:${i + 1}`, title: w.title, excerpt: w.text.slice(0, 320), url: w.url },
     })),
   ].slice(0, MAX_PASSAGES);
-  const found = `library ${Math.min(strongLibrary.length, 4)}, drive ${drive.length}, web ${web.length}`;
+  const found = `${d.drive ? `${d.drive}; ` : ""}library ${Math.min(strongLibrary.length, 4)}, drive ${drive.length}, web ${web.length}`;
   if (!passages.length) {
     diag.note = `No sources found (${found}${webWanted && !process.env.TAVILY_API_KEY ? "; web search key missing" : ""}).`;
     return null;

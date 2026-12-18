@@ -29,6 +29,16 @@ export function bestExcerpt(text: string, terms: string[]): string {
 }
 
 function toCitation(h: Hit): Citation {
+  const driveId = h.asset.tags.find((t) => t.startsWith("drive:"))?.slice(6);
+  if (driveId)
+    return {
+      assetId: `drive:${driveId}`,
+      title: h.asset.title,
+      excerpt: bestExcerpt(h.chunk.text, h.queryTerms),
+      section: h.chunk.section,
+      page: h.chunk.page,
+      url: `https://drive.google.com/open?id=${encodeURIComponent(driveId)}`,
+    };
   return {
     assetId: h.asset.id,
     title: h.asset.title,
