@@ -1,0 +1,114 @@
+"use client";
+import { useState } from "react";
+import type { DeckOutline, GeneratedArtifact } from "@/contracts";
+import { exportDeck, listAssets } from "@/components/lib/client";
+import { useAsync } from "@/components/lib/useAsync";
+import { useFixtureUser } from "@/components/lib/user";
+import { Badge, Button, Card, ErrorNote, Field, Select, TextInput } from "@/components/ui/primitives";
+import { ResultView } from "@/components/ui/ResultView";
+import { OutlinePreview } from "./OutlinePreview";
+
+export function DeckBuilder() {
+  const user = useFixtureUser();
+  const { loading, data } = useAsync(() => listAssets(), `builder-${user.key}`);
+  const [audience, setAudience] = useState("");
+  const [purpose, setPurpose] = useState("");
+  const [format, setFormat] = useState<"pptx" | "docx">("pptx");
+  const [picked, setPicked] = useState<Record<string, string>>({});
+  const [outline, setOutline] = useState<DeckOutline>();
+  const [artifact, setArtifact] = useState<GeneratedArtifact>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+
+  const ids = Object.keys(picked);
+  const run = async (outlineOnly: boolean) => {
+    setBusy(true);
+    setError(undefined);
+    const res = await exportDeck({ audience, purpose, assetIds: ids, format, outlineOnly }, Object.values(picked));
+    setBusy(false);
+    if (!res.ok) return setError(res.error.message);
+    if ("slides" in res.data) {
+      setOutline(res.data);
+      setArtifact(undefined);
+    } else setArtifact(res.data);
+  };
+  const toggle = (id: string, title: string) =>
+    setPicked((p) => {
+      const n = { ...p };
+      if (id in n) delete n[id];
+      else n[id] = title;
+      return n;
+    });
+
+  return (
+    <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
+      <Card>
+        <div className="grid gap-3">
+          <Field id="db-aud" label="Audience">
+            <TextInput id="db-aud" value={audience} onChange={(e) => setAudience(e.target.value)} />
+          </Field>
+          <Field id="db-purpose" label="Purpose">
+            <TextInput id="db-purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
+          </Field>
+          <Field id="db-format" label="Format">
+            <Select id="db-format" value={format} onChange={(e) => setFormat(e.target.value as "pptx" | "docx")}>
+              <option value="pptx">PowerPoint (pptx)</option>
+              <option value="docx">Word (docx)</option>
+            </Select>
+          </Field>
+          <fieldset>
+            <legend className="mb-1 text-sm font-medium">Sources</legend>
+            <ResultView loading={loading} result={data}>
+              {(assets) =>
+                assets.length === 0 ? (
+                  <p className="text-sm text-slate-600">No accessible assets to build from.</p>
+                ) : (
+                  <ul className="flex flex-col gap-1">
+                    {assets.map((a) => (
+                      <li key={a.id}>
+                        <label className="flex items-center gap-2 text-sm">
+                          <input type="checkbox" checked={a.id in picked} onChange={() => toggle(a.id, a.title)} />
+                          {a.title} <Badge>{a.library}</Badge>
+                          {a.restricted ? <Badge tone="red">restricted</Badge> : null}
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              }
+            </ResultView>
+          </fieldset>
+          <p className="text-xs text-slate-600">Output inherits the most restrictive library among its sources.</p>
+          <div className="flex gap-2">
+            <Button variant="secondary" disabled={busy || ids.length === 0 || !audience} onClick={() => run(true)}>
+              Preview outline
+            </Button>
+            <Button disabled={busy || ids.length === 0 || !audience} onClick={() => run(false)}>
+              Export {format}
+            </Button>
+          </div>
+          {error ? <ErrorNote message={error} /> : null}
+        </div>
+      </Card>
+      <Card>
+        <h2 className="mb-2 text-lg font-medium">Outline</h2>
+        <div aria-live="polite">
+          {artifact ? (
+            <p className="mb-3 text-sm">
+              Generated <strong>{artifact.name}</strong>
+              {artifact.restrictedBy.length ? ` (restricted by: ${artifact.restrictedBy.join(", ")})` : ""}.{" "}
+              <a href={artifact.downloadUrl} className="text-indigo-700 underline">
+                Download
+              </a>
+            </p>
+          ) : null}
+          {outline ? (
+            <OutlinePreview outline={outline} />
+          ) : (
+            <p className="text-sm text-slate-600">Pick sources and preview the outline.</p>
+          )}
+        </div>
+      </Card>
+    </div>
+  );
+}

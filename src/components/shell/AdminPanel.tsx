@@ -1,0 +1,35 @@
+"use client";
+import { FIXTURE_USER_OPTIONS, useFixtureUser } from "@/components/lib/user";
+import { Badge, Card } from "@/components/ui/primitives";
+
+export function AdminPanel() {
+  const user = useFixtureUser();
+  return (
+    <div className="flex max-w-3xl flex-col gap-4">
+      <Card>
+        <h2 className="mb-2 text-lg font-medium">Current session</h2>
+        <p className="text-sm">{user.email}</p>
+        <p className="mt-1 flex gap-1">
+          {user.teams.map((t) => (
+            <Badge key={t} tone="indigo">
+              {t}
+            </Badge>
+          ))}
+        </p>
+      </Card>
+      <Card>
+        <h2 className="mb-2 text-lg font-medium">Fixture users</h2>
+        <ul className="text-sm">
+          {FIXTURE_USER_OPTIONS.map((u) => (
+            <li key={u.key} className="py-1">
+              {u.label}: {u.teams.join(", ")}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-slate-600">
+          User and team management requires admin APIs that are not yet part of the contract.
+        </p>
+      </Card>
+    </div>
+  );
+}
