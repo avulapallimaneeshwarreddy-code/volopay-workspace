@@ -10,6 +10,7 @@ export function useContacts(fields: RequestFields | null, auto: boolean) {
     providerLabel?: string;
     noResults?: string[];
     notices?: string[];
+    searchPlan?: { company: string; roles: string[] }[];
     error?: string;
     fixture?: boolean;
     loading: boolean;
@@ -34,6 +35,7 @@ export function useContacts(fields: RequestFields | null, auto: boolean) {
             providerLabel: res.data.providerLabel,
             noResults: (res.data as { noResults?: string[] }).noResults,
             notices: (res.data as { notices?: string[] }).notices,
+            searchPlan: (res.data as { searchPlan?: { company: string; roles: string[] }[] }).searchPlan,
             fixture: res.fixture,
             loading: false,
           }

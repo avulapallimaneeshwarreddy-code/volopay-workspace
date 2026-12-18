@@ -8,6 +8,7 @@ export function ContactResults({
   providerLabel,
   noResults = [],
   notices = [],
+  searchPlan = [],
   selectedId,
   busy,
   onUse,
@@ -19,11 +20,22 @@ export function ContactResults({
   noResults?: string[];
   /** Live-search status messages (not configured, errors by class). */
   notices?: string[];
+  /** What the backend actually searched, per company. */
+  searchPlan?: { company: string; roles: string[] }[];
   selectedId?: string;
   busy?: boolean;
   onUse: (c: Contact) => void;
   onSave: (c: Contact) => void;
 }) {
+  const plan = searchPlan.length ? (
+    <ul className="mb-3 flex flex-col gap-1 text-xs text-muted" data-testid="search-plan-used">
+      {searchPlan.map((p) => (
+        <li key={p.company}>
+          Searched {p.company} for: {p.roles.join(", ")}
+        </li>
+      ))}
+    </ul>
+  ) : null;
   const notice = notices.length ? (
     <ul className="mb-3 flex flex-col gap-1" data-testid="contact-notices">
       {notices.map((n) => (
@@ -51,6 +63,7 @@ export function ContactResults({
   if (contacts.length === 0)
     return noResults.length ? (
       <>
+        {plan}
         {notice}
         {missing}
       </>
@@ -59,6 +72,7 @@ export function ContactResults({
     );
   return (
     <div>
+      {plan}
       {notice}
       {noResults.length ? missing : null}
       {providerLabel ? <p className="mb-2 text-xs text-muted">Provider: {providerLabel}</p> : null}
