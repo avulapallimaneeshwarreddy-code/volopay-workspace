@@ -80,8 +80,8 @@ export function DeckBuilder() {
             Create deck with AI
           </Button>
           <p className="text-xs text-muted">
-            Type a product or topic and the matching Library files are found for you. Use Refine sources to choose files
-            yourself.
+            Type a product or topic and the matching Library files are found for you. Auto-pick only uses live, approved
+            Product and Design files; tick sources below to use others.
           </p>
           <Field id="db-aud" label="Audience">
             <TextInput id="db-aud" value={audience} onChange={(e) => setAudience(e.target.value)} />
@@ -95,8 +95,10 @@ export function DeckBuilder() {
               <option value="docx">Word (docx)</option>
             </Select>
           </Field>
-          <details>
-            <summary className="cursor-pointer text-sm font-medium">Refine sources (optional)</summary>
+          <details open>
+            <summary className="cursor-pointer text-sm font-medium">
+              Choose sources (needed for Preview and Export)
+            </summary>
             <fieldset>
               <ResultView loading={loading} result={data}>
                 {(assets) =>
@@ -120,6 +122,13 @@ export function DeckBuilder() {
             </fieldset>
           </details>
           <p className="text-xs text-muted">Output inherits the most restrictive library among its sources.</p>
+          {ids.length === 0 || !audience ? (
+            <p className="text-xs text-muted" data-testid="deck-disabled-hint">
+              Preview and Export need {ids.length === 0 ? "at least one source ticked above" : ""}
+              {ids.length === 0 && !audience ? " and " : ""}
+              {!audience ? "an audience" : ""}. Create deck with AI picks approved Product and Design files for you.
+            </p>
+          ) : null}
           <div className="flex gap-2">
             <Button variant="secondary" disabled={busy || ids.length === 0 || !audience} onClick={() => run(true)}>
               Preview outline

@@ -18,7 +18,10 @@ export async function POST(req: Request) {
   // No sources ticked: find the matching Library files by title, headings and content.
   const assetIds = parsed.data.assetIds.length ? parsed.data.assetIds : await autoPickAssets(ctx, request);
   if (!assetIds.length)
-    return fail("not_found", "No Library files match that request. Try a product name or use Refine sources.");
+    return fail(
+      "not_found",
+      "No Library files match that request. Try a product name or tick files under Choose sources.",
+    );
   const res = await generateAiPptx(
     ctx,
     { audience: "As requested", purpose: request, assetIds, format: "pptx" },
