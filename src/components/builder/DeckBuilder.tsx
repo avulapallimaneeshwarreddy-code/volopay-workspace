@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { DeckOutline, GeneratedArtifact } from "@/contracts";
 import { exportDeck, listAssets } from "@/components/lib/client";
+import { callApi, jsonInit } from "@/components/lib/envelope";
 import { useAsync } from "@/components/lib/useAsync";
 import { useFixtureUser } from "@/components/lib/user";
 import { Badge, Button, Card, ErrorNote, Field, Select, TextInput } from "@/components/ui/primitives";
@@ -32,6 +33,27 @@ export function DeckBuilder() {
       setArtifact(undefined);
     } else setArtifact(res.data);
   };
+  const [request, setRequest] = useState("");
+  const [aiNote, setAiNote] = useState<string>();
+  const createDeck = async () => {
+    setBusy(true);
+    setError(undefined);
+    setAiNote(undefined);
+    const res = await callApi<GeneratedArtifact & { ai?: boolean }>(
+      "/api/exports/ai",
+      jsonInit("POST", { request, assetIds: ids }),
+      () => ({ id: "fx", name: "deck.pptx", format: "pptx" as const, restrictedBy: [], downloadUrl: "#", ai: false }),
+    );
+    setBusy(false);
+    if (!res.ok) return setError(res.error.message);
+    setArtifact(res.data);
+    setOutline(undefined);
+    setAiNote(
+      res.data.ai
+        ? "Slides written by AI from your sources. Open the PPTX to edit."
+        : "AI is not configured or failed, so this is the plain outline deck from your sources.",
+    );
+  };
   const toggle = (id: string, title: string) =>
     setPicked((p) => {
       const n = { ...p };
@@ -44,6 +66,20 @@ export function DeckBuilder() {
     <div className="grid max-w-[1120px] gap-8 lg:grid-cols-2">
       <Card>
         <div className="grid gap-5">
+          <Field id="db-req" label="Create deck: describe what you need">
+            <textarea
+              id="db-req"
+              rows={3}
+              value={request}
+              onChange={(e) => setRequest(e.target.value)}
+              placeholder="e.g. 6-slide partnership pitch for accounting firms, focus on AR automation"
+              className="w-full rounded-lg border border-black/10 p-2 text-sm"
+            />
+          </Field>
+          <Button disabled={busy || ids.length === 0 || request.trim().length < 3} onClick={createDeck}>
+            Create deck with AI
+          </Button>
+          <p className="text-xs text-muted">Pick sources below, then create. Or use the manual outline options.</p>
           <Field id="db-aud" label="Audience">
             <TextInput id="db-aud" value={audience} onChange={(e) => setAudience(e.target.value)} />
           </Field>
@@ -88,6 +124,7 @@ export function DeckBuilder() {
             </Button>
           </div>
           {error ? <ErrorNote message={error} /> : null}
+          {aiNote ? <p className="text-sm text-muted">{aiNote}</p> : null}
         </div>
       </Card>
       <Card>

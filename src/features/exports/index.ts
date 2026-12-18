@@ -4,7 +4,9 @@ import { canReadAsset } from "@/features/knowledge/access";
 import { getRepo } from "@/features/knowledge/repo";
 import { errR, okR, type Result, type StoredArtifact } from "@/features/knowledge/types";
 import { renderDocx } from "./docx";
+import { groqOutline } from "./aiOutline";
 import { buildOutline as build } from "./outline";
+import { loadSources } from "./sources";
 import { renderPptx } from "./pptx";
 
 export async function buildOutline(ctx: AuthContext, input: unknown): Promise<Result<DeckOutline>> {
@@ -12,10 +14,28 @@ export async function buildOutline(ctx: AuthContext, input: unknown): Promise<Re
   return r.ok ? okR(r.data.outline) : r;
 }
 
-async function generate(ctx: AuthContext, input: unknown, format: "pptx" | "docx"): Promise<Result<GeneratedArtifact>> {
+async function generate(
+  ctx: AuthContext,
+  input: unknown,
+  format: "pptx" | "docx",
+  aiRequest?: string,
+): Promise<Result<GeneratedArtifact & { ai: boolean }>> {
   const r = await build(ctx, input);
   if (!r.ok) return r;
   const o = r.data;
+  let ai = false;
+  if (aiRequest) {
+    // Sources were already access-checked by build(); the model only sees what the caller may read.
+    const src = await loadSources(
+      ctx,
+      o.assets.map((a) => a.id),
+    );
+    const gen = src.ok ? await groqOutline(aiRequest, src.data.assets, src.data.chunks) : null;
+    if (gen) {
+      o.outline = gen;
+      ai = true;
+    }
+  }
   const bytes = format === "pptx" ? await renderPptx(o) : await renderDocx(o);
   const id = randomUUID();
   const safe =
@@ -45,10 +65,14 @@ async function generate(ctx: AuthContext, input: unknown, format: "pptx" | "docx
     format,
     restrictedBy: meta.restrictedBy,
     downloadUrl: `/api/exports/${id}/download`,
+    ai,
   });
 }
 
 export const generatePptx = (ctx: AuthContext, input: unknown) => generate(ctx, input, "pptx");
+/** Deck from one free-text request: Groq writes the slides from the sources, falling back to the deterministic outline. */
+export const generateAiPptx = (ctx: AuthContext, input: unknown, request: string) =>
+  generate(ctx, input, "pptx", request);
 export const generateDocx = (ctx: AuthContext, input: unknown) => generate(ctx, input, "docx");
 
 /** Download rechecks access to every source AND to each restricting library. Failures are not_found. */
