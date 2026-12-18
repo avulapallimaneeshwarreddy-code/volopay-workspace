@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
-import type { AuthContext, Contact, Draft, DraftInput } from "@/contracts";
+import type { AuthContext, Contact, DraftInput } from "@/contracts";
 import { findKnownContact } from "@/features/contacts";
 import { getAssetCatalog } from "./assets";
 import { getRepo } from "./repo";
-import { extractFacts, recommendAsset, renderDraft } from "./template";
-import { ServiceError, type StoredMessage } from "./types";
+import { citeFacts } from "./citations";
+import { extractFacts, recommendAsset, renderDraft, wantsContext } from "./template";
+import { ServiceError, type DraftWithSources, type StoredMessage } from "./types";
 
 export type CreateDraftArgs = DraftInput & { contact?: Contact };
 
-export async function createDraft(ctx: AuthContext, input: CreateDraftArgs): Promise<Draft> {
+export async function createDraft(ctx: AuthContext, input: CreateDraftArgs): Promise<DraftWithSources> {
   const repo = await getRepo();
   const request = await repo.getRequest(ctx.workspaceId, input.requestId);
   if (!request) throw new ServiceError("not_found", "Request not found");
@@ -21,7 +22,10 @@ export async function createDraft(ctx: AuthContext, input: CreateDraftArgs): Pro
   if (!contact) throw new ServiceError("validation", "Contact data for contactId is required");
 
   const assets = await getAssetCatalog().list(ctx);
-  const recommendedAttachment = input.channel === "email" ? recommendAsset(request.fields, assets) : null;
+  const isEmail = input.channel === "email";
+  const context = wantsContext(request.fields, input.pastedConversation, input.desiredNextStep);
+  const recommendedAttachment = isEmail ? recommendAsset(request.fields, assets, { wantsContext: context }) : null;
+  const cited = isEmail ? await citeFacts(ctx, assets, request.fields.market ?? "") : { sentences: [], sources: [] };
   const facts = extractFacts(input.pastedConversation);
   const { subject, body } = renderDraft({
     fields: request.fields,
@@ -31,6 +35,7 @@ export async function createDraft(ctx: AuthContext, input: CreateDraftArgs): Pro
     channel: input.channel,
     hasConversation: facts.length > 0 || !!input.pastedConversation?.trim(),
     attachment: recommendedAttachment,
+    factSentences: cited.sentences,
   });
 
   const now = new Date().toISOString();
@@ -72,5 +77,6 @@ export async function createDraft(ctx: AuthContext, input: CreateDraftArgs): Pro
     facts,
     recommendedAttachment,
     state: "draft",
+    sources: cited.sources,
   };
 }

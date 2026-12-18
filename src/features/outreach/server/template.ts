@@ -40,26 +40,55 @@ const OPENERS: Record<RequestFields["requestType"], string> = {
   technical_partnership: "I am reaching out to explore a technical partnership between our teams.",
 };
 
-export function recommendAsset(fields: RequestFields, assets: Asset[]): Draft["recommendedAttachment"] {
+const CONTEXT_INTENT =
+  /\b(context|overview|background|about (you|volopay|us|the company)|learn more|more (info|information|detail|details)|company profile|collateral|brochure|one-pager|flyer|introduc\w* (volopay|the company|ourselves)|who (you|we) are)\b/i;
+
+/** True when the sender or the conversation signals the recipient wants company context. */
+export function wantsContext(fields: RequestFields, pasted?: string, nextStep?: string): boolean {
+  return CONTEXT_INTENT.test(
+    [fields.need, fields.why, fields.desiredNextStep, nextStep, pasted].filter(Boolean).join(" "),
+  );
+}
+
+/**
+ * Recommends at most one attachment, only from assets already filtered as approved for external use and live.
+ * Topic match (product/capability/need terms against title, product and tags) wins; otherwise, when the
+ * recipient wants context, the company overview. A short intro with no match gets no attachment.
+ */
+export function recommendAsset(
+  fields: RequestFields,
+  assets: Asset[],
+  opts: { wantsContext?: boolean } = {},
+): Draft["recommendedAttachment"] {
   const terms = [fields.product, fields.capability, fields.need]
     .join(" ")
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter((t) => t.length > 2);
   let best: { a: Asset; hits: string[] } | null = null;
-  for (const a of assets) {
-    if (!a.approvedForExternal || a.publishState !== "live") continue;
-    const hay = [a.title, a.product ?? "", ...a.tags].join(" ").toLowerCase();
+  const eligible = assets.filter((a) => a.approvedForExternal && a.publishState === "live");
+  for (const a of eligible) {
+    const hay = [a.title, a.product ?? "", ...a.tags.filter((t) => t !== "marketing")].join(" ").toLowerCase();
     const hits = [...new Set(terms.filter((t) => hay.includes(t)))];
     if (hits.length && (!best || hits.length > best.hits.length)) best = { a, hits };
   }
-  if (!best) return null;
-  return {
-    assetId: best.a.id,
-    title: best.a.title,
-    revision: best.a.revision,
-    reason: `Approved for external use and matches: ${best.hits.join(", ")}.`,
-  };
+  if (best)
+    return {
+      assetId: best.a.id,
+      title: best.a.title,
+      revision: best.a.revision,
+      reason: `Approved for external use and matches: ${best.hits.join(", ")}.`,
+    };
+  if (!opts.wantsContext) return null;
+  const overview = eligible.find((a) => a.tags.includes("overview"));
+  return overview
+    ? {
+        assetId: overview.id,
+        title: overview.title,
+        revision: overview.revision,
+        reason: "Approved for external use; the recipient wants context on Volopay, and this is the company overview.",
+      }
+    : null;
 }
 
 export interface TemplateInput {
@@ -70,6 +99,8 @@ export interface TemplateInput {
   channel: "email" | "linkedin_note";
   hasConversation: boolean;
   attachment: Draft["recommendedAttachment"];
+  /** Sentences built only from facts in approved-for-external assets (max 2), see citations.ts. */
+  factSentences?: string[];
 }
 
 export function renderDraft(i: TemplateInput): { subject: string; body: string } {
@@ -97,6 +128,7 @@ export function renderDraft(i: TemplateInput): { subject: string; body: string }
   lines.push(`Context: ${fields.need.trim()}${fields.market ? ` (${fields.market})` : ""}.`);
   if (why) lines.push(`Why now: ${why}.`);
   lines.push(`I am writing to you as ${contact.designation} at ${company}.`);
+  if (i.factSentences?.length) lines.push(i.factSentences.slice(0, 2).join(" "));
   if (i.hasConversation) lines.push("Following up on our earlier conversation.");
   if (i.attachment) lines.push(`I have attached "${i.attachment.title}" for reference.`);
   lines.push(

@@ -77,6 +77,9 @@ export interface AuditEvent {
   createdAt: string;
 }
 
+/** Draft response with the approved-document facts cited in the body (contract Draft + sources). */
+export type DraftWithSources = Draft & { sources: { assetId: string; title: string; excerpt: string }[] };
+
 export class ServiceError extends Error {
   constructor(
     public code: "not_found" | "validation" | "conflict" | "forbidden" | "provider_error" | "internal",
