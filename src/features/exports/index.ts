@@ -33,7 +33,12 @@ async function generate(ctx: AuthContext, input: unknown, format: "pptx" | "docx
     sourceAssetIds: o.assets.map((a) => a.id),
     createdAt: new Date().toISOString(),
   };
-  await (await getRepo()).saveArtifact(meta, bytes);
+  try {
+    await (await getRepo()).saveArtifact(meta, bytes);
+  } catch {
+    // RLS requires the caller to hold every source library; a failed write is a permission failure.
+    return errR("forbidden", "You need access to every source library to export these documents");
+  }
   return okR({
     id,
     name: meta.name,
