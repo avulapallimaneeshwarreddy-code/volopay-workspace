@@ -1,5 +1,5 @@
 import type { AuditAction } from "@/contracts";
-import type { AuditEvent, FollowUpTask, StoredMessage, StoredRequest } from "./types";
+import type { AuditEvent, FollowUpTask, StoredMessage, StoredReply, StoredRequest } from "./types";
 
 export type NewAudit = Omit<AuditEvent, "id" | "createdAt">;
 
@@ -36,6 +36,10 @@ export interface OutreachRepo {
 
   addFollowUp(t: FollowUpTask): Promise<void>;
   listFollowUps(ws: string, requestId: string): Promise<FollowUpTask[]>;
+  /** Sets `done` on one task; null when it is not in the workspace. */
+  setFollowUpDone(ws: string, id: string, done: boolean): Promise<FollowUpTask | null>;
+  addReply(r: StoredReply): Promise<void>;
+  listReplies(ws: string, requestId: string): Promise<StoredReply[]>;
   addAudit(e: NewAudit & { action: AuditAction }): Promise<void>;
   listAudit(ws: string): Promise<AuditEvent[]>;
 }

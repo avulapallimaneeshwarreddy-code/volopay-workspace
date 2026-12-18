@@ -77,6 +77,7 @@ export interface RequestDetail {
   drafts: StoredMessage[];
   messages: StoredMessage[];
   followUps: Awaited<ReturnType<Awaited<ReturnType<typeof getRepo>>["listFollowUps"]>>;
+  replies: Awaited<ReturnType<Awaited<ReturnType<typeof getRepo>>["listReplies"]>>;
   nextAction: { action: string; due?: string; ownerUserId: string } | null;
 }
 
@@ -91,6 +92,7 @@ export async function getRequest(ctx: AuthContext, id: string): Promise<RequestD
     drafts: all.filter((m) => m.state === "draft"),
     messages: all.filter((m) => m.state !== "draft"),
     followUps: await repo.listFollowUps(ctx.workspaceId, id),
+    replies: await repo.listReplies(ctx.workspaceId, id),
     nextAction: request.nextAction
       ? { action: request.nextAction, due: request.nextActionDue, ownerUserId: request.ownerUserId }
       : null,

@@ -66,6 +66,30 @@ export interface FollowUpTask {
   createdAt: string;
 }
 
+export const REPLY_OUTCOMES = [
+  "interested",
+  "not_now",
+  "not_interested",
+  "out_of_office",
+  "wrong_person",
+  "other",
+] as const;
+export type ReplyOutcome = (typeof REPLY_OUTCOMES)[number];
+
+/** A reply recorded against a request (logged by a user; inbox sync may write the same shape later). */
+export interface StoredReply {
+  id: string;
+  workspaceId: string;
+  requestId: string;
+  messageId?: string;
+  fromAddress?: string;
+  outcome: ReplyOutcome;
+  summary: string;
+  receivedAt: string;
+  loggedBy: string;
+  createdAt: string;
+}
+
 export interface AuditEvent {
   id: string;
   workspaceId: string;
