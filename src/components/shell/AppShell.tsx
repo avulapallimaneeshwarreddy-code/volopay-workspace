@@ -17,26 +17,34 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="glass sticky top-0 z-40 border-b border-hairline">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2.5 md:flex-nowrap md:px-8">
-          <Link
-            href="/"
-            className="rounded-full text-lg font-semibold tracking-[-0.03em] text-[#1d1d1f] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-indigo"
-          >
+      <header className="glass sticky top-0 z-40 border-b border-hairline md:hidden">
+        <div className="flex items-center justify-between px-4 py-2.5">
+          <Link href="/" className="text-lg font-semibold tracking-[-0.03em]">
             <span className="brand-gradient-text">Hercules</span>
           </Link>
-          <div className="order-3 -mx-1 w-full min-w-0 md:order-none md:mx-0 md:w-auto md:flex-1">
+          <UserSwitcher />
+        </div>
+        <div className="px-4 pb-2">
+          <SideNav />
+        </div>
+      </header>
+      <div className="flex min-h-screen flex-1">
+        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 border-r border-hairline bg-white px-3 py-5 md:flex">
+          <Link href="/" className="px-3 text-xl font-semibold tracking-[-0.03em]">
+            <span className="brand-gradient-text">Hercules</span>
+          </Link>
+          <div className="min-h-0 flex-1">
             <SideNav />
           </div>
-          <div className="ml-auto flex items-center gap-3 md:ml-0">
+          <div className="flex flex-col gap-2 px-1">
             <ModeBadge />
             <UserSwitcher />
           </div>
-        </div>
-      </header>
-      <main id="main" className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-10 md:px-8 md:py-14">
-        {children}
-      </main>
+        </aside>
+        <main id="main" className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 py-8 md:px-10 md:py-12">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }
