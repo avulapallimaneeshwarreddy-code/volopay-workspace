@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { MailTabs } from "./MailTabs";
 
 const input = "w-full rounded-md border border-neutral-300 px-3 py-2 text-sm";
 const btn = "rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50";
@@ -68,7 +69,7 @@ export function MailComposer() {
   return (
     <div className="mx-auto grid max-w-5xl gap-6 p-6 md:grid-cols-2">
       <section className="space-y-3">
-        <h1 className="text-xl font-semibold">Mail</h1>
+        <MailTabs active="email" />
         <label className="block text-sm">
           To
           <input
