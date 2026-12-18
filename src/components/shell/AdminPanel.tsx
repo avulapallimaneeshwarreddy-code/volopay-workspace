@@ -8,7 +8,7 @@ import { MailTestCard } from "./MailTestCard";
 export function AdminPanel() {
   const user = useFixtureUser();
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <MailTestCard />
       <Card>
         <h2 className="mb-3 text-xl font-semibold tracking-[-0.025em]">Current session</h2>

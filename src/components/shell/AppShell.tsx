@@ -22,13 +22,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/" className="text-lg font-semibold tracking-[-0.03em]">
             <span className="brand-gradient-text">Hercules</span>
           </Link>
-          <UserSwitcher />
+          <div className="[&_label]:!hidden [&_select]:!bg-white/15 [&_select]:!text-white [&_span]:!text-white/70 [&_button]:!bg-white/15 [&_button]:!text-white">
+            <UserSwitcher />
+          </div>
         </div>
         <div className="px-4 pb-2">
           <SideNav />
         </div>
       </header>
-      <div className="flex min-h-screen flex-1">
+      <div className="flex min-h-screen min-w-0 flex-1 overflow-x-clip">
         <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 bg-black px-3 py-5 md:flex">
           <Link href="/" className="px-3 text-xl font-semibold tracking-[-0.03em]">
             <span className="brand-gradient-text">Hercules</span>
@@ -36,12 +38,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="min-h-0 flex-1">
             <SideNav />
           </div>
-          <div className="flex flex-col gap-2 px-1 [&_label]:!text-white/70 [&_select]:!bg-white/15 [&_select]:!text-white [&_span:not([data-testid])]:!text-white/70 [&_button]:!bg-white/15 [&_button]:!text-white">
+          <div className="flex min-w-0 flex-col gap-2 px-1 [&_label]:!hidden [&_select]:w-full [&_select]:min-w-0 [&_label]:!text-white/70 [&_select]:!bg-white/15 [&_select]:!text-white [&_span:not([data-testid])]:!text-white/70 [&_button]:!bg-white/15 [&_button]:!text-white">
             <ModeBadge />
             <UserSwitcher />
           </div>
         </aside>
-        <main id="main" className="mx-auto w-full max-w-5xl min-w-0 flex-1 px-4 py-8 md:px-10 md:py-12">
+        <main id="main" className="w-full max-w-6xl min-w-0 flex-1 px-4 py-8 md:px-12 md:py-12">
           {children}
         </main>
       </div>

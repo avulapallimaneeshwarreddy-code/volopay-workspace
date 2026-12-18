@@ -50,3 +50,4 @@ Read `docs/HANDOFF.md` first. Claim a task by committing a change to this file *
 
 Update this file and `docs/HANDOFF.md` with every push.
 | Home + grouped sidebar (look A Quiet Light, panel 2) | thread "Reorganize Hercules home and side panel" | done, pushed (awaiting lead merge); look E app-wide (primitives), Home removed into Requests | feat/home-layout | src/components/ui/primitives.tsx, src/components/shell/{AppShell,SideNav,nav-items}, src/components/requests/Home.tsx, src/app/mail/** (new) |
+| Design alignment pass (look E, widths, sidebar footer, mobile) | thread "Reorganize Hercules home and side panel" | done, pushed (awaiting lead merge) | feat/design-align | src/components/ui/primitives.tsx, src/components/shell/AppShell.tsx, AdminPanel.tsx, requests/Home.tsx, app/mail/page.tsx |
