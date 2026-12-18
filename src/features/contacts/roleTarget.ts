@@ -103,12 +103,22 @@ export function clusterQuery(
   c: RoleCluster,
   market: string,
   domainStem?: string,
+  /** Partner-level phrases ORed in for large firms, e.g. Partner, Principal. */
+  seniorTerms: string[] = [],
 ): { query: string; domains: string[] } {
   const terms = Object.entries(c.terms)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
     .map(([t]) => q(t));
   const co = names.length > 1 ? `(${names.map(q).join(" OR ")})` : q(names[0]);
-  const parts = [co, `(${terms.join(" OR ")})`, market, domainStem ? q(domainStem) : "", "site:linkedin.com/in"];
+  const senior = seniorTerms.length ? `(${seniorTerms.map(q).join(" OR ")})` : "";
+  const parts = [
+    co,
+    senior,
+    `(${terms.join(" OR ")})`,
+    market,
+    domainStem ? q(domainStem) : "",
+    "site:linkedin.com/in",
+  ];
   return { query: parts.filter(Boolean).join(" ").replace(/\s+/g, " "), domains: ["linkedin.com"] };
 }
