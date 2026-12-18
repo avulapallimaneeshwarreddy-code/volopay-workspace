@@ -7,15 +7,15 @@ import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import {
-  DESIGN_BASE_TAGS,
-  DESIGN_LIBRARY,
-  DESIGN_NAME_PATTERN,
-  DESIGN_PROOFS,
-} from "../src/features/knowledge/design-collateral.ts";
+import { DESIGN_BASE_TAGS, DESIGN_LIBRARY, parseDesignConfig } from "../src/features/knowledge/design-collateral.ts";
 import { chunkText } from "../src/features/knowledge/chunk.ts";
 
 const dir = process.argv[2] ?? "/tmp/zz-design/stage";
+// Private seed data (never committed): proof list, descriptions, name pattern.
+const seedFile = process.env.COLLATERAL_SEED_FILE ?? path.join(dir, "collateral-seed.json");
+const { proofs: DESIGN_PROOFS, namePattern: DESIGN_NAME_PATTERN } = parseDesignConfig(
+  fs.readFileSync(seedFile, "utf8"),
+);
 const OWNER = "design@volopay.test";
 const MAX_BYTES = 2 * 1024 * 1024;
 

@@ -6,7 +6,6 @@ import type { AuthContext, Contact, MailProvider } from "@/contracts";
 import { setRepo as setKnowledgeRepo } from "@/features/knowledge";
 import { createFixtureRepo } from "@/features/knowledge/fixture-repo";
 import { chunkText, textToPieces } from "@/features/knowledge/chunk";
-import { PDF_COLLATERAL } from "@/features/knowledge/collateral";
 import type { KnowledgeRepo, StoredAsset } from "@/features/knowledge/types";
 import { setAssetCatalog } from "./assets";
 import { FileRepo } from "./file-repo";
@@ -41,14 +40,20 @@ const baseFields = {
   desiredNextStep: "",
 };
 
+// Synthetic sample figures (not real company data).
 const FACTS_MD = `# Company facts
 | Fact | Write it as | Label used |
 |---|---|---|
-| Customers | 3,000+ | finance teams run on Volopay |
-| Payments processed | $1B+ | in payments processed |
-| Funding | $30M+ | raised from global investors |
+| Customers | 1,234+ | sample teams use the product |
+| Payments processed | $9M+ | in sample payments processed |
+| Funding | $7M+ | raised in the sample round |
 
-**Live markets:** US, UK, UAE, India, Singapore, Australia (eyebrow text). Saudi Arabia is coming.`;
+**Live markets:** UK, Testonia, India (eyebrow text). Sampleland is coming.`;
+const flyerDef = {
+  title: "Company overview flyer",
+  tags: ["marketing", "overview", "company", "flyer"],
+  description: [{ section: "Sample flyer", text: "Synthetic test description of a company overview flyer." }],
+};
 const UNAPPROVED_MD = `# Numbers
 | Fact | Write it as | Label used |
 |---|---|---|
@@ -80,7 +85,6 @@ const mk = (o: Partial<StoredAsset> & Pick<StoredAsset, "id" | "title">): Stored
 });
 
 async function seedKnowledge(kr: KnowledgeRepo) {
-  const flyerDef = PDF_COLLATERAL.find((p) => p.file === "company-overview-flyer.pdf")!;
   await kr.insertAsset(
     mk({
       id: ids.flyer,
@@ -208,17 +212,19 @@ describe("attachment gating at send", () => {
 describe("facts cited from approved documents", () => {
   it("adds at most two sentences built only from approved facts, with sources", async () => {
     const d = await draftWith({});
-    expect(d.body).toContain("For context, 3,000+ finance teams run on Volopay, with $1B+ in payments processed.");
-    expect(d.body).toContain("We are live in US, UK, UAE, India, Singapore and Australia.");
+    expect(d.body).toContain(
+      "For context, 1,234+ sample teams use the product, with $9M+ in sample payments processed.",
+    );
+    expect(d.body).toContain("We are live in UK, Testonia and India.");
     expect(d.body).not.toContain("99,999");
-    expect(d.body).not.toContain("$30M"); // not used: only customers, payments and markets are cited
+    expect(d.body).not.toContain("$7M"); // not used: only customers, payments and markets are cited
     expect(d.sources.length).toBeGreaterThanOrEqual(2);
     for (const s of d.sources) {
       expect([ids.facts, ids.flyer]).toContain(s.assetId); // both are approved for external use
       expect(s.assetId).not.toBe(ids.internal);
       expect(s.excerpt.length).toBeGreaterThan(0);
     }
-    expect(d.sources.map((s) => s.excerpt).join(" ")).toMatch(/3,000\+/);
+    expect(d.sources.map((s) => s.excerpt).join(" ")).toMatch(/1,234\+/);
   });
 
   it("cites nothing when no approved asset holds the facts", async () => {
@@ -226,12 +232,12 @@ describe("facts cited from approved documents", () => {
     a!.approvedForExternal = false;
     const d = await draftWith({});
     expect(d.sources.map((s) => s.assetId)).not.toContain(ids.facts);
-    expect(d.body).not.toContain("3,000+"); // customers/payments come only from the facts table
+    expect(d.body).not.toContain("1,234+"); // customers/payments come only from the facts table
   });
 
   it("skips the live-markets sentence for a market that is not live", async () => {
-    const d = await draftWith({ market: "Saudi Arabia" });
-    expect(d.body).toContain("3,000+ finance teams");
+    const d = await draftWith({ market: "Sampleland" });
+    expect(d.body).toContain("1,234+ sample teams");
     expect(d.body).not.toContain("We are live in");
   });
 

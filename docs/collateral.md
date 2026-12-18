@@ -1,5 +1,9 @@
 # Marketing collateral in the Product library
 
+## Private seed data
+
+The descriptions, scrub rules and name patterns are derived from Volopay's marketing files, so they are not in git. They live in a private `collateral-seed.json` (gitignored; keys `collateral` and `design`, shapes in `src/features/knowledge/collateral.ts` and `design-collateral.ts`). Both seed scripts read it from the content folder, or from `COLLATERAL_SEED_FILE`. The owner keeps the file outside the repo.
+
 ## What is seeded
 
 `scripts/seed-collateral.mjs` loads the PMM guide (`content/pmm/*.md`) and the print PDFs (`content/pdf/*.pdf`) into the Product library, as `product@volopay.test`, under RLS (no service role). Idempotent by title.
@@ -9,7 +13,7 @@
 | `PMM guide: <name>` (13 guides)                               | md   | false, except `PMM guide: facts and names` = true | one per heading section                           |
 | Company overview flyer, Welcome folder, Product insert sheets | pdf  | true                                              | a hand-written description of what the pages show |
 
-All assets: library `product`, publish_state `live`, tags `marketing` (PDFs add topic tags such as `overview`, `cards`), product `Volopay platform`. Originals are stored in the private `assets` bucket at `{workspace}/product/<file>` (the full 9.8 MB insert sheets fit the bucket limit, no subset needed). Personal names found in the guides are scrubbed before storing (`scrubPersonalNames` in `src/features/knowledge/collateral.ts`); visiting cards are not included. The PDFs are image-only, so their chunks are descriptions written from the rendered pages and `facts-and-names`, not extracted text.
+All assets: library `product`, publish_state `live`, tags `marketing` (PDFs add topic tags such as `overview`, `cards`), product `Volopay platform`. Originals are stored in the private `assets` bucket at `{workspace}/product/<file>` (the full 9.8 MB insert sheets fit the bucket limit, no subset needed). Personal names found in the guides are scrubbed before storing (`scrubPersonalNames` with the private scrub rules); visiting cards are not included. The PDFs are image-only, so their chunks are descriptions written from the rendered pages and `facts-and-names`, not extracted text.
 
 ```
 NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt node --env-file=.env.local scripts/seed-collateral.mjs [contentDir]
@@ -34,13 +38,13 @@ AUTH_MODE=fixture node scripts/seed-collateral.mjs [contentDir]   # writes .data
 - 25 assets (all `png`, library `design`, `publish_state` live, `approved_for_external` false, `restricted` false): flyer front and back; welcome folder cover, inside left, inside right (a plain black panel), pocket flap and back cover; insert sheets 1 to 7 front and back; visiting cards (2 designs, front and back). The Product library already holds the approved PDFs, so these are internal proofs only.
 - Tags: `png`, `screen-proof`, `print` plus a piece tag (`flyer`, `folder`, `insert-sheet`, `visiting-card`, topic tags). `product` holds the piece name (Company overview flyer, Welcome folder, Product insert sheets, Visiting cards).
 - Files: private `assets` bucket at `{workspace}/design/<file>` (readable only by the design team, via the team-by-path policy). Sources are the "03 Screen proof" `*screen*.png` files (all under 2 MB, none needed downsampling; the script downsamples to 1600 px wide with ImageMagick above 2 MB). Print, PSD and editable folders are not used.
-- One text chunk per asset, written from the rendered image. Visiting-card chunks describe layout only; names, titles, phone numbers and emails are not stored (guarded by `DESIGN_NAME_PATTERN` in `src/features/knowledge/design-collateral.ts`). The PNGs of the cards themselves do show that data, so they stay Design-only.
+- One text chunk per asset, written from the rendered image. Visiting-card chunks describe layout only; names, titles, phone numbers and emails are not stored (guarded by the private `design.namePattern`). The PNGs of the cards themselves do show that data, so they stay Design-only.
 
 ```
 NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt node --env-file=.env.local scripts/seed-design.mjs [proofsDir]
 ```
 
-`proofsDir` (default `/tmp/zz-design/stage`) holds the PNGs named in `design-collateral.ts` (`flyer-front.png`, `folder-1-cover.png`, `insert-01-...png`, `visiting-card-1-front.png`, ...).
+`proofsDir` (default `/tmp/zz-design/stage`) holds the PNGs named in the private seed file (`flyer-front.png`, `folder-1-cover.png`, `insert-01-...png`, `visiting-card-1-front.png`, ...).
 
 ### Access observed on the live project
 

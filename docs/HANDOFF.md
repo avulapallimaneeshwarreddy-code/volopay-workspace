@@ -53,7 +53,7 @@ Lead keeps contracts (`src/contracts/index.ts`, `docs/contracts.md`) and merges.
 3. Send one real email from the live app (Settings, Email test) and a full request-to-send flow; confirm delivery.
 4. Drive import (Shared Drive, partnership and product folders only; skip hiring, meetings, performance), after confirming which folders are shareable.
 5. Live-test LLM Ask with a real key; reply sync, Google Slides deck export.
-6. Purge text derived from the restricted marketing files from git history if the repo was ever public (`collateral.ts`, `design-collateral.ts`).
+6. Marketing-derived text is out of the current tree (moved to the private, gitignored `collateral-seed.json`). Still to do once the repo is private and other sessions are paused: purge it from git history (`git filter-repo` on `src/features/knowledge/collateral.ts`, `design-collateral.ts` and the two collateral tests), force-push, and have every clone re-clone.
 7. Rotate the Gmail app password and the Vercel and Tavily tokens after the demo.
 
 ## Honesty rules

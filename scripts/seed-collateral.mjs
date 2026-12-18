@@ -3,22 +3,23 @@
 //   NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt node --env-file=.env.local scripts/seed-collateral.mjs [contentDir]
 // Usage (file-backed fixture repo, .data/knowledge/knowledge.json):
 //   AUTH_MODE=fixture node scripts/seed-collateral.mjs [contentDir]
-// contentDir holds pmm/*.md and pdf/*.pdf (default /home/user/work/content). Idempotent by title.
+// contentDir holds pmm/*.md, pdf/*.pdf and the private collateral-seed.json (default /home/user/work/content;
+// override the JSON path with COLLATERAL_SEED_FILE). Idempotent by title.
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import {
-  COLLATERAL_PRODUCT,
-  COLLATERAL_TAGS,
-  EXTERNAL_MD,
-  PDF_COLLATERAL,
-  PERSONAL_NAME_PATTERN,
-  scrubPersonalNames,
-  titleFromFilename,
-} from "../src/features/knowledge/collateral.ts";
+import { parseCollateralConfig, scrubPersonalNames, titleFromFilename } from "../src/features/knowledge/collateral.ts";
 import { chunkText, textToPieces } from "../src/features/knowledge/chunk.ts";
 
 const contentDir = process.argv[2] ?? "/home/user/work/content";
+// Private seed data (never committed): descriptions, scrub rules, name pattern.
+const seedFile = process.env.COLLATERAL_SEED_FILE ?? path.join(contentDir, "collateral-seed.json");
+const CFG = parseCollateralConfig(fs.readFileSync(seedFile, "utf8"));
+const COLLATERAL_PRODUCT = CFG.product;
+const COLLATERAL_TAGS = CFG.tags;
+const EXTERNAL_MD = new Set(CFG.externalMd);
+const PDF_COLLATERAL = CFG.pdfs;
+const PERSONAL_NAME_PATTERN = new RegExp(CFG.personalNamePattern);
 const FIXTURE_WS = "00000000-0000-0000-0000-0000000000a1";
 const MAX_BYTES = Number(process.env.COLLATERAL_MAX_BYTES ?? 50 * 1024 * 1024);
 
@@ -30,7 +31,7 @@ function loadItems() {
     .readdirSync(pmmDir)
     .filter((n) => n.endsWith(".md"))
     .sort()) {
-    const text = scrubPersonalNames(fs.readFileSync(path.join(pmmDir, f), "utf8"));
+    const text = scrubPersonalNames(fs.readFileSync(path.join(pmmDir, f), "utf8"), CFG.scrubRules);
     if (PERSONAL_NAME_PATTERN.test(text)) throw new Error(`personal name left in ${f}`);
     items.push({
       file: f,
