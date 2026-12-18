@@ -2,6 +2,15 @@
 
 Hercules is an internal Volopay tool: request, live-searched or reviewed contacts, tailored draft, approved send, follow-up; plus a permission-filtered library with cited answers and PPTX/DOCX export.
 
+## Current state (update this after every change)
+
+- Last updated: 2026-12-18 evening IST. `main` includes the Apple-style UI branch (`ui/apple-polish`, already merged).
+- Login: one field, work email, emailed sign-in link, @volopay.co only (database trigger plus app check). Needs Supabase dashboard Site URL and Redirect URL set to the live URL and `/auth/callback`; not yet confirmed by the owner.
+- Live contact search: `SEARCH_PROVIDER=tavily` and key set in Vercel; not yet verified against real Tavily responses.
+- Real email: Gmail SMTP configured in Vercel (allowlist gmail.com); one test send from Settings, Email test, still to be confirmed by the owner.
+- GitHub repo visibility: public at last check; the owner was asked to make it private.
+- Drive import, Google sign-in, admin UI, LLM Ask: not built.
+
 ## Where things are
 
 - Code: GitHub repo `avulapallimaneeshwarreddy-code/volopay-workspace`, branch `main` (make sure it is private).
@@ -46,3 +55,7 @@ Lead keeps contracts (`src/contracts/index.ts`, `docs/contracts.md`) and merges.
 ## Honesty rules
 
 Do not claim live discovery unless a search key is configured, do not claim email delivery unless a message was received, never invent URLs, emails or titles, and label every sample or test-mode element in the UI. Keep `docs/status.md` accurate.
+
+## Prompt to paste into the next Claude session
+
+> You are continuing the build of Hercules, an internal Volopay tool, from where the previous session stopped. Read `docs/HANDOFF.md`, `CLAUDE.md`, `docs/status.md` and `docs/contracts.md` in the repo `avulapallimaneeshwarreddy-code/volopay-workspace` first. Then (1) run the resume commands and confirm all checks pass, (2) work down the "Remaining work" list in `docs/HANDOFF.md`, using separate git worktrees for parallel helpers with clear file ownership and merging them yourself, (3) never commit secrets, never claim a live integration without testing it, keep every sample or test-mode element labelled, and keep `docs/status.md` and the "Current state" section of `docs/HANDOFF.md` up to date. I will provide repo access, the Supabase connector, `VERCEL_TOKEN` and the secrets listed in the handoff. Ask me only for things only I can do, one list at a time, and keep working on everything else.
