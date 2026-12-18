@@ -26,7 +26,7 @@ export function SideNav() {
   return (
     <nav aria-label="Primary" className="flex items-center gap-1 overflow-x-auto px-1 py-0.5 md:overflow-visible">
       {NAV_ITEMS.map(link)}
-      <div className="ml-auto md:ml-2">{link(SETTINGS_ITEM)}</div>
+      <div className="ml-auto md:ml-0">{link(SETTINGS_ITEM)}</div>
     </nav>
   );
 }
