@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { LIBRARIES, type AskAnswer, type Library } from "@/contracts";
 import { askVolopay } from "@/components/lib/client";
+import { markAsked } from "./asked";
 import { Badge, Button, Card, ErrorNote, Field, FixtureNotice, Select, TextInput } from "@/components/ui/primitives";
 
 const EVIDENCE_TONE = { supported: "green", partial: "amber", conflicting: "red", none: "slate" } as const;
@@ -24,6 +25,7 @@ export function AskPanel() {
       setAnswer(undefined);
       return setError(res.error.message);
     }
+    markAsked();
     setAnswer(res.data);
     setFixture(!!res.fixture);
   };

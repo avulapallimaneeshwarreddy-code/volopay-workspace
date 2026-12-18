@@ -11,7 +11,7 @@ export function RequestsList() {
   return (
     <>
       <PageHeader
-        title="Requests"
+        title="Outreach"
         subtitle="Every partner or customer outreach request and where it stands."
         actions={
           <Link

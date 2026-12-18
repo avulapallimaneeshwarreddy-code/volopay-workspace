@@ -12,7 +12,7 @@ Setup (once, before the audience arrives): `AUTH_MODE=fixture MAIL_PROVIDER=test
 
 **0:00 Product user: find the right contact (45s)**
 
-1. Sign in as `product`. Go to Requests > New.
+1. Sign in as `product`. Go to Outreach > New.
 2. Need: "Issuing APIs and sandbox for commercial cards". Market India, product "AP > Cards". Objective: **Issuing APIs and sandbox**. Click Rank.
    - Say: "Ranking is explainable. Pine Labs is first because the objective is issuer/processor capability. Each row shows why, the first ask, and the sources."
 3. Open a source link and the LinkedIn link on the top contact.

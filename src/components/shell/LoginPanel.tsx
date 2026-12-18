@@ -11,7 +11,7 @@ const DEMO_PASSWORD = "volopay-test-1234";
 export function LoginPanel() {
   return (
     <div className="mx-auto mt-24 max-w-md px-4">
-      <h1 className="mb-2 text-2xl font-semibold text-slate-900">Sign in to Volopay Workspace</h1>
+      <h1 className="mb-2 text-2xl font-semibold text-slate-900">Sign in to Hercules</h1>
       {IS_FIXTURE_AUTH ? <FixturePicker /> : <PasswordForm />}
     </div>
   );

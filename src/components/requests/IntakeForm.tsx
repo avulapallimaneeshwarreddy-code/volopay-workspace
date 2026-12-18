@@ -1,5 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { Contact, RequestFields } from "@/contracts";
 import { saveRequest } from "@/components/lib/client";
@@ -11,8 +11,12 @@ import { useContacts } from "./useContacts";
 
 export function IntakeForm() {
   const router = useRouter();
-  const [text, setText] = useState("");
-  const [fields, setFields] = useState<RequestFields | null>(null);
+  const params = useSearchParams();
+  const prefill = params.get("q") ?? "";
+  const [text, setText] = useState(prefill);
+  const [fields, setFields] = useState<RequestFields | null>(() =>
+    prefill.trim() && params.get("extract") === "1" ? extractRequest(prefill) : null,
+  );
   const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);

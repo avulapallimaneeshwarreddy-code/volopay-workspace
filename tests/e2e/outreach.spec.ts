@@ -35,7 +35,9 @@ test("create, save, draft, send once, reload shows saved next action", async ({ 
   const before = readOutbox().length;
   const send = page.getByRole("button", { name: "Send email" });
   await send.dblclick(); // double-click must produce a single attempt
-  await expect(page.getByText(/Accepted by the mail provider|Recorded as sent/)).toBeVisible();
+  await expect(
+    page.getByText(/Recorded in test sink, not delivered|Accepted by the mail provider|Recorded as sent/),
+  ).toBeVisible();
 
   const delivered = readOutbox().filter((m) => JSON.stringify(m).includes(`Subject ${marker}`));
   expect(delivered).toHaveLength(1);

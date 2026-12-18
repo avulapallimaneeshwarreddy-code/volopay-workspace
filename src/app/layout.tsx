@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Volopay Workspace",
-  description: "Partner outreach, team libraries and answers in one workspace",
+  title: "Hercules",
+  description: "Partner outreach, team libraries and answers in one place",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

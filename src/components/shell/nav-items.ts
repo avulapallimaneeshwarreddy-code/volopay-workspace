@@ -1,10 +1,14 @@
-export const NAV_ITEMS = [
-  { href: "/", label: "Dashboard" },
-  { href: "/requests", label: "Requests" },
-  { href: "/library/product", label: "Product Hub" },
-  { href: "/library/design", label: "Design Library" },
-  { href: "/ask", label: "Ask Volopay" },
-  { href: "/vault", label: "Leadership Vault" },
-  { href: "/builder", label: "Deck Builder" },
-  { href: "/admin", label: "Admin" },
-] as const;
+export interface NavItem {
+  href: string;
+  label: string;
+  /** Path prefixes that mark this item active. */
+  match: readonly string[];
+}
+
+export const NAV_ITEMS: readonly NavItem[] = [
+  { href: "/", label: "Home", match: ["/"] },
+  { href: "/library/product", label: "Library", match: ["/library", "/ask", "/vault", "/builder"] },
+  { href: "/requests", label: "Outreach", match: ["/requests"] },
+];
+
+export const SETTINGS_ITEM: NavItem = { href: "/admin", label: "Settings (Admin)", match: ["/admin"] };

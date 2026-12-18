@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { ModeBadge } from "./ModeBadge";
 import { SideNav } from "./SideNav";
 import { UserSwitcher } from "./UserSwitcher";
 
@@ -15,9 +16,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
         <Link href="/" className="text-lg font-semibold text-indigo-700">
-          Volopay Workspace
+          Hercules
         </Link>
-        <UserSwitcher />
+        <div className="flex items-center gap-4">
+          <ModeBadge />
+          <UserSwitcher />
+        </div>
       </header>
       <div className="flex flex-1 flex-col md:flex-row">
         <aside className="border-b border-slate-200 bg-white p-2 md:w-56 md:border-r md:border-b-0 md:p-3">

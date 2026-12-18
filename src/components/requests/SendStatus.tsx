@@ -1,7 +1,10 @@
+"use client";
 import type { SendResult } from "@/contracts";
+import { useStatus } from "@/components/lib/status";
 import { ErrorNote } from "@/components/ui/primitives";
 
 export function SendStatus({ result, error }: { result?: SendResult; error?: string }) {
+  const status = useStatus();
   if (error) return <ErrorNote message={error} />;
   if (!result) return null;
   if (result.state === "send_uncertain")
@@ -15,7 +18,11 @@ export function SendStatus({ result, error }: { result?: SendResult; error?: str
     return <ErrorNote message="The email was not sent. Review the message and try again." />;
   return (
     <p role="status" className="rounded-md border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-900">
-      {result.providerAccepted ? "Accepted by the mail provider." : "Recorded as sent."}
+      {status?.mailProvider === "test_sink"
+        ? "Recorded in test sink, not delivered."
+        : result.providerAccepted
+          ? "Accepted by the mail provider."
+          : "Recorded as sent."}
       {result.duplicate ? " This was a duplicate of an earlier send; nothing new was sent." : ""}
     </p>
   );
