@@ -16,7 +16,12 @@ export function FieldsEditor({
     <div className="grid gap-4 md:grid-cols-2">
       <div className="md:col-span-2">
         <Field id={`${idPrefix}-need`} label="Need">
-          <TextInput id={`${idPrefix}-need`} value={fields.need} onChange={(e) => set("need", e.target.value)} required />
+          <TextInput
+            id={`${idPrefix}-need`}
+            value={fields.need}
+            onChange={(e) => set("need", e.target.value)}
+            required
+          />
         </Field>
       </div>
       <div className="md:col-span-2">

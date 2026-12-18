@@ -17,11 +17,21 @@ export function RequestTable({ rows }: { rows: RequestRecord[] }) {
         <caption className="sr-only">Requests</caption>
         <thead className="text-slate-600">
           <tr>
-            <th scope="col" className="py-2 pr-4">Need</th>
-            <th scope="col" className="py-2 pr-4">Market</th>
-            <th scope="col" className="py-2 pr-4">Stage</th>
-            <th scope="col" className="py-2 pr-4">Next action</th>
-            <th scope="col" className="py-2">Due</th>
+            <th scope="col" className="py-2 pr-4">
+              Need
+            </th>
+            <th scope="col" className="py-2 pr-4">
+              Market
+            </th>
+            <th scope="col" className="py-2 pr-4">
+              Stage
+            </th>
+            <th scope="col" className="py-2 pr-4">
+              Next action
+            </th>
+            <th scope="col" className="py-2">
+              Due
+            </th>
           </tr>
         </thead>
         <tbody>

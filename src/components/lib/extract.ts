@@ -1,7 +1,17 @@
 import type { Objective, RequestFields, RequestType } from "@/contracts";
 
 const KNOWN_COMPANIES = ["NPCI", "RuPay", "Visa", "Mastercard", "Amex", "Razorpay", "Pine Labs", "Juspay", "Marqeta"];
-const MARKETS = ["India", "Singapore", "UAE", "Indonesia", "Malaysia", "Philippines", "Vietnam", "Thailand", "Australia"];
+const MARKETS = [
+  "India",
+  "Singapore",
+  "UAE",
+  "Indonesia",
+  "Malaysia",
+  "Philippines",
+  "Vietnam",
+  "Thailand",
+  "Australia",
+];
 
 function detectType(t: string): RequestType {
   if (/erp|netsuite|sap|implementation/i.test(t)) return "erp_implementation";
@@ -23,7 +33,9 @@ export function extractRequest(text: string): RequestFields {
   const market = MARKETS.find((m) => new RegExp(`\\b${m}\\b`, "i").test(t)) ?? "India";
   const companies = KNOWN_COMPANIES.filter((c) => new RegExp(`\\b${c}\\b`, "i").test(t)).map((name) => ({ name }));
   const productMatch = /\b(AP\s*(?:>|→|-)\s*Cards?|AP\s+Cards?|Corporate Cards?|Expense|Bill Pay)\b/i.exec(t);
-  const product = productMatch ? productMatch[1].replace(/\s*(?:→|-)\s*/, " > ").replace(/^AP Cards?$/i, "AP > Cards") : "";
+  const product = productMatch
+    ? productMatch[1].replace(/\s*(?:→|-)\s*/, " > ").replace(/^AP Cards?$/i, "AP > Cards")
+    : "";
   const whyMatch = /\b(?:because|so that|so we can|to enable|why[:\s])\s*([^.]+)/i.exec(t);
   const first = t.split(/[.\n]/)[0]?.trim() ?? "";
   return {

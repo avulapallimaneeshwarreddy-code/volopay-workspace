@@ -107,7 +107,10 @@ export function uploadAsset(file: File, meta: UploadMeta) {
     fileType: file.name.split(".").pop() ?? "file",
     publishState: meta.publishState as Asset["publishState"],
     revision: 1,
-    tags: meta.tags.split(",").map((t) => t.trim()).filter(Boolean),
+    tags: meta.tags
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
     approvedForExternal: meta.approvedForExternal,
     restricted: meta.library === "leadership",
   }));

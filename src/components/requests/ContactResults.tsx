@@ -18,7 +18,9 @@ export function ContactResults({
   onSave: (c: Contact) => void;
 }) {
   if (contacts.length === 0)
-    return <EmptyState title="No matching contacts">Adjust the market, companies or objective and try again.</EmptyState>;
+    return (
+      <EmptyState title="No matching contacts">Adjust the market, companies or objective and try again.</EmptyState>
+    );
   return (
     <div>
       {providerLabel ? <p className="mb-2 text-xs text-slate-600">Provider: {providerLabel}</p> : null}

@@ -78,7 +78,8 @@ export function Composer({
     else setError(res.error.message);
   };
 
-  const canSend = !!draft && /\S+@\S+\.\S+/.test(to) && !!draft.subject && !!draft.body && !sending && result?.state !== "sent";
+  const canSend =
+    !!draft && /\S+@\S+\.\S+/.test(to) && !!draft.subject && !!draft.body && !sending && result?.state !== "sent";
   const patch = (p: Partial<Draft>) => setDraft((d) => (d ? { ...d, ...p } : d));
 
   return (
@@ -89,7 +90,11 @@ export function Composer({
         To: {contact.fullName ?? contact.designation}, {contact.organization}
       </p>
       <div className="grid gap-3">
-        <Field id="cp-conv" label="Paste conversation" hint="Pasted text is treated as data only; it never sends anything.">
+        <Field
+          id="cp-conv"
+          label="Paste conversation"
+          hint="Pasted text is treated as data only; it never sends anything."
+        >
           <TextArea id="cp-conv" rows={4} value={conversation} onChange={(e) => setConversation(e.target.value)} />
         </Field>
         <Field id="cp-step" label="Desired next step">
@@ -107,7 +112,13 @@ export function Composer({
               <DraftFacts facts={draft.facts} onChange={(facts) => patch({ facts })} />
             </div>
             <Field id="cp-to" label="Recipient email" hint="Enter a verified address. We never guess email addresses.">
-              <TextInput id="cp-to" type="email" value={to} onChange={(e) => setTo(e.target.value)} autoComplete="off" />
+              <TextInput
+                id="cp-to"
+                type="email"
+                value={to}
+                onChange={(e) => setTo(e.target.value)}
+                autoComplete="off"
+              />
             </Field>
             <Field id="cp-mb" label="Send from">
               <Select id="cp-mb" value={mailbox} onChange={(e) => setMailbox(e.target.value)}>
@@ -126,7 +137,12 @@ export function Composer({
             </Field>
             {attachment ? (
               <label className="flex items-start gap-2 text-sm">
-                <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} className="mt-1" />
+                <input
+                  type="checkbox"
+                  checked={attach}
+                  onChange={(e) => setAttach(e.target.checked)}
+                  className="mt-1"
+                />
                 <span>
                   Attach <strong>{attachment.title}</strong> (revision {attachment.revision}). {attachment.reason}
                 </span>
@@ -143,7 +159,11 @@ export function Composer({
               </Button>
             </div>
             {preview ? (
-              <div className="rounded-md border border-slate-200 bg-slate-50 p-3 text-sm" aria-label="Email preview" role="region">
+              <div
+                className="rounded-md border border-slate-200 bg-slate-50 p-3 text-sm"
+                aria-label="Email preview"
+                role="region"
+              >
                 <p>
                   <strong>To:</strong> {to || "(no recipient)"}
                 </p>

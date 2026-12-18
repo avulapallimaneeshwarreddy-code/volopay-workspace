@@ -34,7 +34,10 @@ export function IntakeForm() {
 
   return (
     <>
-      <PageHeader title="New request" subtitle="Describe what you need in plain language. You can edit everything we extract." />
+      <PageHeader
+        title="New request"
+        subtitle="Describe what you need in plain language. You can edit everything we extract."
+      />
       <div className="flex max-w-4xl flex-col gap-6">
         <Card>
           <Field id="nl" label="What do you need?">
@@ -77,7 +80,11 @@ export function IntakeForm() {
             </h2>
             <FixtureNotice show={contacts.fixture} />
             {contacts.error ? <ErrorNote message={contacts.error} /> : null}
-            {contacts.loading ? <p role="status" className="text-sm text-slate-600">Ranking contacts...</p> : null}
+            {contacts.loading ? (
+              <p role="status" className="text-sm text-slate-600">
+                Ranking contacts...
+              </p>
+            ) : null}
             <ContactResults
               contacts={contacts.contacts}
               providerLabel={contacts.providerLabel}

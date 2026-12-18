@@ -14,7 +14,9 @@ export function ObjectiveToggle({ value, onChange }: { value?: Objective; onChan
           <label
             key={o.value}
             className={`cursor-pointer rounded-md border px-3 py-2 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-indigo-600 ${
-              value === o.value ? "border-indigo-600 bg-indigo-50 text-indigo-900" : "border-slate-300 bg-white text-slate-800"
+              value === o.value
+                ? "border-indigo-600 bg-indigo-50 text-indigo-900"
+                : "border-slate-300 bg-white text-slate-800"
             }`}
           >
             <input

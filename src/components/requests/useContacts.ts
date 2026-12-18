@@ -38,7 +38,6 @@ export function useContacts(fields: RequestFields | null, auto: boolean) {
     if (!auto || !ready) return;
     const t = setTimeout(() => void run(), 0);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auto, objective, ready]);
 
   return { ...state, run };

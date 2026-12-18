@@ -1,0 +1,97 @@
+"use client";
+import { useState } from "react";
+import { LIBRARIES, type AskAnswer, type Library } from "@/contracts";
+import { askVolopay } from "@/components/lib/client";
+import { Badge, Button, Card, ErrorNote, Field, FixtureNotice, Select, TextInput } from "@/components/ui/primitives";
+
+const EVIDENCE_TONE = { supported: "green", partial: "amber", conflicting: "red", none: "slate" } as const;
+
+export function AskPanel() {
+  const [question, setQuestion] = useState("");
+  const [library, setLibrary] = useState<Library | "">("");
+  const [busy, setBusy] = useState(false);
+  const [answer, setAnswer] = useState<AskAnswer>();
+  const [fixture, setFixture] = useState(false);
+  const [error, setError] = useState<string>();
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(undefined);
+    const res = await askVolopay(question, library || undefined);
+    setBusy(false);
+    if (!res.ok) {
+      setAnswer(undefined);
+      return setError(res.error.message);
+    }
+    setAnswer(res.data);
+    setFixture(!!res.fixture);
+  };
+
+  return (
+    <div className="flex max-w-3xl flex-col gap-4">
+      <Card>
+        <form onSubmit={submit} className="grid gap-3">
+          <Field id="ask-q" label="Ask a question" hint="Answers cite only documents you can access.">
+            <TextInput
+              id="ask-q"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              minLength={3}
+              required
+            />
+          </Field>
+          <Field id="ask-lib" label="Library">
+            <Select id="ask-lib" value={library} onChange={(e) => setLibrary(e.target.value as Library | "")}>
+              <option value="">All accessible libraries</option>
+              {LIBRARIES.map((l) => (
+                <option key={l} value={l}>
+                  {l}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <div>
+            <Button type="submit" disabled={busy || question.trim().length < 3}>
+              {busy ? "Searching..." : "Ask"}
+            </Button>
+          </div>
+        </form>
+      </Card>
+      {error ? <ErrorNote message={error} /> : null}
+      {answer ? (
+        <Card>
+          <div aria-live="polite">
+            <FixtureNotice show={fixture} />
+            <div className="mb-2 flex items-center gap-2">
+              <h2 className="text-lg font-medium">Answer</h2>
+              <Badge tone={EVIDENCE_TONE[answer.evidence]}>Evidence: {answer.evidence}</Badge>
+            </div>
+            <p className="whitespace-pre-wrap text-sm text-slate-800">{answer.answer}</p>
+            <h3 className="mt-4 text-sm font-medium">Citations</h3>
+            {answer.citations.length === 0 ? (
+              <p className="text-sm text-slate-600">
+                No supporting documents found, so treat this answer as unverified.
+              </p>
+            ) : (
+              <ol className="mt-1 list-decimal pl-5 text-sm">
+                {answer.citations.map((c, i) => (
+                  <li key={`${c.assetId}-${i}`} className="mb-2">
+                    <a href={c.url} className="font-medium text-indigo-700 underline">
+                      {c.title}
+                    </a>
+                    <span className="text-slate-600">
+                      {c.section ? `, ${c.section}` : ""}
+                      {c.page ? `, p.${c.page}` : ""}
+                    </span>
+                    <blockquote className="border-l-2 border-slate-300 pl-2 text-slate-700">{c.excerpt}</blockquote>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </Card>
+      ) : null}
+    </div>
+  );
+}

@@ -56,7 +56,15 @@ export function NextActionEditor({ request, onSaved }: { request: RequestRecord;
         <Button disabled={busy} onClick={save}>
           Save next action
         </Button>
-        {msg ? msg.ok ? <span role="status" className="text-sm text-green-800">{msg.text}</span> : <ErrorNote message={msg.text} /> : null}
+        {msg ? (
+          msg.ok ? (
+            <span role="status" className="text-sm text-green-800">
+              {msg.text}
+            </span>
+          ) : (
+            <ErrorNote message={msg.text} />
+          )
+        ) : null}
       </div>
     </Card>
   );

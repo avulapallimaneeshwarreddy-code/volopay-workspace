@@ -17,7 +17,11 @@ export function DraftFacts({ facts, onChange }: { facts: Fact[]; onChange: (f: F
             onChange={(e) => update(i, { confirmed: e.target.checked })}
           />
           <span className="w-24 shrink-0 text-xs uppercase text-slate-600">{f.kind}</span>
-          <TextInput aria-label={`Edit ${f.kind} ${i + 1}`} value={f.text} onChange={(e) => update(i, { text: e.target.value })} />
+          <TextInput
+            aria-label={`Edit ${f.kind} ${i + 1}`}
+            value={f.text}
+            onChange={(e) => update(i, { text: e.target.value })}
+          />
         </li>
       ))}
     </ul>

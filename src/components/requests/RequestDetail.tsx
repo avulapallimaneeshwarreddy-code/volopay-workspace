@@ -52,7 +52,11 @@ function Body({ request, reload }: { request: RequestRecord; reload: () => void 
         <FixtureNotice show={contacts.fixture} />
         {contacts.error ? <ErrorNote message={contacts.error} /> : null}
         {error ? <ErrorNote message={error} /> : null}
-        {contacts.loading ? <p role="status" className="text-sm text-slate-600">Ranking contacts...</p> : null}
+        {contacts.loading ? (
+          <p role="status" className="text-sm text-slate-600">
+            Ranking contacts...
+          </p>
+        ) : null}
         <ContactResults
           contacts={contacts.contacts}
           providerLabel={contacts.providerLabel}
