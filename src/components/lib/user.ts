@@ -5,11 +5,12 @@ import type { AuthContext, Team } from "@/contracts";
 /** Client-visible auth mode. Anything other than "fixture" means real Supabase auth. */
 export const IS_FIXTURE_AUTH = process.env.NEXT_PUBLIC_AUTH_MODE === "fixture";
 
-export type FixtureUserKey = "product" | "regular" | "leadership";
+export type FixtureUserKey = "product" | "regular" | "leadership" | "design";
 export const FIXTURE_USER_OPTIONS: { key: FixtureUserKey; label: string; email: string; teams: Team[] }[] = [
   { key: "product", label: "Product user", email: "product@volopay.test", teams: ["product", "partnerships"] },
   { key: "regular", label: "Regular user (sales)", email: "regular@volopay.test", teams: ["sales"] },
   { key: "leadership", label: "Leadership admin", email: "leadership@volopay.test", teams: ["leadership", "product"] },
+  { key: "design", label: "Design team", email: "design@volopay.test", teams: ["design"] },
 ];
 
 const EVENT = "fixture-user-change";
@@ -17,7 +18,7 @@ const EVENT = "fixture-user-change";
 function readCookie(): FixtureUserKey {
   const m = /(?:^|;\s*)fixture_user=([^;]+)/.exec(document.cookie);
   const v = m?.[1];
-  return v === "regular" || v === "leadership" ? v : "product";
+  return v === "regular" || v === "leadership" || v === "design" ? v : "product";
 }
 
 export function setFixtureUser(key: FixtureUserKey) {

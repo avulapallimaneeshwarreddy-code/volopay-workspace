@@ -24,4 +24,11 @@ export const FIXTURE_USERS: Record<string, AuthContext> = {
     role: "admin",
     teams: ["leadership", "product"],
   },
+  design: {
+    userId: "00000000-0000-0000-0000-000000000004",
+    email: "design@volopay.test",
+    workspaceId: FIXTURE_WORKSPACE_ID,
+    role: "member",
+    teams: ["design"],
+  },
 };

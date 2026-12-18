@@ -21,7 +21,7 @@ See `docs/status.md`.
 
 - `AUTH_MODE=fixture` (local and CI): user switcher in the header, file-backed data in `.data/`, mail goes to `.data/outbox.json`.
 - `AUTH_MODE=supabase`: real login against Supabase; data in Postgres under row-level security. Needs `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_AUTH_MODE=supabase`.
-- Synthetic users (password `volopay-test-1234`, test data only): product@, regular@, leadership@volopay.test.
+- Synthetic users (password `volopay-test-1234`, test data only): product@, regular@, leadership@, design@volopay.test.
 
 ## Tests
 
