@@ -1,17 +1,17 @@
 import type { ReactNode } from "react";
 
 export const inputCls =
-  "mt-1.5 w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none";
+  "mt-1.5 w-full rounded-2xl border border-black/25 bg-white px-4 py-2.5 text-sm text-[#1d1d1f] placeholder:text-[#6e6e73] hover:border-black/50 focus:border-brand-indigo focus:outline-none focus:ring-4 focus:ring-brand-indigo/20";
 export const primaryBtn =
-  "rounded-xl bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-50";
+  "rounded-full bg-[#1d1d1f] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-black active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[#1d1d1f]/30";
 export const ghostBtn =
-  "rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50";
+  "rounded-full bg-black/[0.06] px-4 py-2 text-sm font-semibold text-[#1d1d1f] hover:bg-black/10 disabled:cursor-not-allowed disabled:opacity-40";
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <label className="block text-sm font-medium text-neutral-800">
+    <label className="block text-sm font-semibold text-[#1d1d1f]">
       {label}
-      {hint && <span className="ml-1.5 font-normal text-neutral-500">{hint}</span>}
+      {hint && <span className="ml-1.5 font-normal text-muted">{hint}</span>}
       {children}
     </label>
   );
@@ -19,8 +19,8 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 
 export function Card({ title, children, className = "" }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm ${className}`}>
-      <h2 className="mb-5 text-base font-semibold text-neutral-900">{title}</h2>
+    <section className={`rounded-3xl bg-[#f5f5f7] p-6 md:p-7 ${className}`}>
+      <h2 className="mb-5 text-xl font-semibold tracking-[-0.025em] text-[#1d1d1f]">{title}</h2>
       <div className="space-y-5">{children}</div>
     </section>
   );
@@ -37,9 +37,9 @@ export function Banner({ kind, children }: { kind: "ok" | "err" | "info"; childr
 
 export function PageShell({ tabs, title, children }: { tabs: ReactNode; title: string; children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-2 py-2">
+    <div className="space-y-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold text-neutral-900">{title}</h1>
+        <h1 className="text-4xl font-semibold tracking-[-0.04em] text-[#1d1d1f] md:text-5xl">{title}</h1>
         {tabs}
       </header>
       {children}
