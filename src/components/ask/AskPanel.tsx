@@ -76,14 +76,18 @@ export function AskPanel() {
               <h2 className="text-xl font-semibold tracking-tight text-ink">Answer</h2>
               <Badge tone={EVIDENCE_TONE[answer.evidence]}>Evidence: {answer.evidence}</Badge>
             </div>
-            <p className="whitespace-pre-wrap text-base leading-relaxed text-foreground">{answer.answer}</p>
-            <h3 className="mt-4 text-sm font-medium">Citations</h3>
+            <p className="whitespace-pre-wrap text-lg leading-relaxed text-ink">{answer.answer}</p>
+            <h3 className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wider text-muted">Citations</h3>
             {answer.citations.length === 0 ? (
               <p className="text-sm text-muted">No supporting documents found, so treat this answer as unverified.</p>
             ) : (
-              <ol className="mt-1 list-decimal pl-5 text-sm">
+              <ol className="flex flex-col gap-3 text-sm">
                 {answer.citations.map((c, i) => (
-                  <li key={`${c.assetId}-${i}`} className="mb-2" data-testid="citation">
+                  <li
+                    key={`${c.assetId}-${i}`}
+                    className="ml-5 list-decimal rounded-2xl bg-white p-4 marker:font-semibold marker:text-muted"
+                    data-testid="citation"
+                  >
                     <Badge tone="slate">{sourceKind(c.assetId)}</Badge>{" "}
                     <a
                       href={c.url}
@@ -96,7 +100,9 @@ export function AskPanel() {
                       {c.section ? `, ${c.section}` : ""}
                       {c.page ? `, p.${c.page}` : ""}
                     </span>
-                    <blockquote className="border-l-2 border-hairline pl-3 text-muted">{c.excerpt}</blockquote>
+                    <blockquote className="mt-2 border-l-2 border-brand-indigo/40 pl-3 text-muted">
+                      {c.excerpt}
+                    </blockquote>
                   </li>
                 ))}
               </ol>
