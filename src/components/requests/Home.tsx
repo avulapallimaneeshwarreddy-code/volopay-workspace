@@ -44,9 +44,9 @@ export function Home() {
   const needs = (data?.rows ?? []).filter((r) => !DONE.includes(r.stage)).slice(0, 5);
   const label = (r: RequestRecord) => r.nextAction || r.stageNote || r.stage?.replaceAll("_", " ");
   return (
-    <div className="flex max-w-3xl flex-col gap-8">
+    <div className="flex max-w-4xl flex-col gap-8">
       <section className="animate-rise pt-2">
-        <h1 className="text-3xl font-semibold tracking-[-0.03em] text-[#1d1d1f] md:text-4xl">
+        <h1 className="text-4xl font-semibold tracking-[-0.04em] text-[#1d1d1f] md:text-5xl">
           What do you want to do?
         </h1>
         <Card className="mt-5">
@@ -93,13 +93,10 @@ export function Home() {
       <section aria-labelledby="recent">
         <div className="mb-3 flex items-baseline justify-between">
           <h2 id="recent" className="text-lg font-semibold tracking-[-0.025em]">
-            Recent requests
-          </h2>
-          <Link href="/requests" className="link text-sm font-medium">
             All requests
-          </Link>
+          </h2>
         </div>
-        <Card>{loading || !data ? null : <RequestTable rows={data.rows.slice(0, 5)} />}</Card>
+        <Card>{loading || !data ? null : <RequestTable rows={data.rows} />}</Card>
       </section>
       <nav aria-label="Quick links" className="flex flex-wrap gap-2">
         {[
@@ -111,7 +108,7 @@ export function Home() {
           <Link
             key={h}
             href={h}
-            className="rounded-full border border-hairline bg-white px-4 py-1.5 text-sm font-medium hover:bg-black/[0.04]"
+            className="rounded-full bg-black px-4 py-1.5 text-sm font-medium text-white hover:bg-black/80"
           >
             {l}
           </Link>

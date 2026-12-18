@@ -11,7 +11,6 @@ export interface NavGroup {
 }
 
 export const NAV_GROUPS: readonly NavGroup[] = [
-  { title: "Workspace", items: [{ href: "/", label: "Home", match: ["/"] }] },
   {
     title: "Outreach",
     items: [

@@ -16,7 +16,7 @@ export function SideNav() {
         href={item.href}
         aria-current={active ? "page" : undefined}
         className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-indigo ${
-          active ? "bg-[#1d1d1f] text-white" : "text-[#3a3a3d] hover:bg-black/[0.06]"
+          active ? "bg-gradient-to-r from-brand-pink to-brand-indigo text-white" : "text-white/75 hover:bg-white/10"
         }`}
       >
         {item.label}
@@ -27,7 +27,7 @@ export function SideNav() {
     <nav aria-label="Primary" className="flex gap-4 overflow-x-auto md:h-full md:flex-col md:gap-6 md:overflow-visible">
       {NAV_GROUPS.map((g) => (
         <div key={g.title} className="flex items-center gap-1 md:flex-col md:items-stretch">
-          <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted md:block">
+          <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/50 md:block">
             {g.title}
           </p>
           {g.items.map(link)}
