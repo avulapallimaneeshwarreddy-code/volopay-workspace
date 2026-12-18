@@ -176,4 +176,18 @@ Thread-level prompts used for helpers (summaries): second engineer prompt with W
 
 ## 14. Update log (the keeper appends here when branches merge)
 
+- 2026-12-18 20:40: `main` has the handoff (594baf8). Merged since: company fixtures, decks2, e2e for new flows, Drive index, migration renumbered so direct_login is 15 (14 is chunks_asset_ord_unique; this fixes the duplicate-13 issue in section 7). Netlify plan added as section 15.
 - 2026-12-18 20:15: sections 1 to 13 written on branch `docs/handoff-full`, awaiting merge by the lead thread.
+
+## 15. Netlify deploy alongside Vercel (planned 2026-12-18; update when set up)
+
+Why: Vercel's free plan caps deploys at 100 per day and the cap was hit, so changes sat undeployed. Plan: deploy the same `main` to Netlify too, and release in batches (merge many branches, then one deploy) so neither host's limit is hit.
+
+Status: no `netlify.toml` or Netlify workflow is in the repo yet. Nothing here is verified live. When it is done, record the site URL, build settings and test result below.
+
+- Build: install `npm ci --legacy-peer-deps`, build `npm run build`, Next.js runtime via the Netlify Next.js adapter (check `node_modules/next/dist/docs/` and Netlify docs for this Next version).
+- Env var names to set on the Netlify site (values only in the Netlify UI, never in git): every name from section 4, plus the CLI/CI names `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`. Keep `AUTH_MODE=supabase` and `NEXT_PUBLIC_AUTH_MODE=supabase`; never `fixture`.
+- Supabase Auth: add the Netlify URL to Site URL or Redirect URLs (`/auth/callback`), or sign-in links break there.
+- Dual deploy: Vercel stays the primary (`https://volopay-workspace.vercel.app`). Netlify is the fallback when Vercel is rate limited. Both read the same Supabase project, so data is shared.
+- Batched releases: do not deploy per merge. The lead merges a batch, runs `npm run check`, then deploys once to Vercel (and Netlify if enabled), then runs `node scripts/smoke.mjs <url>`.
+- Owner must do: create or connect the Netlify account and site, and add the token; this cannot be done by an agent without the owner.
