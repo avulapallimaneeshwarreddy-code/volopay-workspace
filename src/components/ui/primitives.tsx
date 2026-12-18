@@ -39,7 +39,7 @@ export function Button({
   );
 }
 
-const fieldBase = `w-full rounded-2xl border-2 border-black/80 bg-white px-4 py-2.5 text-sm text-[#1d1d1f] placeholder:text-[#6e6e73] shadow-[inset_0_1px_0_rgba(0,0,0,0.02)] transition duration-150 hover:border-black focus:border-brand-indigo focus:outline-none focus:ring-4 focus:ring-brand-indigo/20 disabled:bg-black/[0.03] disabled:text-[#6e6e73]`;
+const fieldBase = `w-full rounded-2xl border border-black/25 bg-white px-4 py-2.5 text-sm text-[#1d1d1f] placeholder:text-[#6e6e73] shadow-[inset_0_1px_0_rgba(0,0,0,0.02)] transition duration-150 hover:border-black/50 focus:border-brand-indigo focus:outline-none focus:ring-4 focus:ring-brand-indigo/20 disabled:bg-black/[0.03] disabled:text-[#6e6e73]`;
 
 export function Field({
   label,

@@ -44,7 +44,7 @@ export function Home() {
   const needs = (data?.rows ?? []).filter((r) => !DONE.includes(r.stage)).slice(0, 5);
   const label = (r: RequestRecord) => r.nextAction || r.stageNote || r.stage?.replaceAll("_", " ");
   return (
-    <div className="flex max-w-4xl flex-col gap-8">
+    <div className="flex  flex-col gap-8">
       <section className="animate-rise pt-2">
         <h1 className="text-4xl font-semibold tracking-[-0.04em] text-[#1d1d1f] md:text-5xl">
           What do you want to do?
