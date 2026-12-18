@@ -47,20 +47,18 @@ export function setRepoForTests(r: OutreachRepo | null) {
   override = r;
 }
 
-/** File-backed in fixture mode or when Supabase env is missing; Supabase otherwise. */
+/**
+ * Supabase when AUTH_MODE=supabase (a fresh repo per call: it binds the request's cookie session,
+ * so it must not be cached). File-backed otherwise.
+ */
 export async function getRepo(): Promise<OutreachRepo> {
   if (override) return override;
-  if (cached) return cached;
-  const hasSupabase = !!(
-    (process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL) &&
-    process.env.SUPABASE_SERVICE_ROLE_KEY
-  );
-  if (process.env.AUTH_MODE === "fixture" || !hasSupabase) {
-    const { FileRepo } = await import("./file-repo");
-    cached = new FileRepo();
-  } else {
+  if (process.env.AUTH_MODE === "supabase") {
     const { SupabaseRepo } = await import("./supabase-repo");
-    cached = new SupabaseRepo();
+    return new SupabaseRepo();
   }
+  if (cached) return cached;
+  const { FileRepo } = await import("./file-repo");
+  cached = new FileRepo();
   return cached;
 }
