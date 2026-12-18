@@ -76,10 +76,13 @@ export function DeckBuilder() {
               className="w-full rounded-lg border border-black/10 p-2 text-sm"
             />
           </Field>
-          <Button disabled={busy || ids.length === 0 || request.trim().length < 3} onClick={createDeck}>
+          <Button disabled={busy || request.trim().length < 3} onClick={createDeck}>
             Create deck with AI
           </Button>
-          <p className="text-xs text-muted">Pick sources below, then create. Or use the manual outline options.</p>
+          <p className="text-xs text-muted">
+            Type a product or topic and the matching Library files are found for you. Use Refine sources to choose files
+            yourself.
+          </p>
           <Field id="db-aud" label="Audience">
             <TextInput id="db-aud" value={audience} onChange={(e) => setAudience(e.target.value)} />
           </Field>
@@ -92,28 +95,30 @@ export function DeckBuilder() {
               <option value="docx">Word (docx)</option>
             </Select>
           </Field>
-          <fieldset>
-            <legend className="mb-1 text-sm font-medium">Sources</legend>
-            <ResultView loading={loading} result={data}>
-              {(assets) =>
-                assets.length === 0 ? (
-                  <p className="text-sm text-muted">No accessible assets to build from.</p>
-                ) : (
-                  <ul className="flex flex-col gap-1">
-                    {assets.map((a) => (
-                      <li key={a.id}>
-                        <label className="flex items-center gap-2 text-sm">
-                          <input type="checkbox" checked={a.id in picked} onChange={() => toggle(a.id, a.title)} />
-                          {a.title} <Badge>{a.library}</Badge>
-                          {a.restricted ? <Badge tone="red">restricted</Badge> : null}
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                )
-              }
-            </ResultView>
-          </fieldset>
+          <details>
+            <summary className="cursor-pointer text-sm font-medium">Refine sources (optional)</summary>
+            <fieldset>
+              <ResultView loading={loading} result={data}>
+                {(assets) =>
+                  assets.length === 0 ? (
+                    <p className="text-sm text-muted">No accessible assets to build from.</p>
+                  ) : (
+                    <ul className="flex flex-col gap-1">
+                      {assets.map((a) => (
+                        <li key={a.id}>
+                          <label className="flex items-center gap-2 text-sm">
+                            <input type="checkbox" checked={a.id in picked} onChange={() => toggle(a.id, a.title)} />
+                            {a.title} <Badge>{a.library}</Badge>
+                            {a.restricted ? <Badge tone="red">restricted</Badge> : null}
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  )
+                }
+              </ResultView>
+            </fieldset>
+          </details>
           <p className="text-xs text-muted">Output inherits the most restrictive library among its sources.</p>
           <div className="flex gap-2">
             <Button variant="secondary" disabled={busy || ids.length === 0 || !audience} onClick={() => run(true)}>
