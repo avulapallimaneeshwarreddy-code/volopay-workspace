@@ -10,7 +10,8 @@ Hercules is an internal Volopay tool: request, live-searched or reviewed contact
 - Real email: Gmail SMTP configured in Vercel (allowlist gmail.com); one test send from Settings, Email test, still to be confirmed by the owner.
 - GitHub repo visibility: public at last check; the owner was asked to make it private.
 - LLM Ask: built (`src/features/knowledge/llm/answer.ts`, Anthropic SDK, structured output, citation validation, lexical fallback). Turn on with `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in Vercel; not yet tested against the live API.
-- Drive import, Google sign-in, admin UI: not built.
+- Admin user management (account B, 2026-12-18): Settings shows "Members and teams" for admins; `GET /api/admin/members`, `PATCH /api/admin/members/[userId]` (role, teams; admin only; no self-demotion; always one admin left). Tested in fixture mode (unit tests, curl, browser). Not yet exercised against live Supabase, which needs an admin account there first (see item 1).
+- Drive import, Google sign-in: not built.
 
 ## Where things are
 
@@ -45,11 +46,11 @@ Lead keeps contracts (`src/contracts/index.ts`, `docs/contracts.md`) and merges.
 
 ## Remaining work, in priority order (each is independent)
 
-1. Sign-in is limited to @volopay.co in the database (trigger on `auth.users`) and the app. Still needed in the Supabase dashboard: Authentication, URL Configuration, Site URL = the live URL and the same under Redirect URLs; optionally Google provider (then set `NEXT_PUBLIC_GOOGLE_AUTH=1`). Promote the owner to admin and add the `leadership` team with SQL in `team_roles`/`memberships` after their first sign-in.
+1. Sign-in is limited to @volopay.co in the database (trigger on `auth.users`) and the app. Still needed in the Supabase dashboard: Authentication, URL Configuration, Site URL = the live URL and the same under Redirect URLs; optionally Google provider (then set `NEXT_PUBLIC_GOOGLE_AUTH=1`). Promote the owner to admin and add the `leadership` team with SQL in `team_roles`/`memberships` after their first sign-in (only this first admin needs SQL; after that use Settings, Members and teams).
 2. Verify live Tavily contact search for several unseen companies; tune parsing from real responses.
 3. Send one real email from the live app (Settings, Email test) and a full request-to-send flow; confirm delivery.
 4. Drive import (Shared Drive, partnership and product folders only; skip hiring, meetings, performance), after confirming which folders are shareable.
-5. Live-test LLM Ask with a real key; admin user management, reply sync, Google Slides deck export.
+5. Live-test LLM Ask with a real key; reply sync, Google Slides deck export.
 6. Purge text derived from the restricted marketing files from git history if the repo was ever public (`collateral.ts`, `design-collateral.ts`).
 7. Rotate the Gmail app password and the Vercel and Tavily tokens after the demo.
 

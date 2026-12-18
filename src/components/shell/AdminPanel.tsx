@@ -1,6 +1,7 @@
 "use client";
 import { FIXTURE_USER_OPTIONS, IS_FIXTURE_AUTH, useFixtureUser } from "@/components/lib/user";
 import { Badge, Card } from "@/components/ui/primitives";
+import { MembersCard } from "@/components/admin/MembersCard";
 import { MailTestCard } from "./MailTestCard";
 
 export function AdminPanel() {
@@ -19,18 +20,9 @@ export function AdminPanel() {
           ))}
         </p>
       </Card>
-      {IS_FIXTURE_AUTH ? <FixtureUsers /> : <AdminNote />}
+      <MembersCard fixture={IS_FIXTURE_AUTH} />
+      {IS_FIXTURE_AUTH ? <FixtureUsers /> : null}
     </div>
-  );
-}
-
-function AdminNote() {
-  return (
-    <Card>
-      <p className="text-xs text-muted">
-        User and team management requires admin APIs that are not yet part of the contract.
-      </p>
-    </Card>
   );
 }
 
@@ -46,9 +38,7 @@ function FixtureUsers() {
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-xs text-muted">
-          User and team management requires admin APIs that are not yet part of the contract.
-        </p>
+        <p className="mt-4 text-xs text-muted">Switch user in the header to test admin and non-admin access.</p>
       </Card>
     </>
   );
