@@ -122,6 +122,20 @@ export function createSupabaseRepo(getClient: ClientFactory = createSessionClien
         throw new Error(`insert chunks: ${ic.error.message}`);
       }
     },
+    async addChunks(ws, assetId, cs) {
+      const db = await getClient();
+      const rows = cs.map((c) => ({
+        id: randomUUID(),
+        workspace_id: ws,
+        asset_id: assetId,
+        ord: c.ord,
+        text: c.text,
+        section: c.section ?? null,
+        page: c.page ?? null,
+      }));
+      for (let i = 0; i < rows.length; i += 200)
+        fail("addChunks", (await db.from("chunks").insert(rows.slice(i, i + 200))).error);
+    },
     async getChunks(ids) {
       if (!ids.length) return [];
       const db = await getClient();

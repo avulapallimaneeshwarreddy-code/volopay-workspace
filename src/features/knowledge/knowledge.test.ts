@@ -203,3 +203,15 @@ describe("exports", () => {
     expect(ok.ok && ok.data.restrictedBy).toEqual([]);
   });
 });
+
+describe("drive index helpers", () => {
+  it("recognises the catalogue stub and Drive ids", async () => {
+    const { isStubChunk, driveIdOf } = await import("./drive-index");
+    expect(isStubChunk({ ord: 0, text: "X. Google Drive file in A/B. Open: https://drive.google.com/open?id=1" })).toBe(
+      true,
+    );
+    expect(isStubChunk({ ord: 1, text: "Google Drive file in" })).toBe(false);
+    expect(driveIdOf({ tags: ["drive-import", "drive:abc"] })).toBe("abc");
+    expect(driveIdOf({ tags: [] })).toBeNull();
+  });
+});

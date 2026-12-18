@@ -1,6 +1,7 @@
 import type { AskAnswer, AuthContext, Citation } from "@/contracts";
 import { liveDriveConfig, readDriveChunks, searchDrive } from "@/integrations/drive/live";
 import { groqAnswer } from "./llm/groq";
+import { indexOne, isStubChunk } from "./drive-index";
 import { bm25, tokenize, type Hit } from "./search";
 import { searchWeb } from "./web";
 
@@ -45,6 +46,9 @@ async function drivePassages(ctx: AuthContext, question: string): Promise<Passag
   }
 }
 
+/** A Drive-imported file whose text is not stored yet (only its catalogue entry matched). */
+const driveStub = (h: Hit) => h.asset.tags.some((t) => t.startsWith("drive:")) && isStubChunk(h.chunk);
+
 /** For library files that came from Drive, reads their real text now (the catalogue only holds titles). */
 async function importedPassages(
   ctx: AuthContext,
@@ -60,9 +64,7 @@ async function importedPassages(
     return [];
   }
   const seen = new Set<string>();
-  const targets = hits
-    .filter((h) => h.asset.tags.some((t) => t.startsWith("drive:")) && !seen.has(h.asset.id) && !!seen.add(h.asset.id))
-    .slice(0, 3);
+  const targets = hits.filter((h) => driveStub(h) && !seen.has(h.asset.id) && !!seen.add(h.asset.id)).slice(0, 3);
   const out = await Promise.all(
     targets.map(async (h): Promise<Passage[]> => {
       const driveId = h.asset.tags.find((t) => t.startsWith("drive:"))!.slice(6);
@@ -113,7 +115,7 @@ export async function askLive(
     // Web too whenever the library could not give real text.
     scoped || !(webWanted || imported.length === 0) ? [] : searchWeb(question),
   ]);
-  const isDrive = (h: Hit) => h.asset.tags.some((t) => t.startsWith("drive:"));
+  const isDrive = driveStub;
   const passages: Passage[] = [
     ...imported,
     ...strongLibrary
