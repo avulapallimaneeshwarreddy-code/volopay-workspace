@@ -53,107 +53,72 @@ function FixturePicker() {
 const DOMAIN = "volopay.co";
 
 function PasswordForm() {
-  const router = useRouter();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("error")
+      ? "That sign-in link has expired or was already used. Enter your email to get a new one."
+      : null,
+  );
+  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const googleOn = process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1";
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    setNotice(null);
     const addr = email.trim().toLowerCase();
     if (!addr.endsWith(`@${DOMAIN}`)) {
       setError(`Use your @${DOMAIN} work email.`);
       return;
     }
     setBusy(true);
-    const supabase = createClient();
-    if (mode === "signup") {
-      const { error: err } = await supabase.auth.signUp({
-        email: addr,
-        password,
-        options: { emailRedirectTo: `${window.location.origin}/` },
-      });
-      setBusy(false);
-      if (err) return setError(err.message);
-      return setNotice("Check your inbox for a confirmation link, then sign in.");
-    }
-    const { error: err } = await supabase.auth.signInWithPassword({ email: addr, password });
-    if (err) {
-      setError(err.message);
-      setBusy(false);
-      return;
-    }
-    router.push("/");
-    router.refresh();
+    const { error: err } = await createClient().auth.signInWithOtp({
+      email: addr,
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback`, shouldCreateUser: true },
+    });
+    setBusy(false);
+    if (err) return setError(err.message);
+    setSent(true);
   }
 
   async function google() {
     await createClient().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/`, queryParams: { hd: DOMAIN } },
+      options: { redirectTo: `${window.location.origin}/auth/callback`, queryParams: { hd: DOMAIN } },
     });
   }
 
   return (
     <>
-      <p className="mb-10 text-center text-base text-white/70">
-        Hercules is for Volopay staff. Use your @{DOMAIN} email.
-      </p>
+      <p className="mb-10 text-center text-base text-white/70">Enter your @{DOMAIN} work email to get in.</p>
       <Card className="glass-dark">
-        <form onSubmit={submit} className="flex flex-col gap-5 login-form">
-          <Field id="email" label="Work email">
-            <TextInput
-              id="email"
-              type="email"
-              autoComplete="username"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </Field>
-          <Field id="password" label="Password">
-            <TextInput
-              id="password"
-              type="password"
-              autoComplete={mode === "signup" ? "new-password" : "current-password"}
-              required
-              minLength={8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </Field>
-          {error ? <ErrorNote message={error} /> : null}
-          {notice ? (
-            <p role="status" className="text-sm text-white">
-              {notice}
-            </p>
-          ) : null}
-          <Button type="submit" disabled={busy}>
-            {busy ? "Please wait" : mode === "signup" ? "Create account" : "Sign in"}
-          </Button>
-          {googleOn ? (
-            <Button type="button" variant="secondary" onClick={google}>
-              Continue with Google
+        {sent ? (
+          <p role="status" className="text-sm text-white">
+            Check your inbox. We sent a sign-in link to {email.trim()}. Open it on this device to continue.
+          </p>
+        ) : (
+          <form onSubmit={submit} className="flex flex-col gap-5 login-form">
+            <Field id="email" label="Work email">
+              <TextInput
+                id="email"
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </Field>
+            {error ? <ErrorNote message={error} /> : null}
+            <Button type="submit" disabled={busy}>
+              {busy ? "Sending link" : "Email me a sign-in link"}
             </Button>
-          ) : null}
-          <button
-            type="button"
-            className="text-sm text-white/70 underline"
-            onClick={() => {
-              setMode(mode === "signin" ? "signup" : "signin");
-              setError(null);
-              setNotice(null);
-            }}
-          >
-            {mode === "signin" ? "First time? Create an account" : "Have an account? Sign in"}
-          </button>
-        </form>
+            {googleOn ? (
+              <Button type="button" variant="secondary" onClick={google}>
+                Continue with Google
+              </Button>
+            ) : null}
+          </form>
+        )}
       </Card>
     </>
   );

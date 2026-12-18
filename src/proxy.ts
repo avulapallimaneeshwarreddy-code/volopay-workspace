@@ -11,12 +11,13 @@ export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isApi = pathname.startsWith("/api");
   if (process.env.AUTH_MODE === "fixture") {
-    if (isApi || pathname === "/login" || req.cookies.get("fixture_user")?.value) return NextResponse.next();
+    if (isApi || pathname === "/login" || pathname.startsWith("/auth/") || req.cookies.get("fixture_user")?.value)
+      return NextResponse.next();
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
   let res = NextResponse.next({ request: req });
-  if (!hasAuthCookie(req)) return isApi || pathname === "/login" ? res : toLogin(req);
+  if (!hasAuthCookie(req)) return isApi || pathname === "/login" || pathname.startsWith("/auth/") ? res : toLogin(req);
 
   const supabase = createServerClient(supabaseUrl(), supabaseAnonKey(), {
     cookies: {
@@ -30,7 +31,7 @@ export async function proxy(req: NextRequest) {
   });
   // getClaims verifies the JWT (and refreshes it when expired) before we trust the cookie.
   const { data } = await supabase.auth.getClaims();
-  if (data?.claims || isApi || pathname === "/login") return res;
+  if (data?.claims || isApi || pathname === "/login" || pathname.startsWith("/auth/")) return res;
   return toLogin(req);
 }
 
