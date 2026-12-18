@@ -5,6 +5,7 @@ import { clusterQuery, planRoles, roleFit, rolePlan } from "../roleTarget";
 import { seniorityScore } from "../rank";
 import { backendFromEnv, SearchError, type Backend, type SearchHit } from "./live-search/backends";
 import { cacheGet, cacheSet, maxPerHour, takeQuota } from "./live-search/guard";
+import { extractPeople } from "./live-search/llmExtract";
 import { clean, hitEvidence, isProfileHit, mentionsCompany, parseProfileHit, shortHash } from "./live-search/parse";
 
 import { LIVE_CARD_LABEL as _L } from "../labels";
@@ -208,6 +209,49 @@ export class LiveProvider implements ContactProvider {
           synthetic: false,
         },
       });
+    }
+    if (this.env.GROQ_API_KEY) {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
+      try {
+        const cands = pages.filter((pg) => mentionsCompany(pg.title + " " + pg.snippet, matchNames));
+        const people = await extractPeople(company, cands, this.env, this.opts.fetchImpl ?? fetch, ac.signal);
+        for (const person of people) {
+          const fit = roleFit(person.title, plan);
+          const pg = cands[person.hitIndex];
+          const key = `${companyKey(company)}|${normalizeName(person.name)}`;
+          if (
+            fit.score <= 0 ||
+            seen.has(key) ||
+            kept.some((x) => normalizeName(x.contact.fullName ?? "") === normalizeName(person.name))
+          )
+            continue;
+          seen.add(key);
+          kept.push({
+            fit: fit.score,
+            sen: seniorityScore(person.title),
+            contact: {
+              id: `live:${shortHash(key)}`,
+              fullName: person.name,
+              designation: person.title,
+              organization,
+              ...(brand ? { brand } : {}),
+              orgRoles: info?.orgRoles ?? ["other"],
+              market: f.market,
+              capabilities: roleKeywordsIn(person.title),
+              linkedinUrl: null,
+              evidence: [hitEvidence(pg, today, "title")],
+              verification: "needs_verification",
+              source: "live_integration",
+              synthetic: false,
+            },
+          });
+        }
+      } catch {
+        // LLM step is optional; profile-based results still stand.
+      } finally {
+        clearTimeout(timer);
+      }
     }
     kept.sort((a, b) => b.fit - a.fit || b.sen - a.sen || a.contact.id.localeCompare(b.contact.id));
     const out = kept.slice(0, max).map((x) => x.contact);
