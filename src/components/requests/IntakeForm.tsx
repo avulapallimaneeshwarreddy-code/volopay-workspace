@@ -103,7 +103,17 @@ export function IntakeForm() {
           </Field>
           <VoiceInput getText={() => textRef.current} onText={updateText} onDone={runExtract} />
           <div className="mt-5 flex flex-wrap gap-2">
-            <Button disabled={!text.trim()} onClick={() => runExtract(text)}>
+            <Button
+              disabled={!text.trim() || contacts.loading}
+              onClick={() => {
+                runExtract(text);
+                setSearched(true);
+                setTimeout(() => void contacts.run(), 0);
+              }}
+            >
+              Find people
+            </Button>
+            <Button variant="secondary" disabled={!text.trim()} onClick={() => runExtract(text)}>
               Extract fields
             </Button>
             <Button variant="secondary" onClick={() => updateText(AP_CARDS_EXAMPLE)}>
@@ -113,8 +123,16 @@ export function IntakeForm() {
         </Card>
         {
           <Card>
-            <h2 className="mb-5 text-xl font-semibold tracking-tight text-ink">Review request</h2>
-            <FieldsEditor fields={fields} onChange={onControls} />
+            <p data-testid="detected" className="mb-3 text-sm text-muted">
+              <span className="font-semibold text-ink">We understood: </span>
+              {fields.need ? searchPlan(fields).summary.split(":")[0] : "type what you need above"}
+            </p>
+            <details open={!!fields.need || undefined}>
+              <summary className="cursor-pointer text-sm font-semibold text-ink">Edit details (optional)</summary>
+              <div className="mt-4">
+                <FieldsEditor fields={fields} onChange={onControls} />
+              </div>
+            </details>
             <div className="mt-6 flex flex-wrap gap-2">
               <Button
                 disabled={!fields.need || contacts.loading}
