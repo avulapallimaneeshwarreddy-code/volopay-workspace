@@ -5,6 +5,7 @@ import { clusterQuery, planRoles, roleFit, rolePlan } from "../roleTarget";
 import { seniorityScore } from "../rank";
 import { backendFromEnv, SearchError, type Backend, type SearchHit } from "./live-search/backends";
 import { cacheGet, cacheSet, maxPerHour, takeQuota } from "./live-search/guard";
+import { groqKeys } from "@/lib/groq";
 import { extractPeople } from "./live-search/llmExtract";
 import { clean, hitEvidence, isProfileHit, mentionsCompany, parseProfileHit, shortHash } from "./live-search/parse";
 
@@ -161,6 +162,16 @@ export class LiveProvider implements ContactProvider {
     const today = (this.opts.now?.() ?? new Date()).toISOString().slice(0, 10);
     const max = this.opts.maxPerCompany ?? 5;
     const queries = buildQueries(names, f, this.maxQueries(), domain);
+    if (groqKeys(this.env).length) {
+      // Broader, non-LinkedIn queries for the LLM reader: leadership and practice pages, news and the company's own site.
+      const co = names.map((n) => `"${n}"`).join(" OR ");
+      const topic = clean(`${f.product} ${f.capability}`, 60);
+      queries.push(
+        { query: `(${co}) ${topic} alliances partner leader ${clean(f.market, 30)}`.replace(/\s+/g, " ") },
+        { query: `(${co}) ${topic} leadership team head director`.replace(/\s+/g, " ") },
+        ...(stem ? [{ query: `site:${stem}.com ${topic} partner leader`.replace(/\s+/g, " ") }] : []),
+      );
+    }
     const before = errors.size;
     const all = (await Promise.all(queries.map((q) => this.run(backend, q, errors, max)))).flat();
 
@@ -210,11 +221,11 @@ export class LiveProvider implements ContactProvider {
         },
       });
     }
-    if (this.env.GROQ_API_KEY) {
+    if (groqKeys(this.env).length) {
       const ac = new AbortController();
       const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
       try {
-        const cands = pages.filter((pg) => mentionsCompany(pg.title + " " + pg.snippet, matchNames));
+        const cands = all.filter((pg) => mentionsCompany(pg.title + " " + pg.snippet, matchNames));
         const people = await extractPeople(company, cands, this.env, this.opts.fetchImpl ?? fetch, ac.signal);
         for (const person of people) {
           const fit = roleFit(person.title, plan);
@@ -239,7 +250,7 @@ export class LiveProvider implements ContactProvider {
               orgRoles: info?.orgRoles ?? ["other"],
               market: f.market,
               capabilities: roleKeywordsIn(person.title),
-              linkedinUrl: null,
+              linkedinUrl: isProfileHit(pg) ? pg.url : null,
               evidence: [hitEvidence(pg, today, "title")],
               verification: "needs_verification",
               source: "live_integration",

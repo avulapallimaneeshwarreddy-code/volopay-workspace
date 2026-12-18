@@ -30,7 +30,9 @@ export interface RankResult {
 }
 
 export function defaultProviders(ctx?: AuthContext): ContactProvider[] {
-  return [new SeededDirectoryProvider(), new LiveProvider({ userKey: ctx?.userId })];
+  // Seeded sample and synthetic placeholder records are for fixture mode only; real deployments show live results.
+  const live = new LiveProvider({ userKey: ctx?.userId });
+  return process.env.AUTH_MODE === "supabase" ? [live] : [new SeededDirectoryProvider(), live];
 }
 
 export async function rankContacts(
