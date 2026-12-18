@@ -1,3 +1,4 @@
+import { groqComplete } from "@/lib/groq";
 import type { SearchHit } from "./backends";
 
 export interface LlmPerson {
@@ -5,9 +6,6 @@ export interface LlmPerson {
   title: string;
   hitIndex: number;
 }
-
-const URL = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_MODEL = "llama-3.3-70b-versatile";
 
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ");
 
@@ -20,17 +18,12 @@ export async function extractPeople(
   hits: SearchHit[],
   env: Record<string, string | undefined>,
   fetchImpl: typeof fetch,
-  signal: AbortSignal,
+  _signal?: AbortSignal,
 ): Promise<LlmPerson[]> {
-  const key = env.GROQ_API_KEY;
-  if (!key || hits.length === 0) return [];
+  if (hits.length === 0) return [];
   const pages = hits.slice(0, 8).map((h, i) => `[${i}] ${h.title}\n${h.snippet.slice(0, 1200)}`);
-  const res = await fetchImpl(URL, {
-    method: "POST",
-    signal,
-    headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      model: env.GROQ_MODEL || DEFAULT_MODEL,
+  const r = await groqComplete(
+    {
       temperature: 0,
       response_format: { type: "json_object" },
       messages: [
@@ -41,13 +34,13 @@ export async function extractPeople(
         },
         { role: "user", content: `Company: ${company}\n\n${pages.join("\n\n")}` },
       ],
-    }),
-  });
-  if (!res.ok) return [];
-  const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    },
+    { env, fetchImpl, timeoutMs: 8000 },
+  );
+  if (!r.text) return [];
   let rows: unknown;
   try {
-    rows = (JSON.parse(body.choices?.[0]?.message?.content ?? "{}") as { people?: unknown }).people;
+    rows = (JSON.parse(r.text) as { people?: unknown }).people;
   } catch {
     return [];
   }

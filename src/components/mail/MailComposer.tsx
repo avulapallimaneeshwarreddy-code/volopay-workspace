@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { MailTabs } from "./MailTabs";
 
-const input = "w-full rounded-md border border-neutral-300 px-3 py-2 text-sm";
+const input =
+  "mt-1.5 w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 focus:border-neutral-900 focus:outline-none";
 const btn = "rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50";
 
 interface Result<T> {
@@ -70,10 +71,10 @@ export function MailComposer() {
   }
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 p-6 md:grid-cols-2">
-      <section className="space-y-3">
+    <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-2">
+      <section className="space-y-5">
         <MailTabs active="email" />
-        <label className="block text-sm">
+        <label className="block text-sm font-medium text-neutral-700">
           To
           <input
             className={input}
@@ -83,15 +84,15 @@ export function MailComposer() {
             placeholder="name@company.com"
           />
         </label>
-        <label className="block text-sm">
+        <label className="block text-sm font-medium text-neutral-700">
           Context (what is this email about?)
           <textarea className={input} rows={5} value={context} onChange={(e) => setContext(e.target.value)} />
         </label>
-        <label className="block text-sm">
+        <label className="block text-sm font-medium text-neutral-700">
           Notes (tone, ask, anything to include)
           <textarea className={input} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </label>
-        <label className="block text-sm">
+        <label className="block text-sm font-medium text-neutral-700">
           Attachments
           <input className={input} type="file" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
         </label>
@@ -99,8 +100,8 @@ export function MailComposer() {
           {busy ? "Working…" : "Draft with AI"}
         </button>
       </section>
-      <section className="space-y-3">
-        <h2 className="text-sm font-medium text-neutral-500">Preview</h2>
+      <section className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-5">
+        <h2 className="text-base font-semibold text-neutral-900">Preview</h2>
         {drafted ? (
           <>
             <input

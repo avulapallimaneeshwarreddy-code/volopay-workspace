@@ -18,8 +18,8 @@ export function UserSwitcher() {
 function SessionControls() {
   const user = useFixtureUser();
   return (
-    <div className="flex items-center gap-3 text-sm">
-      {user.email ? <span className="hidden text-muted md:inline">{user.email}</span> : null}
+    <div className="flex flex-wrap items-center gap-2 text-sm">
+      {user.email ? <span className="hidden w-full truncate text-muted md:block">{user.email}</span> : null}
       <SignOutButton label="Switch account" />
       <SignOutButton />
     </div>

@@ -1,3 +1,4 @@
+import { groqComplete } from "@/lib/groq";
 const URL = "https://api.groq.com/openai/v1/chat/completions";
 export const VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
 
@@ -13,25 +14,14 @@ export async function groqChat(
   opts: { json?: boolean; model?: string; temperature?: number } = {},
   fetchImpl: typeof fetch = fetch,
 ): Promise<string | null> {
-  const key = process.env.GROQ_API_KEY;
-  if (!key) return null;
-  try {
-    const res = await fetchImpl(URL, {
-      method: "POST",
-      signal: AbortSignal.timeout(30_000),
-      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: opts.model ?? (process.env.GROQ_MODEL || "llama-3.3-70b-versatile"),
-        temperature: opts.temperature ?? 0.3,
-        ...(opts.json ? { response_format: { type: "json_object" } } : {}),
-        messages,
-      }),
-    });
-    if (!res.ok) return null;
-    const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-    return j.choices?.[0]?.message?.content ?? null;
-  } catch (e) {
-    console.warn("mail groq failed", e instanceof Error ? e.message : e);
-    return null;
-  }
+  const r = await groqComplete(
+    {
+      ...(opts.model ? { model: opts.model } : {}),
+      temperature: opts.temperature ?? 0.3,
+      ...(opts.json ? { response_format: { type: "json_object" } } : {}),
+      messages,
+    },
+    { fetchImpl, timeoutMs: 30_000 },
+  );
+  return r.text;
 }

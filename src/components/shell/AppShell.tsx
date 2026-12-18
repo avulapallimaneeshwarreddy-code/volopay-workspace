@@ -36,7 +36,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="min-h-0 flex-1">
             <SideNav />
           </div>
-          <div className="flex flex-col gap-2 px-1 [&_label]:!text-white/70 [&_select]:!bg-white/15 [&_select]:!text-white [&_span]:!text-white/70">
+          <div className="flex flex-col gap-2 px-1 [&_label]:!text-white/70 [&_select]:!bg-white/15 [&_select]:!text-white [&_span:not([data-testid])]:!text-white/70 [&_button]:!bg-white/15 [&_button]:!text-white">
             <ModeBadge />
             <UserSwitcher />
           </div>

@@ -1,3 +1,4 @@
+import { groqComplete } from "@/lib/groq";
 import { z } from "zod";
 
 export const DraftInput = z.object({
@@ -22,47 +23,37 @@ const SYSTEM = [
 ].join("\n");
 
 export function templateDraft(i: DraftInput): MailDraft {
-  const first = i.context.split(/[.\n]/)[0].slice(0, 70).trim();
   const lines = ["Hi,", "", i.context, ...(i.notes ? ["", i.notes] : [])];
   if (i.attachmentNames.length) lines.push("", `Attached: ${i.attachmentNames.join(", ")}`);
   lines.push("", "Best regards,", i.senderName || "");
-  return { subject: first || "Following up", body: lines.join("\n").trimEnd(), source: "template" };
+  return { subject: "Following up from Volopay", body: lines.join("\n").trimEnd(), source: "template" };
 }
 
 /** AI draft via Groq (same key as contact search), with a template fallback when no key is set or the call fails. */
 export async function draftMail(i: DraftInput, productFacts = "", fetchImpl: typeof fetch = fetch): Promise<MailDraft> {
-  const key = process.env.GROQ_API_KEY;
-  if (!key) return { ...templateDraft(i), aiError: "no key set" };
-  try {
-    const res = await fetchImpl("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      signal: AbortSignal.timeout(20_000),
-      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      body: JSON.stringify({
-        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
-        temperature: 0.4,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: `${SYSTEM}\nReply as JSON: {"subject":"","body":""}` },
-          {
-            role: "user",
-            content: `<recipient>${i.to}</recipient>\n<context>${i.context}</context>\n<notes>${i.notes}</notes>\n<attachments>${i.attachmentNames.join(", ")}</attachments>\n<sender>${i.senderName}</sender>${productFacts ? `\n<product_library>${productFacts}</product_library>` : ""}`,
-          },
-        ],
-      }),
-    });
-    if (res.ok) {
-      const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-      const out = Output.safeParse(JSON.parse(j.choices?.[0]?.message?.content ?? "{}"));
+  const r = await groqComplete(
+    {
+      temperature: 0.4,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: `${SYSTEM}\nReply as JSON: {"subject":"","body":""}` },
+        {
+          role: "user",
+          content: `<recipient>${i.to}</recipient>\n<context>${i.context}</context>\n<notes>${i.notes}</notes>\n<attachments>${i.attachmentNames.join(", ")}</attachments>\n<sender>${i.senderName}</sender>${productFacts ? `\n<product_library>${productFacts}</product_library>` : ""}`,
+        },
+      ],
+    },
+    { fetchImpl },
+  );
+  if (r.text) {
+    try {
+      const out = Output.safeParse(JSON.parse(r.text));
       if (out.success && out.data.subject && out.data.body) return { ...out.data, source: "ai" };
-      return { ...templateDraft(i), aiError: "model reply was not usable" };
+    } catch {
+      /* fall through */
     }
-    const detail = (await res.text().catch(() => "")).slice(0, 160);
-    console.warn("mail draft: groq", res.status, detail);
-    return { ...templateDraft(i), aiError: `Groq HTTP ${res.status}: ${detail}` };
-  } catch (e) {
-    const m = e instanceof Error ? `${e.name}: ${e.message}` : "error";
-    console.warn("mail draft: llm failed", m);
-    return { ...templateDraft(i), aiError: m.slice(0, 160) };
+    return { ...templateDraft(i), aiError: "model reply was not usable" };
   }
+  console.warn("mail draft: groq", r.error);
+  return { ...templateDraft(i), aiError: r.error };
 }

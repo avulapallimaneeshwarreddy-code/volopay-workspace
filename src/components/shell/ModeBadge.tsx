@@ -8,7 +8,7 @@ export function ModeBadge() {
   return (
     <span
       data-testid="mode-badge"
-      className={`hidden rounded-full px-2.5 py-1 text-xs font-semibold 2xl:inline-block ${
+      className={`self-start rounded-full px-2.5 py-1 text-xs font-semibold ${
         test ? "bg-amber-100 text-amber-900" : "bg-green-100 text-green-900"
       }`}
     >
