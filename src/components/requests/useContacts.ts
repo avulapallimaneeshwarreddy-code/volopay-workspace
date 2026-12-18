@@ -9,6 +9,7 @@ export function useContacts(fields: RequestFields | null, auto: boolean) {
     contacts: RankedContact[];
     providerLabel?: string;
     noResults?: string[];
+    notices?: string[];
     error?: string;
     fixture?: boolean;
     loading: boolean;
@@ -32,6 +33,7 @@ export function useContacts(fields: RequestFields | null, auto: boolean) {
             contacts: res.data.contacts,
             providerLabel: res.data.providerLabel,
             noResults: (res.data as { noResults?: string[] }).noResults,
+            notices: (res.data as { notices?: string[] }).notices,
             fixture: res.fixture,
             loading: false,
           }

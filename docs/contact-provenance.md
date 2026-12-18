@@ -31,7 +31,7 @@ All have `synthetic: true`, `fullName: null`, `linkedinUrl: null`, no evidence, 
 
 - `SeededDirectoryProvider`: the records above.
 - `ImportedListProvider`: CSV `name,title,company,linkedin_url,evidence_url,checked_on`. Rows with a non-linkedin.com profile URL, a LinkedIn URL without evidence, or a bad evidence URL/date are rejected with a line-numbered error. Imported contacts are never auto-verified.
-- `LiveProvider`: stub, returns `[]`, status "not configured".
+- `LiveProvider`: live web search (Tavily or Brave) for companies without seeded or imported rows; see `docs/live-search.md`. Not configured => returns `[]` with a notice.
 
 ## Aliases
 

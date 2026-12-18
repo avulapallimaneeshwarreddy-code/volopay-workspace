@@ -21,3 +21,5 @@ export function provenanceLabel(c: Pick<Contact, "source" | "synthetic">): strin
   if (c.synthetic) return SYNTHETIC_LABEL;
   return c.source === "seeded_directory" ? SAMPLE_LABEL : null;
 }
+
+export const LIVE_CARD_LABEL = "Live web result, verify before outreach";

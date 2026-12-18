@@ -1,6 +1,6 @@
 import type { Contact, RankedContact } from "@/contracts";
 import { Badge, Button, Card } from "@/components/ui/primitives";
-import { SOURCE_BADGE, provenanceLabel } from "@/features/contacts/labels";
+import { LIVE_CARD_LABEL, SOURCE_BADGE, provenanceLabel } from "@/features/contacts/labels";
 
 const VERIFY: Record<Contact["verification"], { label: string; tone: "green" | "amber" | "slate" }> = {
   verified: { label: "Verified", tone: "green" },
@@ -23,7 +23,7 @@ export function ContactCard({
 }) {
   const c = ranked.contact;
   const v = VERIFY[c.verification];
-  const label = provenanceLabel(c);
+  const label = c.source === "live_integration" ? LIVE_CARD_LABEL : provenanceLabel(c);
   return (
     <Card className={selected ? "ring-2 ring-indigo-600" : ""}>
       <article aria-label={c.fullName ?? c.designation} data-testid="contact-row">

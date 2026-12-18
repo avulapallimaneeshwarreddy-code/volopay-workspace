@@ -11,21 +11,24 @@ export { resolveOrg } from "./aliases";
 export { validateEvidence, validateContact } from "./validate";
 export { SeededDirectoryProvider } from "./providers/seeded";
 export { ImportedListProvider, parseImportedList } from "./providers/imported";
-export { LiveProvider } from "./providers/live";
+export { LiveProvider, LIVE_CARD_LABEL, NOT_CONFIGURED_NOTICE } from "./providers/live";
+export { liveSearchConfigured } from "./providers/live-search/backends";
 export { PersistedImportedProvider } from "./providers/persisted";
 export { importContacts } from "./import";
 export { getContactStore, setContactStore } from "./store";
 export { SAMPLE_LABEL, SYNTHETIC_LABEL, SOURCE_BADGE, provenanceLabel, seedMode } from "./labels";
 
 export interface RankResult {
+  /** Honest status messages, e.g. live search not configured or failed (error class only). */
+  notices: string[];
   contacts: RankedContact[];
   providerLabel: string;
   /** Requested companies with no matching candidate ("no verified results" list). */
   noResults: string[];
 }
 
-export function defaultProviders(): ContactProvider[] {
-  return [new SeededDirectoryProvider(), new LiveProvider()];
+export function defaultProviders(ctx?: AuthContext): ContactProvider[] {
+  return [new SeededDirectoryProvider(), new LiveProvider({ userKey: ctx?.userId })];
 }
 
 export async function rankContacts(
@@ -33,11 +36,24 @@ export async function rankContacts(
   providers?: ContactProvider[],
   opts: RankOptions & { ctx?: AuthContext } = {},
 ): Promise<RankResult> {
-  const list: ContactProvider[] = [...(providers ?? defaultProviders())];
+  const list: ContactProvider[] = [...(providers ?? defaultProviders(opts.ctx))];
   if (opts.ctx) list.push(new PersistedImportedProvider(opts.ctx));
   const seen = new Map<string, Contact>();
-  for (const p of list) {
-    for (const c of await p.search(fields)) if (!seen.has(c.id)) seen.set(c.id, sanitizeContact(c));
+  const add = (cs: Contact[]) => {
+    for (const c of cs) if (!seen.has(c.id)) seen.set(c.id, sanitizeContact(c));
+  };
+  const isLive = (p: ContactProvider) => p.source === "live_integration";
+  for (const p of list.filter((x) => !isLive(x))) add(await p.search(fields));
+  // Live lookup only for requested companies with no seeded/imported rows.
+  const known = new Set(
+    [...seen.values()].flatMap((c) => [companyKey(c.organization), c.brand ? companyKey(c.brand) : ""]),
+  );
+  const uncovered = fields.companies.filter((c) => c.name.trim() && !known.has(companyKey(c.name)));
+  const notices: string[] = [];
+  for (const p of list.filter(isLive)) {
+    if (uncovered.length === 0) continue;
+    add(await p.search({ ...fields, companies: uncovered }));
+    notices.push(...((p as { notices?: string[] }).notices ?? []));
   }
   const providerLabel = list.map((p) => (p as { label?: string }).label ?? p.id).join(" | ");
   const contacts = rankContactList([...seen.values()], fields, opts);
@@ -47,7 +63,7 @@ export async function rankContacts(
   const noResults = [
     ...new Set(fields.companies.map((c) => c.name.trim()).filter((n) => n && !covered.has(companyKey(n)))),
   ];
-  return { contacts, providerLabel, noResults };
+  return { contacts, providerLabel, noResults, notices: [...new Set(notices)] };
 }
 
 import { SEEDED_CONTACTS, SYNTHETIC_CONTACTS } from "./fixtures";

@@ -7,6 +7,7 @@ export function ContactResults({
   contacts,
   providerLabel,
   noResults = [],
+  notices = [],
   selectedId,
   busy,
   onUse,
@@ -16,11 +17,22 @@ export function ContactResults({
   providerLabel?: string;
   /** Requested companies with no candidates. */
   noResults?: string[];
+  /** Live-search status messages (not configured, errors by class). */
+  notices?: string[];
   selectedId?: string;
   busy?: boolean;
   onUse: (c: Contact) => void;
   onSave: (c: Contact) => void;
 }) {
+  const notice = notices.length ? (
+    <ul className="mb-3 flex flex-col gap-1" data-testid="contact-notices">
+      {notices.map((n) => (
+        <li key={n} className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          {n}
+        </li>
+      ))}
+    </ul>
+  ) : null;
   const missing = (
     <ul className="mb-3 flex flex-col gap-2" data-testid="no-verified-results">
       {noResults.map((n) => (
@@ -35,12 +47,16 @@ export function ContactResults({
   );
   if (contacts.length === 0)
     return noResults.length ? (
-      missing
+      <>
+        {notice}
+        {missing}
+      </>
     ) : (
       <EmptyState title="No matching contacts">Adjust the market, companies or objective and try again.</EmptyState>
     );
   return (
     <div>
+      {notice}
       {noResults.length ? missing : null}
       {providerLabel ? <p className="mb-2 text-xs text-slate-600">Provider: {providerLabel}</p> : null}
       <ul className="flex flex-col gap-3" aria-live="polite">

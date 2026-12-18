@@ -3,6 +3,7 @@ import { companyKey } from "./aliases";
 import { OBJECTIVE_PROFILES, TYPE_PROFILES } from "./profiles";
 import { PROVENANCE_NOTES } from "./fixtures";
 import { fitReason, firstAsk } from "./text";
+import { liveFit } from "./liveScore";
 
 export const STALE_DAYS = 180;
 const DAY = 86_400_000;
@@ -51,10 +52,12 @@ export function rankContactList(contacts: Contact[], fields: RequestFields, opts
   const requested = new Set(fields.companies.map((x) => companyKey(x.name)).filter(Boolean));
 
   const scored = contacts.flatMap((c) => {
-    const matched = wantedCaps.filter((k) => c.capabilities.includes(k));
+    const isLive = c.source === "live_integration";
+    const lf = isLive ? liveFit(c, fields) : null;
+    const matched = lf ? lf.matched : wantedCaps.filter((k) => c.capabilities.includes(k));
     const isRequested = requested.has(companyKey(c.organization)) || (!!c.brand && requested.has(companyKey(c.brand)));
     const company = isRequested ? 0.25 : 0;
-    const cap = Math.min(1, matched.length / wantedCaps.length + (matched.length ? company : 0));
+    const cap = lf ? lf.cap : Math.min(1, matched.length / wantedCaps.length + (matched.length ? company : 0));
     const team = c.team ?? "";
     const ownBase = c.orgRoles.some((r) => wantedRoles.includes(r))
       ? 1
@@ -64,11 +67,12 @@ export function rankContactList(contacts: Contact[], fields: RequestFields, opts
           ? 0.7
           : 0;
     // A reviewed import for a company the user asked about stays visible even for companies we know nothing about.
-    const own = ownBase === 0 && isRequested && c.source === "imported_list" ? 0.5 : ownBase;
+    const own = lf ? lf.own : ownBase === 0 && isRequested && c.source === "imported_list" ? 0.5 : ownBase;
     if (cap === 0 && own === 0) return [];
     const age = evidenceAge(c, now);
     const stale = age !== null && age > STALE_DAYS;
-    const fresh = age === null ? 0 : stale ? 0.1 : 1 - age / (2 * STALE_DAYS);
+    // Live results: the page was fetched today but how current the claim is stays unknown.
+    const fresh = isLive || age === null ? 0 : stale ? 0.1 : 1 - age / (2 * STALE_DAYS);
     const parts = {
       capability: cap * w.capability,
       ownership: own * w.ownership,
@@ -77,9 +81,10 @@ export function rankContactList(contacts: Contact[], fields: RequestFields, opts
       seniority: seniorityScore(c.designation) * w.seniority,
     };
     const score = Math.round(Object.values(parts).reduce((a, b) => a + b, 0) * 10_000) / 100;
-    const verification = effectiveVerification(c, age);
-    const evidenceNote =
-      age === null
+    const verification = isLive && c.fullName !== null ? "needs_verification" : effectiveVerification(c, age);
+    const evidenceNote = isLive
+      ? "Freshness unknown: live web result, verify before outreach."
+      : age === null
         ? c.synthetic
           ? "Synthetic role-level placeholder: no evidence, find the real person first."
           : "No evidence on file: needs verification."

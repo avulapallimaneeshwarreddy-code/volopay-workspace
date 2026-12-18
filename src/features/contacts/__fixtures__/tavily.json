@@ -1,0 +1,47 @@
+{
+  "query": "Tata head of payments India LinkedIn",
+  "results": [
+    {
+      "url": "https://in.linkedin.com/in/asha-rao-payments",
+      "title": "Asha Rao - Head of Payments & Cards - Tata Digital | LinkedIn",
+      "content": "Asha Rao. Head of Payments & Cards at Tata Digital. Mumbai, India.",
+      "score": 0.92
+    },
+    {
+      "url": "https://www.linkedin.com/in/asha-rao-payments/?trk=public",
+      "title": "Asha Rao - Head of Payments & Cards - Tata Digital | LinkedIn",
+      "content": "Duplicate of the same profile.",
+      "score": 0.7
+    },
+    {
+      "url": "https://www.linkedin.com/in/vikram-sethi-alliances",
+      "title": "Vikram Sethi - Director, Partnerships and Alliances - Tata Consultancy Services | LinkedIn",
+      "content": "Vikram Sethi leads alliances at Tata Consultancy Services.",
+      "score": 0.8
+    },
+    {
+      "url": "https://www.linkedin.com/in/some-person-unparsed",
+      "title": "Some Person | LinkedIn",
+      "content": "Works in payments at Tata group.",
+      "score": 0.5
+    },
+    {
+      "url": "https://www.linkedin.com/in/other-company-person",
+      "title": "Rahul Jain - VP Product - Unrelated Corp | LinkedIn",
+      "content": "Unrelated.",
+      "score": 0.4
+    },
+    {
+      "url": "https://www.linkedin.com/company/tata-digital",
+      "title": "Tata Digital | LinkedIn",
+      "content": "Company page, not a person.",
+      "score": 0.4
+    },
+    {
+      "url": "https://example-news.com/tata-digital-payments-head",
+      "title": "<b>Tata Digital</b> names Asha Rao to lead payments",
+      "content": "Asha Rao will lead payments at Tata Digital.",
+      "score": 0.6
+    }
+  ]
+}
