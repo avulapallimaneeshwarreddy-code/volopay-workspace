@@ -141,8 +141,8 @@ async function afterSent(repo: OutreachRepo, ctx: AuthContext, m: StoredMessage)
     await repo.putRequest({
       ...req,
       stage: "email_sent",
-      nextAction: action,
-      nextActionDue: due,
+      nextAction: req.nextAction || action, // keep a next action the user already set
+      nextActionDue: req.nextAction ? req.nextActionDue : due,
       updatedAt: now.toISOString(),
       stageHistory: [
         ...req.stageHistory,

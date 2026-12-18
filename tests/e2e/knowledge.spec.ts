@@ -7,7 +7,7 @@ test("product user asks a question and gets a cited answer", async ({ page, cont
   await loginAs(context, "product", baseURL);
   await page.goto("/ask");
   await page.getByRole("textbox").first().fill("What is the card controls roadmap status?");
-  await page.getByRole("button", { name: /ask|send|submit/i }).click();
+  await page.getByRole("button", { name: /^ask/i }).click();
   const citation = page.getByTestId("citation").first();
   await expect(citation).toBeVisible();
   await expect(citation).not.toBeEmpty();

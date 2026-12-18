@@ -76,7 +76,7 @@ export function AskPanel() {
             ) : (
               <ol className="mt-1 list-decimal pl-5 text-sm">
                 {answer.citations.map((c, i) => (
-                  <li key={`${c.assetId}-${i}`} className="mb-2">
+                  <li key={`${c.assetId}-${i}`} className="mb-2" data-testid="citation">
                     <a href={c.url} className="font-medium text-indigo-700 underline">
                       {c.title}
                     </a>

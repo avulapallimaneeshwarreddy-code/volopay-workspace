@@ -29,7 +29,7 @@ export function ContactCard({
   const v = VERIFY[c.verification];
   return (
     <Card className={selected ? "ring-2 ring-indigo-600" : ""}>
-      <article aria-label={c.fullName ?? c.designation}>
+      <article aria-label={c.fullName ?? c.designation} data-testid="contact-row">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h3 className="text-base font-semibold text-slate-900">

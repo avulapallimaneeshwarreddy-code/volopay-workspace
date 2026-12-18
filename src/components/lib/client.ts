@@ -48,12 +48,35 @@ export const saveRequest = (input: Omit<SaveRequestInput, "stage"> & { stage?: S
     return rec;
   });
 
-export const getRequest = (id: string) =>
-  callApi<RequestRecord>(`/api/requests/${encodeURIComponent(id)}`, undefined, () => {
-    const rec = localGet<Record<string, RequestRecord>>(REQ_KEY)?.[id];
-    if (!rec) throw new Error("not found");
-    return rec;
-  });
+interface RequestDetailWire {
+  request: RequestRecord & { selectedContactId?: string };
+  selectedContact?: { id: string } | null;
+  drafts?: Draft[];
+  messages?: RequestRecord["messages"];
+}
+
+/** The API returns {request, selectedContact, drafts, messages}; flatten into the RequestRecord the UI uses. */
+export const getRequest = async (id: string) => {
+  const res = await callApi<RequestRecord | RequestDetailWire>(
+    `/api/requests/${encodeURIComponent(id)}`,
+    undefined,
+    () => {
+      const rec = localGet<Record<string, RequestRecord>>(REQ_KEY)?.[id];
+      if (!rec) throw new Error("not found");
+      return rec;
+    },
+  );
+  if (!res.ok) return res;
+  const d = res.data as RequestDetailWire;
+  if (!d.request) return res as { ok: true; data: RequestRecord } & typeof res;
+  const data: RequestRecord = {
+    ...d.request,
+    selectedContactId: d.selectedContact?.id ?? d.request.selectedContactId,
+    drafts: d.drafts,
+    messages: d.messages,
+  };
+  return { ...res, data } as typeof res & { data: RequestRecord };
+};
 
 export const listRequests = () =>
   callApi<RequestRecord[]>("/api/requests", undefined, () =>
