@@ -110,7 +110,9 @@ const fileBackend: Backend = {
 };
 
 const SUPABASE_TEST = process.env.SUPABASE_TEST === "1";
-const PASSWORD = "volopay-test-1234";
+/** Demo users' passwords were randomised on the live project: pass the current one in DEMO_USER_PASSWORD. */
+const PASSWORD = process.env.DEMO_USER_PASSWORD ?? "";
+if (SUPABASE_TEST && !PASSWORD) throw new Error("SUPABASE_TEST=1 needs DEMO_USER_PASSWORD (see docs/HANDOFF.md)");
 let userClient: SupabaseClient;
 let adminClient: SupabaseClient;
 

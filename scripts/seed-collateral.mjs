@@ -112,7 +112,7 @@ async function seedSupabase(items) {
   const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: s, error: e } = await sb.auth.signInWithPassword({
     email: "product@volopay.test",
-    password: "volopay-test-1234",
+    password: process.env.DEMO_USER_PASSWORD ?? fail("Set DEMO_USER_PASSWORD (see docs/HANDOFF.md)"),
   });
   if (e || !s.user) throw new Error(`sign in failed: ${e?.message}`);
   const { data: mem, error: me } = await sb.from("memberships").select("workspace_id").eq("user_id", s.user.id);
@@ -182,3 +182,7 @@ async function seedSupabase(items) {
 const items = loadItems();
 if (process.env.AUTH_MODE === "fixture") seedFixture(items);
 else await seedSupabase(items);
+
+function fail(msg) {
+  throw new Error(msg);
+}

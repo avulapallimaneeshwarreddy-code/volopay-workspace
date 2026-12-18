@@ -5,7 +5,9 @@ import { createClient } from "@supabase/supabase-js";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 if (!url || !key) throw new Error("Supabase env missing");
-const PASSWORD = "volopay-test-1234";
+// Demo users' passwords were randomised on the live project: pass the current one in DEMO_USER_PASSWORD.
+const PASSWORD = process.env.DEMO_USER_PASSWORD;
+if (!PASSWORD) throw new Error("Set DEMO_USER_PASSWORD (see docs/HANDOFF.md)");
 const WS = "00000000-0000-0000-0000-0000000000a1";
 // Mirrors src/lib/auth/fixtures.ts
 const EXPECTED = {
