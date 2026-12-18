@@ -31,13 +31,16 @@ export function MailComposer() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ to, context, notes, attachmentNames: files.map((f) => f.name) }),
       });
-      const j = (await res.json()) as Result<{ subject: string; body: string; source: string }>;
+      const j = (await res.json()) as Result<{ subject: string; body: string; source: string; aiError?: string }>;
       if (!j.ok || !j.data) throw new Error(j.error?.message ?? "Draft failed");
       setSubject(j.data.subject);
       setBody(j.data.body);
       setDrafted(true);
       if (j.data.source === "template")
-        setMsg({ kind: "ok", text: "AI is unavailable; used a basic template. Edit below." });
+        setMsg({
+          kind: "ok",
+          text: `AI is unavailable (${j.data.aiError ?? "unknown"}); used a basic template. Edit below.`,
+        });
     } catch (e) {
       setMsg({ kind: "err", text: (e as Error).message });
     } finally {

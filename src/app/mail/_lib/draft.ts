@@ -11,7 +11,7 @@ export const DraftInput = z.object({
 export type DraftInput = z.infer<typeof DraftInput>;
 
 const Output = z.object({ subject: z.string(), body: z.string() });
-export type MailDraft = z.infer<typeof Output> & { source: "ai" | "template" };
+export type MailDraft = z.infer<typeof Output> & { source: "ai" | "template"; aiError?: string };
 
 const SYSTEM = [
   "You draft short, plain business emails for Volopay employees.",
@@ -32,7 +32,7 @@ export function templateDraft(i: DraftInput): MailDraft {
 /** AI draft via Groq (same key as contact search), with a template fallback when no key is set or the call fails. */
 export async function draftMail(i: DraftInput, productFacts = "", fetchImpl: typeof fetch = fetch): Promise<MailDraft> {
   const key = process.env.GROQ_API_KEY;
-  if (!key) return templateDraft(i);
+  if (!key) return { ...templateDraft(i), aiError: "no key set" };
   try {
     const res = await fetchImpl("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
@@ -55,9 +55,14 @@ export async function draftMail(i: DraftInput, productFacts = "", fetchImpl: typ
       const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
       const out = Output.safeParse(JSON.parse(j.choices?.[0]?.message?.content ?? "{}"));
       if (out.success && out.data.subject && out.data.body) return { ...out.data, source: "ai" };
+      return { ...templateDraft(i), aiError: "model reply was not usable" };
     }
+    const detail = (await res.text().catch(() => "")).slice(0, 160);
+    console.warn("mail draft: groq", res.status, detail);
+    return { ...templateDraft(i), aiError: `Groq HTTP ${res.status}: ${detail}` };
   } catch (e) {
-    console.warn("mail draft: llm failed", e instanceof Error ? e.message : e);
+    const m = e instanceof Error ? `${e.name}: ${e.message}` : "error";
+    console.warn("mail draft: llm failed", m);
+    return { ...templateDraft(i), aiError: m.slice(0, 160) };
   }
-  return templateDraft(i);
 }
