@@ -1,0 +1,77 @@
+import { randomUUID } from "node:crypto";
+import type { AuthContext, Contact, Draft, DraftInput } from "@/contracts";
+import { getAssetCatalog } from "./assets";
+import { getRepo } from "./repo";
+import { extractFacts, recommendAsset, renderDraft } from "./template";
+import { ServiceError, type StoredMessage } from "./types";
+
+export type CreateDraftArgs = DraftInput & { contact?: Contact };
+
+export async function createDraft(ctx: AuthContext, input: CreateDraftArgs): Promise<Draft> {
+  const repo = await getRepo();
+  const request = await repo.getRequest(ctx.workspaceId, input.requestId);
+  if (!request) throw new ServiceError("not_found", "Request not found");
+
+  // TODO(lead): when @/features/contacts exposes lookup-by-id, resolve here instead of trusting the body.
+  const contact =
+    input.contact && input.contact.id === input.contactId
+      ? input.contact
+      : request.selectedContact?.id === input.contactId
+        ? request.selectedContact
+        : null;
+  if (!contact) throw new ServiceError("validation", "Contact data for contactId is required");
+
+  const assets = await getAssetCatalog().list(ctx);
+  const recommendedAttachment = input.channel === "email" ? recommendAsset(request.fields, assets) : null;
+  const facts = extractFacts(input.pastedConversation);
+  const { subject, body } = renderDraft({
+    fields: request.fields,
+    contact,
+    senderName: input.senderName,
+    desiredNextStep: input.desiredNextStep,
+    channel: input.channel,
+    hasConversation: facts.length > 0 || !!input.pastedConversation?.trim(),
+    attachment: recommendedAttachment,
+  });
+
+  const now = new Date().toISOString();
+  const msg: StoredMessage = {
+    id: randomUUID(),
+    workspaceId: ctx.workspaceId,
+    requestId: request.id,
+    contactId: contact.id,
+    channel: input.channel,
+    state: "draft",
+    subject,
+    body,
+    facts,
+    recommendedAttachment,
+    attachmentAssetIds: [],
+    attempts: 0,
+    createdBy: ctx.userId,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await repo.putMessage(msg);
+  if (!request.selectedContact || request.selectedContact.id !== contact.id) {
+    await repo.putRequest({ ...request, selectedContactId: contact.id, selectedContact: contact, updatedAt: now });
+  }
+  await repo.addAudit({
+    workspaceId: ctx.workspaceId,
+    userId: ctx.userId,
+    action: "draft.create",
+    entityType: "message",
+    entityId: msg.id,
+    meta: { requestId: request.id, channel: input.channel },
+  });
+  return {
+    id: msg.id,
+    requestId: msg.requestId,
+    contactId: msg.contactId,
+    subject,
+    body,
+    facts,
+    recommendedAttachment,
+    state: "draft",
+  };
+}
