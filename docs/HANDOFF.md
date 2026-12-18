@@ -9,7 +9,8 @@ Hercules is an internal Volopay tool: request, live-searched or reviewed contact
 - Live contact search: `SEARCH_PROVIDER=tavily` and key set in Vercel; not yet verified against real Tavily responses.
 - Real email: Gmail SMTP configured in Vercel (allowlist gmail.com); one test send from Settings, Email test, still to be confirmed by the owner.
 - GitHub repo visibility: public at last check; the owner was asked to make it private.
-- Drive import, Google sign-in, admin UI, LLM Ask: not built.
+- LLM Ask: built (`src/features/knowledge/llm/answer.ts`, Anthropic SDK, structured output, citation validation, lexical fallback). Turn on with `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in Vercel; not yet tested against the live API.
+- Drive import, Google sign-in, admin UI: not built.
 
 ## Where things are
 
@@ -48,7 +49,7 @@ Lead keeps contracts (`src/contracts/index.ts`, `docs/contracts.md`) and merges.
 2. Verify live Tavily contact search for several unseen companies; tune parsing from real responses.
 3. Send one real email from the live app (Settings, Email test) and a full request-to-send flow; confirm delivery.
 4. Drive import (Shared Drive, partnership and product folders only; skip hiring, meetings, performance), after confirming which folders are shareable.
-5. LLM-backed Ask with citations (keep the keyword fallback), admin user management, reply sync, Google Slides deck export.
+5. Live-test LLM Ask with a real key; admin user management, reply sync, Google Slides deck export.
 6. Purge text derived from the restricted marketing files from git history if the repo was ever public (`collateral.ts`, `design-collateral.ts`).
 7. Rotate the Gmail app password and the Vercel and Tavily tokens after the demo.
 

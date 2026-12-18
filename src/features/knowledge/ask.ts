@@ -1,6 +1,7 @@
 import type { AskAnswer, AuthContext, Citation } from "@/contracts";
 import { AskInput } from "@/contracts";
-import { polishAnswer } from "@/integrations/ai";
+import { aiProvider } from "@/integrations/ai";
+import { llmAnswer, type LlmAnswer } from "./llm/answer";
 import { search, tokenize, type Hit } from "./search";
 import { errR, okR, type Result } from "./types";
 
@@ -87,12 +88,22 @@ export async function ask(ctx: AuthContext, input: unknown): Promise<Result<AskA
       : evidence === "partial"
         ? "I found only partial evidence for this question:"
         : "From the library:";
-  let answer = `${head}\n${lines.join("\n")}`;
-  const polished = await polishAnswer(
-    question,
-    answer,
-    citations.map((c) => c.excerpt),
-  );
-  if (polished && evidence !== "conflicting") answer = polished;
+  const answer = `${head}\n${lines.join("\n")}`;
+  if (evidence !== "conflicting" && aiProvider() === "anthropic") {
+    const sources = strong.slice(0, 5);
+    const llm = await llmAnswer(
+      question,
+      sources.map((h) => ({ title: h.asset.title, text: h.chunk.text.slice(0, 2000) })),
+    );
+    if (llm) return okR(fromLlm(llm, sources));
+  }
   return okR({ answer, citations, evidence });
+}
+
+/** Keeps only the passages the model cited, renumbered [1..k] in order of first use. */
+export function fromLlm(llm: LlmAnswer, sources: Hit[]): AskAnswer {
+  if (llm.evidence === "none") return { answer: NO_EVIDENCE, citations: [], evidence: "none" };
+  const renum = new Map(llm.cited.map((n, i) => [n, i + 1]));
+  const answer = llm.answer.replace(/\[(\d+)\]/g, (_, n) => `[${renum.get(Number(n))}]`);
+  return { answer, citations: llm.cited.map((n) => toCitation(sources[n - 1])), evidence: llm.evidence };
 }
