@@ -14,7 +14,7 @@ test("Leadership Vault tab only for leadership", async ({ page, context, baseURL
   await loginAs(context, "regular", baseURL);
   await page.goto("/library/product");
   const tabs = page.getByRole("navigation", { name: "Library sections" });
-  await expect(tabs.getByRole("link", { name: "Ask Hercules" })).toBeVisible();
+  await expect(tabs.getByRole("link", { name: "Product Hub" })).toBeVisible();
   await expect(tabs.getByRole("link", { name: "Leadership Vault" })).toHaveCount(0);
   await loginAs(context, "leadership", baseURL);
   await page.goto("/library/product");

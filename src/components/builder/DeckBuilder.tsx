@@ -66,7 +66,7 @@ export function DeckBuilder() {
     <div className="grid gap-8 lg:grid-cols-2">
       <Card>
         <div className="grid gap-5">
-          <Field id="db-req" label="Create deck: describe what you need">
+          <Field id="db-req" label="What should the deck cover?">
             <textarea
               id="db-req"
               rows={3}
@@ -79,7 +79,10 @@ export function DeckBuilder() {
           <Button disabled={busy || ids.length === 0 || request.trim().length < 3} onClick={createDeck}>
             Create deck with AI
           </Button>
-          <p className="text-xs text-muted">Pick sources below, then create. Or use the manual outline options.</p>
+          <p className="text-xs text-muted">
+            Choose your sources below first. Or skip the AI: fill in audience and purpose, then preview the outline
+            yourself.
+          </p>
           <Field id="db-aud" label="Audience">
             <TextInput id="db-aud" value={audience} onChange={(e) => setAudience(e.target.value)} />
           </Field>
@@ -93,11 +96,13 @@ export function DeckBuilder() {
             </Select>
           </Field>
           <fieldset>
-            <legend className="mb-2 text-sm font-semibold">Sources</legend>
+            <legend className="mb-2 text-sm font-semibold">Sources to build from</legend>
             <ResultView loading={loading} result={data}>
               {(assets) =>
                 assets.length === 0 ? (
-                  <p className="text-sm text-muted">No accessible assets to build from.</p>
+                  <p className="text-sm text-muted">
+                    No documents available to build from yet. Add some in the Library.
+                  </p>
                 ) : (
                   <ul className="flex flex-col gap-1">
                     {assets.map((a) => (
@@ -114,7 +119,7 @@ export function DeckBuilder() {
               }
             </ResultView>
           </fieldset>
-          <p className="text-xs text-muted">Output inherits the most restrictive library among its sources.</p>
+          <p className="text-xs text-muted">The deck gets the strictest access level of the sources you pick.</p>
           <div className="flex gap-2">
             <Button variant="secondary" disabled={busy || ids.length === 0 || !audience} onClick={() => run(true)}>
               Preview outline

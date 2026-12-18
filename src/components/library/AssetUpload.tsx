@@ -33,7 +33,7 @@ export function AssetUpload({ library, onUploaded }: { library: Library; onUploa
   return (
     <Card>
       <form onSubmit={submit} className="grid gap-5 md:grid-cols-2">
-        <h2 className="text-xl font-semibold tracking-tight text-ink md:col-span-2">Upload to this library</h2>
+        <h2 className="text-xl font-semibold tracking-tight text-ink md:col-span-2">Add a document</h2>
         <Field id="up-file" label="File">
           <input
             id="up-file"
@@ -62,7 +62,7 @@ export function AssetUpload({ library, onUploaded }: { library: Library; onUploa
         </Field>
         <label className="flex items-center gap-2 self-end text-sm">
           <input type="checkbox" checked={external} onChange={(e) => setExternal(e.target.checked)} />
-          Approved for external sharing
+          Approved to share outside the company
         </label>
         <div className="flex items-center gap-3 md:col-span-2">
           <Button type="submit" disabled={busy}>
