@@ -8,6 +8,7 @@ import { useFixtureUser } from "@/components/lib/user";
 import { Badge, Button, Card, TextArea } from "@/components/ui/primitives";
 import { ASKED_KEY } from "@/components/ask/asked";
 import type { Progress } from "./GettingStarted";
+import { VoiceInput } from "./VoiceInput";
 import { RequestTable } from "./RequestTable";
 
 const SENT = ["email_sent", "meeting_booked", "technical_evaluation", "pilot_or_closed"];
@@ -42,7 +43,7 @@ export function Home() {
   const go = () => router.push(`/requests/new?q=${encodeURIComponent(text.trim())}&extract=1`);
   const DONE = [...SENT, "closed", "lost", "archived"];
   const needs = (data?.rows ?? []).filter((r) => !DONE.includes(r.stage)).slice(0, 5);
-  const label = (r: RequestRecord) => r.nextAction || r.stageNote || r.stage?.replaceAll("_", " ");
+  const label = (r: RequestRecord) => r.nextAction || r.fields.need || r.stage?.replaceAll("_", " ");
   return (
     <div className="flex  flex-col gap-8">
       <section className="animate-rise pt-2">
@@ -58,10 +59,11 @@ export function Home() {
             onChange={(e) => setText(e.target.value)}
             placeholder="e.g. Find a commercial card network contact in India for AP > Cards"
           />
-          <div className="mt-4">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <Button disabled={!text.trim()} onClick={go}>
               Go
             </Button>
+            <VoiceInput getText={() => text} onText={setText} onDone={() => {}} />
           </div>
         </Card>
       </section>
@@ -98,21 +100,6 @@ export function Home() {
         </div>
         <Card>{loading || !data ? null : <RequestTable rows={data.rows} />}</Card>
       </section>
-      <nav aria-label="Quick links" className="flex flex-wrap gap-2">
-        {[
-          ["/requests/new", "New request"],
-          ["/mail", "Mail"],
-          ["/library/product", "Library"],
-        ].map(([h, l]) => (
-          <Link
-            key={h}
-            href={h}
-            className="rounded-full bg-black px-4 py-1.5 text-sm font-medium text-white hover:bg-black/80"
-          >
-            {l}
-          </Link>
-        ))}
-      </nav>
     </div>
   );
 }
