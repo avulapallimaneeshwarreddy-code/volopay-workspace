@@ -84,6 +84,8 @@ const REPLY_COLS: Mapping = {
   createdAt: "created_at",
 };
 
+const MISSING_TABLE = new Set(["42P01", "PGRST205"]);
+
 function toRow(o: object, cols: Mapping): Row {
   const out: Row = {};
   for (const [k, v] of Object.entries(o)) if (v !== undefined && cols[k]) out[cols[k]] = v;
@@ -235,15 +237,15 @@ export class SupabaseRepo implements OutreachRepo {
   }
   async listReplies(ws: string, requestId: string) {
     const db = await this.db();
-    const d = check(
-      await db
-        .from("inbound_replies")
-        .select("*")
-        .eq("workspace_id", ws)
-        .eq("request_id", requestId)
-        .order("received_at"),
-    );
-    return (d ?? []).map((r) => fromRow<StoredReply>(r, REPLY_COLS)!);
+    const res = await db
+      .from("inbound_replies")
+      .select("*")
+      .eq("workspace_id", ws)
+      .eq("request_id", requestId)
+      .order("received_at");
+    // Until migration 0013 is applied the table is missing; reading requests must keep working.
+    if (res.error && MISSING_TABLE.has(res.error.code ?? "")) return [];
+    return (check(res) ?? []).map((r) => fromRow<StoredReply>(r, REPLY_COLS)!);
   }
   async addAudit(e: NewAudit) {
     const db = await this.db();
