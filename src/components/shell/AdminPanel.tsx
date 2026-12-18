@@ -1,11 +1,13 @@
 "use client";
 import { FIXTURE_USER_OPTIONS, IS_FIXTURE_AUTH, useFixtureUser } from "@/components/lib/user";
 import { Badge, Card } from "@/components/ui/primitives";
+import { MailTestCard } from "./MailTestCard";
 
 export function AdminPanel() {
   const user = useFixtureUser();
   return (
     <div className="flex max-w-3xl flex-col gap-4">
+      <MailTestCard />
       <Card>
         <h2 className="mb-2 text-lg font-medium">Current session</h2>
         <p className="text-sm">{user.email}</p>
