@@ -1,0 +1,53 @@
+name: Deploy staging
+# Manual and gated: requires the `staging` GitHub Environment (configure required reviewers there).
+on:
+  workflow_dispatch:
+    inputs:
+      push_migrations:
+        description: "Push Supabase migrations to the staging project (review `supabase db push --dry-run` output first)"
+        type: boolean
+        default: false
+
+jobs:
+  migrate:
+    name: Supabase migration push
+    if: inputs.push_migrations
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Link staging project
+        run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_STAGING_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      - name: Dry run
+        run: supabase db push --dry-run
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      - name: Push migrations
+        run: supabase db push
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+  smoke:
+    name: Post-deploy smoke
+    needs: [migrate]
+    if: always() && (needs.migrate.result == 'success' || needs.migrate.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # The Vercel deploy itself is triggered by the Git integration (see docs/deploy.md); this checks the live URL.
+      - run: node scripts/smoke.mjs "$STAGING_URL"
+        env:
+          STAGING_URL: ${{ vars.STAGING_URL }}
