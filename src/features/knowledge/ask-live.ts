@@ -59,6 +59,7 @@ export async function askLive(
   /** When the user narrowed to one library, only that library is searched. */
   scoped: boolean,
   webWanted: boolean,
+  diag: { note?: string } = {},
 ): Promise<AskAnswer | null> {
   const [drive, web] = scoped
     ? [[], []]
@@ -76,12 +77,23 @@ export async function askLive(
       cite: { assetId: `web:${i + 1}`, title: w.title, excerpt: w.text.slice(0, 320), url: w.url },
     })),
   ].slice(0, MAX_PASSAGES);
-  if (!passages.length) return null;
+  const found = `library ${Math.min(strongLibrary.length, 4)}, drive ${drive.length}, web ${web.length}`;
+  if (!passages.length) {
+    diag.note = `No sources found (${found}${webWanted && !process.env.TAVILY_API_KEY ? "; web search key missing" : ""}).`;
+    return null;
+  }
+  const g: { error?: string } = {};
   const llm = await groqAnswer(
     question,
     passages.map((p) => ({ title: p.title, text: p.text })),
+    process.env,
+    fetch,
+    g,
   );
-  if (!llm) return null;
+  if (!llm) {
+    diag.note = `The AI step failed (${g.error ?? "unknown"}; sources: ${found}).`;
+    return null;
+  }
   if (llm.evidence === "none") return { answer: llm.answer, citations: [], evidence: "none" };
   const renum = new Map(llm.cited.map((n, i) => [n, i + 1]));
   return {

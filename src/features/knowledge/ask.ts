@@ -74,6 +74,7 @@ export async function ask(ctx: AuthContext, input: unknown): Promise<Result<AskA
 
   const hits = await search(ctx, question, { library, limit: 8 });
   const strong = hits.filter((h) => h.coverage >= 0.4);
+  const diag: { note?: string } = {};
   if (groqConfigured() && !(strong.length && isConflicting(distinctCites(strong)))) {
     // Web only when the library does not already answer the question well.
     const live = await askLive(
@@ -86,7 +87,8 @@ export async function ask(ctx: AuthContext, input: unknown): Promise<Result<AskA
     );
     if (live) return okR(live);
   }
-  if (!strong.length) return okR({ answer: NO_EVIDENCE, citations: [], evidence: "none" });
+  const why = diag.note ? ` ${diag.note}` : "";
+  if (!strong.length) return okR({ answer: NO_EVIDENCE + why, citations: [], evidence: "none" });
 
   // One citation per asset first (diversity), up to 3.
   const cites = distinctCites(strong);
@@ -108,7 +110,7 @@ export async function ask(ctx: AuthContext, input: unknown): Promise<Result<AskA
       : evidence === "partial"
         ? "I found only partial evidence for this question:"
         : "From the library:";
-  const answer = `${head}\n${lines.join("\n")}`;
+  const answer = `${head}\n${lines.join("\n")}${why ? `\n\n(${why.trim()})` : ""}`;
   if (evidence !== "conflicting" && aiProvider() === "anthropic") {
     const sources = strong.slice(0, 5);
     const llm = await llmAnswer(

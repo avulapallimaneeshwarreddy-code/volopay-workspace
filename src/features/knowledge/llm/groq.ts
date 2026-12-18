@@ -20,6 +20,7 @@ export async function groqAnswer(
   sources: Source[],
   env: Record<string, string | undefined> = process.env,
   fetchImpl: typeof fetch = fetch,
+  diag?: { error?: string },
 ): Promise<LlmAnswer | null> {
   if (!groqConfigured(env) || !sources.length) return null;
   const blocks = sources.map((s, i) => `<source n="${i + 1}" title=${JSON.stringify(s.title)}>\n${s.text}\n</source>`);
@@ -38,17 +39,23 @@ export async function groqAnswer(
     );
     if (!r.text || r.finishReason !== "stop") {
       console.warn("ask groq:", r.error ?? r.finishReason);
+      if (diag) diag.error = r.error ?? `finish ${r.finishReason}`;
       return null;
     }
     const j = JSON.parse(r.text) as { evidence?: unknown; answer?: unknown };
     if (
       typeof j.answer !== "string" ||
       (j.evidence !== "supported" && j.evidence !== "partial" && j.evidence !== "none")
-    )
+    ) {
+      if (diag) diag.error = "model reply was not in the expected format";
       return null;
-    return validate({ evidence: j.evidence, answer: j.answer }, sources.length);
+    }
+    const v = validate({ evidence: j.evidence, answer: j.answer }, sources.length);
+    if (!v && diag) diag.error = "model answer failed citation checks";
+    return v;
   } catch (err) {
     console.warn("ask groq: failed", err instanceof Error ? err.message : err);
+    if (diag) diag.error = "model reply could not be parsed";
     return null;
   }
 }
