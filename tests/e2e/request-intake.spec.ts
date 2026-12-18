@@ -17,6 +17,9 @@ test("extraction fills dropdowns, chips and the search plan", async ({ page }) =
 
 test("dropdowns and chips keep text and fields in sync", async ({ page }) => {
   await page.goto("/requests/new");
+  await page.getByLabel("What do you need?").fill("Hello");
+  await page.getByRole("button", { name: "Extract fields" }).click();
+  await page.getByLabel("What do you need?").fill("");
   await page.getByLabel("What do you want to do?").selectOption("direct_sales");
   await page.getByLabel("Volopay product").selectOption("Treasury");
   const chips = page.getByLabel("Companies");
