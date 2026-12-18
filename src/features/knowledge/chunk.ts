@@ -10,7 +10,15 @@ export function chunkText(assetId: string, pieces: Piece[]): Chunk[] {
     let buf = "";
     const flush = () => {
       const t = buf.trim();
-      if (t) out.push({ id: `${assetId}:${out.length}`, assetId, ord: out.length, text: t, section: p.section, page: p.page });
+      if (t)
+        out.push({
+          id: `${assetId}:${out.length}`,
+          assetId,
+          ord: out.length,
+          text: t,
+          section: p.section,
+          page: p.page,
+        });
       buf = "";
     };
     for (const para of p.text.split(/\n{2,}/)) {
@@ -18,7 +26,14 @@ export function chunkText(assetId: string, pieces: Piece[]): Chunk[] {
       buf += (buf ? "\n\n" : "") + para;
       while (buf.length > MAX * 2) {
         const cut = buf.lastIndexOf(". ", MAX) > 0 ? buf.lastIndexOf(". ", MAX) + 1 : MAX;
-        out.push({ id: `${assetId}:${out.length}`, assetId, ord: out.length, text: buf.slice(0, cut).trim(), section: p.section, page: p.page });
+        out.push({
+          id: `${assetId}:${out.length}`,
+          assetId,
+          ord: out.length,
+          text: buf.slice(0, cut).trim(),
+          section: p.section,
+          page: p.page,
+        });
         buf = buf.slice(cut);
       }
     }

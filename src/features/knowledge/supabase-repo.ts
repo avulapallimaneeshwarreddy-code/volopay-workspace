@@ -53,14 +53,33 @@ export function createSupabaseRepo(): KnowledgeRepo {
       const up = await db().storage.from("assets").upload(path, file.bytes, { contentType: file.contentType });
       if (up.error) throw new Error(up.error.message);
       const row = {
-        id: a.id, workspace_id: a.workspaceId, title: a.title, library: a.library, owner: a.owner, file_type: a.fileType,
-        product: a.product ?? null, publish_state: a.publishState, revision: a.revision, tags: a.tags,
-        approved_for_external: a.approvedForExternal, restricted: a.restricted, published_for_all: a.publishedForAll,
-        size_bytes: a.sizeBytes, content_type: a.contentType, storage_path: path,
+        id: a.id,
+        workspace_id: a.workspaceId,
+        title: a.title,
+        library: a.library,
+        owner: a.owner,
+        file_type: a.fileType,
+        product: a.product ?? null,
+        publish_state: a.publishState,
+        revision: a.revision,
+        tags: a.tags,
+        approved_for_external: a.approvedForExternal,
+        restricted: a.restricted,
+        published_for_all: a.publishedForAll,
+        size_bytes: a.sizeBytes,
+        content_type: a.contentType,
+        storage_path: path,
       };
       const ins = await db().from("assets").insert(row);
       if (ins.error) throw new Error(ins.error.message);
-      const rows = chunks.map((c) => ({ id: c.id, asset_id: c.assetId, ord: c.ord, text: c.text, section: c.section ?? null, page: c.page ?? null }));
+      const rows = chunks.map((c) => ({
+        id: c.id,
+        asset_id: c.assetId,
+        ord: c.ord,
+        text: c.text,
+        section: c.section ?? null,
+        page: c.page ?? null,
+      }));
       const ic = await db().from("asset_chunks").insert(rows);
       if (ic.error) throw new Error(ic.error.message);
     },
@@ -68,14 +87,25 @@ export function createSupabaseRepo(): KnowledgeRepo {
       if (!ids.length) return [];
       const { data, error } = await db().from("asset_chunks").select("*").in("asset_id", ids).order("ord");
       if (error) throw new Error(error.message);
-      return (data ?? []).map((r: any): Chunk => ({ id: r.id, assetId: r.asset_id, ord: r.ord, text: r.text, section: r.section ?? undefined, page: r.page ?? undefined }));
+      return (data ?? []).map((r: any): Chunk => ({
+        id: r.id,
+        assetId: r.asset_id,
+        ord: r.ord,
+        text: r.text,
+        section: r.section ?? undefined,
+        page: r.page ?? undefined,
+      }));
     },
     async getFile(id) {
       const { data } = await db().from("assets").select("storage_path,content_type").eq("id", id).maybeSingle();
       if (!data) return null;
       const dl = await db().storage.from("assets").download(data.storage_path);
       if (dl.error || !dl.data) return null;
-      return { bytes: new Uint8Array(await dl.data.arrayBuffer()), contentType: data.content_type, name: String(data.storage_path).split("/").pop()! };
+      return {
+        bytes: new Uint8Array(await dl.data.arrayBuffer()),
+        contentType: data.content_type,
+        name: String(data.storage_path).split("/").pop()!,
+      };
     },
     async createSignedUrl(id, ttl) {
       const { data } = await db().from("assets").select("storage_path").eq("id", id).maybeSingle();
@@ -88,19 +118,36 @@ export function createSupabaseRepo(): KnowledgeRepo {
       const up = await db().storage.from("exports").upload(path, bytes, { contentType: "application/octet-stream" });
       if (up.error) throw new Error(up.error.message);
       const ins = await db().from("generated_artifacts").insert({
-        id: m.id, workspace_id: m.workspaceId, owner_user_id: m.ownerUserId, name: m.name, format: m.format,
-        restricted_by: m.restrictedBy, source_asset_ids: m.sourceAssetIds, storage_path: path,
+        id: m.id,
+        workspace_id: m.workspaceId,
+        owner_user_id: m.ownerUserId,
+        name: m.name,
+        format: m.format,
+        restricted_by: m.restrictedBy,
+        source_asset_ids: m.sourceAssetIds,
+        storage_path: path,
       });
       if (ins.error) throw new Error(ins.error.message);
     },
     async getArtifact(ws, id) {
-      const { data } = await db().from("generated_artifacts").select("*").eq("workspace_id", ws).eq("id", id).maybeSingle();
+      const { data } = await db()
+        .from("generated_artifacts")
+        .select("*")
+        .eq("workspace_id", ws)
+        .eq("id", id)
+        .maybeSingle();
       if (!data) return null;
       const dl = await db().storage.from("exports").download(data.storage_path);
       if (dl.error || !dl.data) return null;
       const meta: StoredArtifact = {
-        id: data.id, workspaceId: data.workspace_id, ownerUserId: data.owner_user_id, name: data.name, format: data.format,
-        restrictedBy: data.restricted_by as Library[], sourceAssetIds: data.source_asset_ids, createdAt: data.created_at,
+        id: data.id,
+        workspaceId: data.workspace_id,
+        ownerUserId: data.owner_user_id,
+        name: data.name,
+        format: data.format,
+        restrictedBy: data.restricted_by as Library[],
+        sourceAssetIds: data.source_asset_ids,
+        createdAt: data.created_at,
       };
       return { meta, bytes: new Uint8Array(await dl.data.arrayBuffer()) };
     },

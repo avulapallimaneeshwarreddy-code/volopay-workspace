@@ -10,7 +10,12 @@ export function fileTypeOf(name: string): string {
 }
 
 const decodeXml = (s: string) =>
-  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+  s
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&");
 
 async function docxPieces(bytes: Uint8Array) {
   // jszip is a transitive dependency of docx/pptxgenjs.

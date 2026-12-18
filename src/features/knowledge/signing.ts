@@ -5,7 +5,12 @@ const sig = (payload: string) => createHmac("sha256", secret()).update(payload).
 
 export const DOWNLOAD_TTL_SECONDS = 120;
 
-export function signDownloadToken(assetId: string, userId: string, ttl = DOWNLOAD_TTL_SECONDS, now = Date.now()): string {
+export function signDownloadToken(
+  assetId: string,
+  userId: string,
+  ttl = DOWNLOAD_TTL_SECONDS,
+  now = Date.now(),
+): string {
   const payload = Buffer.from(JSON.stringify({ a: assetId, u: userId, e: now + ttl * 1000 })).toString("base64url");
   return `${payload}.${sig(payload)}`;
 }

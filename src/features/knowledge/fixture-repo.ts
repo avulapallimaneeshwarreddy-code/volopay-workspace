@@ -26,8 +26,10 @@ export function createFixtureRepo(dir: string | null): KnowledgeRepo {
       const p = JSON.parse(fs.readFileSync(file, "utf8")) as Persisted;
       for (const a of p.assets) assets.set(a.id, a);
       for (const c of p.chunks) chunks.set(c.assetId, [...(chunks.get(c.assetId) ?? []), c]);
-      for (const [id, f] of Object.entries(p.files)) files.set(id, { bytes: Buffer.from(f.b64, "base64"), contentType: f.contentType, name: f.name });
-      for (const [id, a] of Object.entries(p.artifacts)) artifacts.set(id, { meta: a.meta, bytes: Buffer.from(a.b64, "base64") });
+      for (const [id, f] of Object.entries(p.files))
+        files.set(id, { bytes: Buffer.from(f.b64, "base64"), contentType: f.contentType, name: f.name });
+      for (const [id, a] of Object.entries(p.artifacts))
+        artifacts.set(id, { meta: a.meta, bytes: Buffer.from(a.b64, "base64") });
     } catch {
       /* corrupt cache: start from seed */
     }

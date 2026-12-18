@@ -3,10 +3,10 @@ import { chunkText, textToPieces } from "./chunk";
 import type { Chunk, StoredAsset, StoredFile } from "./types";
 
 export const SEED_IDS = {
-  cards: "00000000-0000-0000-0000-000000000101",
-  apGuide: "00000000-0000-0000-0000-000000000102",
-  design: "00000000-0000-0000-0000-000000000103",
-  strategy: "00000000-0000-0000-0000-000000000104",
+  cards: "00000000-0000-4000-8000-000000000101",
+  apGuide: "00000000-0000-4000-8000-000000000102",
+  design: "00000000-0000-4000-8000-000000000103",
+  strategy: "00000000-0000-4000-8000-000000000104",
 };
 
 const CARDS = `# Overview
@@ -58,10 +58,56 @@ interface SeedDef {
 }
 
 const DEFS: SeedDef[] = [
-  { id: SEED_IDS.cards, title: "Cards product overview", library: "product", product: "Cards", publishState: "live", approvedForExternal: true, restricted: false, publishedForAll: true, file: "cards-overview.md", text: CARDS, tags: ["cards"] },
-  { id: SEED_IDS.apGuide, title: "AP automation integration guide", library: "product", product: "AP automation", publishState: "planned", approvedForExternal: false, restricted: false, publishedForAll: true, file: "ap-integration-guide.md", text: AP_GUIDE, tags: ["ap", "integration"] },
-  { id: SEED_IDS.design, title: "Brand guidelines export (approved)", library: "design", publishState: "live", approvedForExternal: true, restricted: false, publishedForAll: true, file: "brand-export.md", text: DESIGN, tags: ["brand", "approved-export"] },
-  { id: SEED_IDS.strategy, title: "FY27 strategy sample", library: "leadership", publishState: "live", approvedForExternal: false, restricted: true, publishedForAll: false, file: "fy27-strategy.md", text: STRATEGY, tags: ["strategy", "synthetic"] },
+  {
+    id: SEED_IDS.cards,
+    title: "Cards product overview",
+    library: "product",
+    product: "Cards",
+    publishState: "live",
+    approvedForExternal: true,
+    restricted: false,
+    publishedForAll: true,
+    file: "cards-overview.md",
+    text: CARDS,
+    tags: ["cards"],
+  },
+  {
+    id: SEED_IDS.apGuide,
+    title: "AP automation integration guide",
+    library: "product",
+    product: "AP automation",
+    publishState: "planned",
+    approvedForExternal: false,
+    restricted: false,
+    publishedForAll: true,
+    file: "ap-integration-guide.md",
+    text: AP_GUIDE,
+    tags: ["ap", "integration"],
+  },
+  {
+    id: SEED_IDS.design,
+    title: "Brand guidelines export (approved)",
+    library: "design",
+    publishState: "live",
+    approvedForExternal: true,
+    restricted: false,
+    publishedForAll: true,
+    file: "brand-export.md",
+    text: DESIGN,
+    tags: ["brand", "approved-export"],
+  },
+  {
+    id: SEED_IDS.strategy,
+    title: "FY27 strategy sample",
+    library: "leadership",
+    publishState: "live",
+    approvedForExternal: false,
+    restricted: true,
+    publishedForAll: false,
+    file: "fy27-strategy.md",
+    text: STRATEGY,
+    tags: ["strategy", "synthetic"],
+  },
 ];
 
 export function buildSeed(): { assets: StoredAsset[]; chunks: Chunk[]; files: Map<string, StoredFile> } {

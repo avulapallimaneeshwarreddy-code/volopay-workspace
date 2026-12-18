@@ -4,7 +4,9 @@ import { getRepo } from "./repo";
 import type { Chunk, StoredAsset } from "./types";
 
 const STOP = new Set(
-  "a an and are as at be by can do does for from has have how i in is it its of on or that the this to was what when where which who why will with we our you your about tell me".split(" "),
+  "a an and are as at be by can do does for from has have how i in is it its of on or that the this to was what when where which who why will with we our you your about tell me".split(
+    " ",
+  ),
 );
 
 export function tokenize(text: string): string[] {
@@ -26,7 +28,12 @@ export interface Hit {
 }
 
 /** BM25 over the given chunks only (IDF is computed on permitted chunks so nothing leaks). */
-export function bm25(query: string, chunks: Chunk[], k1 = 1.5, b = 0.75): { chunk: Chunk; score: number; coverage: number }[] {
+export function bm25(
+  query: string,
+  chunks: Chunk[],
+  k1 = 1.5,
+  b = 0.75,
+): { chunk: Chunk; score: number; coverage: number }[] {
   const q = [...new Set(tokenize(query))];
   if (!q.length || !chunks.length) return [];
   const docs = chunks.map((c) => ({ c, toks: tokenize(`${c.section ?? ""} ${c.text}`) }));
@@ -56,7 +63,11 @@ export function bm25(query: string, chunks: Chunk[], k1 = 1.5, b = 0.75): { chun
  * Permission filter runs BEFORE retrieval (only permitted chunks are ever scored) and the
  * assets are re-read and re-checked AFTER retrieval, before anything is returned.
  */
-export async function search(ctx: AuthContext, query: string, opts: { library?: Library; limit?: number } = {}): Promise<Hit[]> {
+export async function search(
+  ctx: AuthContext,
+  query: string,
+  opts: { library?: Library; limit?: number } = {},
+): Promise<Hit[]> {
   const repo = await getRepo();
   const permitted = (await repo.listAssets(ctx.workspaceId)).filter(
     (a) => canReadAsset(ctx, a) && (!opts.library || a.library === opts.library),

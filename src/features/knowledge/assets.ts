@@ -28,7 +28,19 @@ export const UploadMeta = z.object({
 });
 export type UploadMeta = z.infer<typeof UploadMeta>;
 
-const toPublic = ({ workspaceId: _w, publishedForAll: _p, createdAt: _c, sizeBytes: _s, contentType: _t, ...a }: StoredAsset): Asset => a;
+const toPublic = (s: StoredAsset): Asset => ({
+  id: s.id,
+  title: s.title,
+  library: s.library,
+  owner: s.owner,
+  fileType: s.fileType,
+  product: s.product,
+  publishState: s.publishState,
+  revision: s.revision,
+  tags: s.tags,
+  approvedForExternal: s.approvedForExternal,
+  restricted: s.restricted,
+});
 
 export async function listAssets(ctx: AuthContext, filter: ListFilter = {}): Promise<Result<Asset[]>> {
   const repo = await getRepo();
@@ -53,7 +65,8 @@ export async function uploadAsset(
   const type = fileTypeOf(file.name);
   if (!(SUPPORTED_TYPES as readonly string[]).includes(type))
     return errR("validation", `Unsupported file type. Allowed: ${SUPPORTED_TYPES.join(", ")}`);
-  if (file.bytes.length === 0 || file.bytes.length > MAX_UPLOAD_BYTES) return errR("validation", "File is empty or larger than 10 MB");
+  if (file.bytes.length === 0 || file.bytes.length > MAX_UPLOAD_BYTES)
+    return errR("validation", "File is empty or larger than 10 MB");
   if (!canWriteLibrary(ctx, meta.library)) return errR("forbidden", "You cannot upload to this library");
 
   const id = randomUUID();

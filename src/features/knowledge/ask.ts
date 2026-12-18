@@ -8,13 +8,19 @@ const numbersOf = (s: string) => new Set(s.match(/\d[\d,]*(?:\.\d+)?/g)?.map((n)
 
 /** Best sentence(s) of a chunk for the query. */
 export function bestExcerpt(text: string, terms: string[]): string {
-  const sentences = text.split(/(?<=[.!?])\s+|\n+/).map((s) => s.trim()).filter(Boolean);
+  const sentences = text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
   let best = sentences[0] ?? text;
   let bestScore = -1;
   for (const s of sentences) {
     const toks = new Set(tokenize(s));
     const sc = terms.filter((t) => toks.has(t)).length;
-    if (sc > bestScore) ((best = s), (bestScore = sc));
+    if (sc > bestScore) {
+      best = s;
+      bestScore = sc;
+    }
   }
   return best.length > 320 ? best.slice(0, 317) + "..." : best;
 }
@@ -34,9 +40,11 @@ function toCitation(h: Hit): Citation {
 function isConflicting(cites: { c: Citation; hit: Hit }[]): boolean {
   for (let i = 0; i < cites.length; i++)
     for (let j = i + 1; j < cites.length; j++) {
-      const a = cites[i], b = cites[j];
+      const a = cites[i],
+        b = cites[j];
       if (a.c.assetId === b.c.assetId) continue;
-      const na = numbersOf(a.c.excerpt), nb = numbersOf(b.c.excerpt);
+      const na = numbersOf(a.c.excerpt),
+        nb = numbersOf(b.c.excerpt);
       if (!na.size || !nb.size || [...na].some((n) => nb.has(n))) continue;
       const ta = new Set(tokenize(a.c.excerpt));
       const shared = tokenize(b.c.excerpt).filter((t) => ta.has(t) && !/^\d/.test(t) && a.hit.queryTerms.includes(t));
@@ -45,7 +53,8 @@ function isConflicting(cites: { c: Citation; hit: Hit }[]): boolean {
   return false;
 }
 
-export const NO_EVIDENCE = "No supporting evidence was found in the documents you can access, so I can't answer this from the library.";
+export const NO_EVIDENCE =
+  "No supporting evidence was found in the documents you can access, so I can't answer this from the library.";
 
 export async function ask(ctx: AuthContext, input: unknown): Promise<Result<AskAnswer>> {
   const parsed = AskInput.safeParse(input);
@@ -62,9 +71,16 @@ export async function ask(ctx: AuthContext, input: unknown): Promise<Result<AskA
   const cites = picked.map((h) => ({ c: toCitation(h), hit: h }));
   const citations = cites.map((x) => x.c);
   const conflicting = isConflicting(cites);
-  const evidence: AskAnswer["evidence"] = conflicting ? "conflicting" : strong[0].coverage >= 0.67 ? "supported" : "partial";
+  const evidence: AskAnswer["evidence"] = conflicting
+    ? "conflicting"
+    : strong[0].coverage >= 0.67
+      ? "supported"
+      : "partial";
 
-  const lines = citations.map((c, i) => `[${i + 1}] ${c.excerpt} (${c.title}${c.section ? `, ${c.section}` : ""}${c.page ? `, p.${c.page}` : ""})`);
+  const lines = citations.map(
+    (c, i) =>
+      `[${i + 1}] ${c.excerpt} (${c.title}${c.section ? `, ${c.section}` : ""}${c.page ? `, p.${c.page}` : ""})`,
+  );
   const head =
     evidence === "conflicting"
       ? "The sources disagree, so I can't give a single answer. Please confirm with the owners:"
@@ -72,7 +88,11 @@ export async function ask(ctx: AuthContext, input: unknown): Promise<Result<AskA
         ? "I found only partial evidence for this question:"
         : "From the library:";
   let answer = `${head}\n${lines.join("\n")}`;
-  const polished = await polishAnswer(question, answer, citations.map((c) => c.excerpt));
+  const polished = await polishAnswer(
+    question,
+    answer,
+    citations.map((c) => c.excerpt),
+  );
   if (polished && evidence !== "conflicting") answer = polished;
   return okR({ answer, citations, evidence });
 }
