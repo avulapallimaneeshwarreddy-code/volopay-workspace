@@ -12,9 +12,14 @@ export function useAsync<T>(fn: () => Promise<T>, key: string) {
   const id = `${key}#${nonce}`;
   useEffect(() => {
     let cancelled = false;
-    fnRef.current().then((value) => {
-      if (!cancelled) setRes({ id, value });
-    });
+    fnRef
+      .current()
+      .then((value) => {
+        if (!cancelled) setRes({ id, value });
+      })
+      .catch(() => {
+        if (!cancelled) setRes({ id, value: undefined as T });
+      });
     return () => {
       cancelled = true;
     };

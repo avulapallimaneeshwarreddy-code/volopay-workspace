@@ -10,6 +10,7 @@ import { Composer } from "./Composer";
 import { FieldsEditor } from "./FieldsEditor";
 import { NextActionEditor } from "./NextActionEditor";
 import { RepliesPanel } from "@/components/outreach/RepliesPanel";
+import { CompanyCards } from "./CompanyCard";
 import { useContacts } from "./useContacts";
 
 function Body({ request, reload }: { request: RequestRecord; reload: () => void }) {
@@ -46,6 +47,7 @@ function Body({ request, reload }: { request: RequestRecord; reload: () => void 
         <FieldsEditor fields={fields} onChange={setFields} idPrefix="rd" />
         <p className="mt-2 text-xs text-muted">Changing the objective re-ranks the contacts below.</p>
       </Card>
+      <CompanyCards companies={fields.companies} />
       <section aria-labelledby="contacts-h">
         <h2 id="contacts-h" className="mb-2 text-xl font-semibold tracking-tight text-ink">
           Contacts

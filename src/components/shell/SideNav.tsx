@@ -27,7 +27,7 @@ export function SideNav() {
     <nav aria-label="Primary" className="flex gap-4 overflow-x-auto md:h-full md:flex-col md:gap-6 md:overflow-visible">
       {NAV_GROUPS.map((g) => (
         <div key={g.title} className="flex items-center gap-1 md:flex-col md:items-stretch">
-          <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/50 md:block">
+          <p className="hidden px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/70 md:block">
             {g.title}
           </p>
           {g.items.map(link)}

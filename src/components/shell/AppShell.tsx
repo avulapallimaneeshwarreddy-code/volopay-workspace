@@ -28,6 +28,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
         <div className="px-4 pb-2">
+          <ModeBadge />
+        </div>
+        <div className="px-4 pb-2">
           <SideNav />
         </div>
       </header>

@@ -37,6 +37,7 @@ export function ContactCard({
             {c.brand ? ` (${c.brand})` : ""}
           </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
+            {selected ? <Badge tone="green">Selected</Badge> : null}
             <Badge tone={v.tone}>{v.label}</Badge>
             <Badge tone="indigo">Data source: {SOURCE_BADGE[c.source]}</Badge>
             {c.synthetic ? <Badge>Synthetic</Badge> : null}

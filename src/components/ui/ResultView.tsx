@@ -12,7 +12,8 @@ export function ResultView<T>({
   result: ClientResult<T> | undefined;
   children: (data: T) => ReactNode;
 }) {
-  if (loading || !result) return <Loading />;
+  if (loading) return <Loading />;
+  if (!result) return <ErrorNote message="Could not load this. Check your connection and refresh the page." />;
   if (!result.ok) {
     const { code, message } = result.error;
     const text =
