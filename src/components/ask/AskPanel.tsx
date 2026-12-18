@@ -76,35 +76,52 @@ export function AskPanel({ compact = false }: { compact?: boolean }) {
               <h2 className="text-xl font-semibold tracking-tight text-ink">Answer</h2>
               <Badge tone={EVIDENCE_TONE[answer.evidence]}>Evidence: {answer.evidence}</Badge>
             </div>
-            <p className="whitespace-pre-wrap text-lg leading-relaxed text-ink">{answer.answer}</p>
+            <p className="whitespace-pre-wrap max-w-prose text-base leading-7 text-ink">{answer.answer}</p>
             <h3 className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wider text-muted">Citations</h3>
             {answer.citations.length === 0 ? (
               <p className="text-sm text-muted">No supporting documents found, so treat this answer as unverified.</p>
             ) : (
               <ol className="flex flex-col gap-3 text-sm">
-                {answer.citations.map((c, i) => (
-                  <li
-                    key={`${c.assetId}-${i}`}
-                    className="ml-5 list-decimal rounded-2xl bg-white p-4 marker:font-semibold marker:text-muted"
-                    data-testid="citation"
-                  >
-                    <Badge tone="slate">{sourceKind(c.assetId)}</Badge>{" "}
-                    <a
-                      href={c.url}
-                      {...(c.assetId.includes(":") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="font-medium text-brand-indigo underline decoration-black/20 underline-offset-4 hover:decoration-current"
+                {answer.citations.map((c, i) => {
+                  const external = c.assetId.includes(":");
+                  return (
+                    <li
+                      key={`${c.assetId}-${i}`}
+                      className="ml-5 list-decimal rounded-2xl bg-white p-4 marker:font-semibold marker:text-muted"
+                      data-testid="citation"
                     >
-                      {c.title}
-                    </a>
-                    <span className="text-muted">
-                      {c.section ? `, ${c.section}` : ""}
-                      {c.page ? `, p.${c.page}` : ""}
-                    </span>
-                    <blockquote className="mt-2 border-l-2 border-brand-indigo/40 pl-3 text-muted">
-                      {c.excerpt}
-                    </blockquote>
-                  </li>
-                ))}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone="slate">{sourceKind(c.assetId)}</Badge>
+                        <span className="font-semibold text-ink">{c.title}</span>
+                        <a
+                          href={c.url}
+                          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                          className="rounded-full bg-brand-indigo/10 px-3 py-1 text-xs font-semibold text-[#3d41a8] hover:bg-brand-indigo/20"
+                          aria-label={`Open ${c.title}`}
+                        >
+                          Open
+                        </a>
+                        {!external ? (
+                          <a
+                            href={c.url}
+                            download
+                            className="rounded-full bg-black/[0.06] px-3 py-1 text-xs font-semibold text-ink hover:bg-black/10"
+                            aria-label={`Download ${c.title}`}
+                          >
+                            Download
+                          </a>
+                        ) : null}
+                      </div>
+                      <span className="text-muted">
+                        {c.section ? `, ${c.section}` : ""}
+                        {c.page ? `, p.${c.page}` : ""}
+                      </span>
+                      <blockquote className="mt-2 border-l-2 border-brand-indigo/40 pl-3 text-muted">
+                        {c.excerpt}
+                      </blockquote>
+                    </li>
+                  );
+                })}
               </ol>
             )}
           </div>

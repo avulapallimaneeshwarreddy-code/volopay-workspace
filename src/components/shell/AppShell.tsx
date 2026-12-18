@@ -47,7 +47,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <UserSwitcher />
           </div>
         </aside>
-        <main id="main" className="w-full max-w-6xl min-w-0 flex-1 px-4 py-8 md:px-12 md:py-12">
+        <main id="main" className="w-full max-w-6xl min-w-0 flex-1 px-4 pb-24 pt-8 md:px-12 md:py-12 md:pb-24">
           {children}
         </main>
       </div>
