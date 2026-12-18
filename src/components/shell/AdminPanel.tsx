@@ -1,5 +1,5 @@
 "use client";
-import { FIXTURE_USER_OPTIONS, useFixtureUser } from "@/components/lib/user";
+import { FIXTURE_USER_OPTIONS, IS_FIXTURE_AUTH, useFixtureUser } from "@/components/lib/user";
 import { Badge, Card } from "@/components/ui/primitives";
 
 export function AdminPanel() {
@@ -17,6 +17,24 @@ export function AdminPanel() {
           ))}
         </p>
       </Card>
+      {IS_FIXTURE_AUTH ? <FixtureUsers /> : <AdminNote />}
+    </div>
+  );
+}
+
+function AdminNote() {
+  return (
+    <Card>
+      <p className="text-xs text-slate-600">
+        User and team management requires admin APIs that are not yet part of the contract.
+      </p>
+    </Card>
+  );
+}
+
+function FixtureUsers() {
+  return (
+    <>
       <Card>
         <h2 className="mb-2 text-lg font-medium">Fixture users</h2>
         <ul className="text-sm">
@@ -30,6 +48,6 @@ export function AdminPanel() {
           User and team management requires admin APIs that are not yet part of the contract.
         </p>
       </Card>
-    </div>
+    </>
   );
 }

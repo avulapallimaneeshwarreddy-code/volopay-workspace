@@ -1,9 +1,32 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { FIXTURE_USER_OPTIONS, setFixtureUser, useFixtureUser, type FixtureUserKey } from "@/components/lib/user";
+import {
+  FIXTURE_USER_OPTIONS,
+  IS_FIXTURE_AUTH,
+  setFixtureUser,
+  useFixtureUser,
+  type FixtureUserKey,
+} from "@/components/lib/user";
+import { SignOutButton } from "./SignOutButton";
 
-/** Fixture-mode only: sets the fixture_user cookie. Real auth ignores this cookie. */
+/** Fixture mode: sets the fixture_user cookie. Supabase mode: email + sign out / switch account. */
 export function UserSwitcher() {
+  if (!IS_FIXTURE_AUTH) return <SessionControls />;
+  return <FixtureSwitcher />;
+}
+
+function SessionControls() {
+  const user = useFixtureUser();
+  return (
+    <div className="flex items-center gap-3 text-sm">
+      {user.email ? <span className="text-slate-600">{user.email}</span> : null}
+      <SignOutButton label="Switch account" />
+      <SignOutButton />
+    </div>
+  );
+}
+
+function FixtureSwitcher() {
   const user = useFixtureUser();
   const router = useRouter();
   return (
