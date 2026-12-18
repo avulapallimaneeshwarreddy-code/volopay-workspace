@@ -40,7 +40,7 @@ export function Home() {
   const router = useRouter();
   const [text, setText] = useState("");
   const { loading, data } = useAsync(() => loadProgress(user.email), `home-${user.key}`);
-  const go = () => router.push(`/requests/new?q=${encodeURIComponent(text.trim())}&extract=1`);
+  const go = () => router.push(`/requests/new?q=${encodeURIComponent(text.trim())}&extract=1&auto=1`);
   const DONE = [...SENT, "closed", "lost", "archived"];
   const needs = (data?.rows ?? []).filter((r) => !DONE.includes(r.stage)).slice(0, 5);
   const label = (r: RequestRecord) => r.nextAction || r.fields.need || r.stage?.replaceAll("_", " ");
