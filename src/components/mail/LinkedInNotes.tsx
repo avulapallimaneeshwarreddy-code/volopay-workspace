@@ -1,10 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import { MailTabs } from "./MailTabs";
+import { Banner, Card, Field, ghostBtn, inputCls, PageShell, primaryBtn } from "./ui";
 import { DEFAULT_TEMPLATE, type Profile } from "@/app/mail/_lib/profile";
 
-const input = "w-full rounded-md border border-neutral-300 px-3 py-2 text-sm";
-const btn = "rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50 bg-neutral-900 text-white";
 const KEY = "hercules.linkedin.template";
 interface Result<T> {
   ok: boolean;
@@ -77,75 +76,83 @@ export function LinkedInNotes() {
     setProfile({ ...profile, [k]: e.target.value });
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4 p-6">
-      <MailTabs active="linkedin" />
-      <div className="grid gap-6 md:grid-cols-2">
-        <section className="space-y-3">
-          <h2 className="text-sm font-medium">1. Profile</h2>
-          <input
-            className={input}
-            type="file"
-            accept="image/*"
-            multiple
-            onChange={(e) => setImages(Array.from(e.target.files ?? []))}
-          />
-          <textarea
-            className={input}
-            rows={3}
-            placeholder="Or paste profile text"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-          />
-          <button className={btn} disabled={busy || (!images.length && !text.trim())} onClick={read}>
-            Read profile
+    <PageShell title="LinkedIn note" tabs={<MailTabs active="linkedin" />}>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Card title="1. Profile">
+          <Field label="Screenshots" hint="Experience and title card">
+            <input
+              className={`${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-sm`}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={(e) => setImages(Array.from(e.target.files ?? []))}
+            />
+          </Field>
+          <Field label="Or paste profile text">
+            <textarea className={inputCls} rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+          </Field>
+          <button className={ghostBtn} disabled={busy || (!images.length && !text.trim())} onClick={read}>
+            {busy ? "Reading…" : "Read profile"}
           </button>
-          <input className={input} placeholder="Name" value={profile.name} onChange={set("name")} />
-          <input className={input} placeholder="Company" value={profile.company} onChange={set("company")} />
-          <input className={input} placeholder="Role" value={profile.role} onChange={set("role")} />
-          <input
-            className={input}
-            placeholder="Highlight to mention"
-            value={profile.highlights}
-            onChange={set("highlights")}
-          />
-        </section>
-        <section className="space-y-3">
-          <h2 className="text-sm font-medium">2. Your template</h2>
-          <div className="flex gap-2">
-            <input
-              className={input}
-              placeholder="Your name"
-              value={sender.name}
-              onChange={(e) => setSender({ ...sender, name: e.target.value })}
-            />
-            <input
-              className={input}
-              placeholder="Your role"
-              value={sender.role}
-              onChange={(e) => setSender({ ...sender, role: e.target.value })}
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Name">
+              <input className={inputCls} value={profile.name} onChange={set("name")} />
+            </Field>
+            <Field label="Company">
+              <input className={inputCls} value={profile.company} onChange={set("company")} />
+            </Field>
+            <Field label="Role">
+              <input className={inputCls} value={profile.role} onChange={set("role")} />
+            </Field>
+            <Field label="Highlight">
+              <input className={inputCls} value={profile.highlights} onChange={set("highlights")} />
+            </Field>
           </div>
-          <textarea className={input} rows={10} value={template} onChange={(e) => setTemplate(e.target.value)} />
+        </Card>
+        <Card title="2. Your template">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Your name">
+              <input
+                className={inputCls}
+                value={sender.name}
+                onChange={(e) => setSender({ ...sender, name: e.target.value })}
+              />
+            </Field>
+            <Field label="Your role">
+              <input
+                className={inputCls}
+                value={sender.role}
+                onChange={(e) => setSender({ ...sender, role: e.target.value })}
+              />
+            </Field>
+          </div>
+          <Field label="Template" hint="Saved on this device">
+            <textarea className={inputCls} rows={11} value={template} onChange={(e) => setTemplate(e.target.value)} />
+          </Field>
           <p className="text-xs text-neutral-500">
             Placeholders: {"{first_name} {company} {role} {highlight} {sender_name} {sender_role}"}
           </p>
-          <button className="text-sm underline" onClick={saveTemplate}>
+          <button className={ghostBtn} onClick={saveTemplate}>
             Save template
           </button>
-        </section>
+        </Card>
       </div>
-      <button className={btn} disabled={busy || !profile.name} onClick={generate}>
-        Generate note
-      </button>
-      {note && (
-        <div className="space-y-2">
-          <textarea className={input} rows={10} value={note} onChange={(e) => setNote(e.target.value)} />
-          <button className="text-sm underline" onClick={() => navigator.clipboard.writeText(note)}>
-            Copy
+      <Card title="3. Your note">
+        <div>
+          <button className={primaryBtn} disabled={busy || !profile.name} onClick={generate}>
+            {busy ? "Working…" : "Generate note"}
           </button>
         </div>
-      )}
-      {msg && <p className="text-sm text-neutral-600">{msg}</p>}
-    </div>
+        {note && (
+          <>
+            <textarea className={inputCls} rows={10} value={note} onChange={(e) => setNote(e.target.value)} />
+            <button className={ghostBtn} onClick={() => navigator.clipboard.writeText(note)}>
+              Copy note
+            </button>
+          </>
+        )}
+        {msg && <Banner kind="info">{msg}</Banner>}
+      </Card>
+    </PageShell>
   );
 }
