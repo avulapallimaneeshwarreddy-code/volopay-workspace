@@ -13,6 +13,10 @@ export async function getSupabaseAuthContext(): Promise<AuthContext | null> {
   const { data: auth, error } = await supabase.auth.getUser();
   if (error || !auth.user) return null;
   const user = auth.user;
+  // Defense in depth: the database already blocks other domains at sign-up.
+  const allowed = (process.env.ALLOWED_EMAIL_DOMAINS ?? "volopay.co").split(",").map((d) => d.trim().toLowerCase());
+  const domain = (user.email ?? "").toLowerCase().split("@")[1];
+  if (!domain || !allowed.includes(domain)) return null;
 
   const { data: memberships } = await supabase
     .from("memberships")
