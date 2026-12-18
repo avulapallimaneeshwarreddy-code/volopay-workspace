@@ -39,21 +39,21 @@ function Body({ request, reload }: { request: RequestRecord; reload: () => void 
   const active = selected ?? contacts.contacts.find((r) => r.contact.id === selectedId)?.contact ?? null;
 
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
+    <div className="flex max-w-[1120px] flex-col gap-8">
       <Card>
-        <h2 className="mb-3 text-lg font-medium">Request</h2>
+        <h2 className="mb-5 text-xl font-semibold tracking-tight text-ink">Request</h2>
         <FieldsEditor fields={fields} onChange={setFields} idPrefix="rd" />
-        <p className="mt-2 text-xs text-slate-600">Changing the objective re-ranks the contacts below.</p>
+        <p className="mt-2 text-xs text-muted">Changing the objective re-ranks the contacts below.</p>
       </Card>
       <section aria-labelledby="contacts-h">
-        <h2 id="contacts-h" className="mb-2 text-lg font-medium">
+        <h2 id="contacts-h" className="mb-2 text-xl font-semibold tracking-tight text-ink">
           Contacts
         </h2>
         <FixtureNotice show={contacts.fixture} />
         {contacts.error ? <ErrorNote message={contacts.error} /> : null}
         {error ? <ErrorNote message={error} /> : null}
         {contacts.loading ? (
-          <p role="status" className="text-sm text-slate-600">
+          <p role="status" className="text-sm text-muted">
             Ranking contacts...
           </p>
         ) : null}
@@ -70,12 +70,12 @@ function Body({ request, reload }: { request: RequestRecord; reload: () => void 
       {active ? (
         <Composer key={active.id} requestId={request.id} contact={active} desiredNextStep={fields.desiredNextStep} />
       ) : (
-        <p className="text-sm text-slate-600">Choose a contact with &quot;Use in email&quot; to start a draft.</p>
+        <p className="text-sm text-muted">Choose a contact with &quot;Use in email&quot; to start a draft.</p>
       )}
       <NextActionEditor request={request} onSaved={reload} />
       {request.messages?.length ? (
         <Card>
-          <h2 className="mb-2 text-lg font-medium">Messages</h2>
+          <h2 className="mb-2 text-xl font-semibold tracking-tight text-ink">Messages</h2>
           <ul className="text-sm">
             {request.messages.map((m) => (
               <li key={m.id} className="flex gap-2 py-1">

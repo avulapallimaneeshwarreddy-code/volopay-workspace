@@ -25,58 +25,68 @@ export function ContactCard({
   const v = VERIFY[c.verification];
   const label = provenanceLabel(c);
   return (
-    <Card className={selected ? "ring-2 ring-indigo-600" : ""}>
+    <Card className={selected ? "ring-2 ring-brand-indigo/70" : ""}>
       <article aria-label={c.fullName ?? c.designation} data-testid="contact-row">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="text-base font-semibold text-slate-900">
+            <h3 className="text-lg font-semibold tracking-tight text-ink">
               {ranked.rank}. {c.fullName ?? "Role-level recommendation"}
             </h3>
-            <p className="text-sm text-slate-700">
+            <p className="text-sm text-foreground">
               {c.designation}, {c.organization}
               {c.brand ? ` (${c.brand})` : ""}
             </p>
           </div>
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-1.5">
             <Badge tone={v.tone}>{v.label}</Badge>
             <Badge tone="indigo">Data source: {SOURCE_BADGE[c.source]}</Badge>
             {c.synthetic ? <Badge>Synthetic</Badge> : null}
           </div>
         </div>
         {label && !c.synthetic ? (
-          <p className="mt-2 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="provenance-label">
+          <p className="mt-2 rounded-xl bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="provenance-label">
             {label}
           </p>
         ) : null}
         {c.linkedinUrl ? (
           <p className="mt-2 text-sm">
-            <a href={c.linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">
+            <a
+              href={c.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brand-indigo underline decoration-black/20 underline-offset-4 hover:decoration-current"
+            >
               LinkedIn profile
             </a>
           </p>
         ) : null}
-        <dl className="mt-3 grid gap-2 text-sm">
+        <dl className="mt-5 grid gap-3 border-t border-hairline pt-4 text-sm">
           <div>
-            <dt className="font-medium text-slate-800">Why this contact</dt>
-            <dd className="text-slate-700">{ranked.fitReason}</dd>
+            <dt className="font-medium text-foreground">Why this contact</dt>
+            <dd className="text-foreground">{ranked.fitReason}</dd>
           </div>
           <div>
-            <dt className="font-medium text-slate-800">First ask</dt>
-            <dd className="text-slate-700">{ranked.firstAsk}</dd>
+            <dt className="font-medium text-foreground">First ask</dt>
+            <dd className="text-foreground">{ranked.firstAsk}</dd>
           </div>
           <div>
-            <dt className="font-medium text-slate-800">Sources</dt>
+            <dt className="font-medium text-foreground">Sources</dt>
             <dd>
               {c.evidence.length === 0 ? (
-                <span className="text-slate-600">No sources on file. Verify before outreach.</span>
+                <span className="text-muted">No sources on file. Verify before outreach.</span>
               ) : (
                 <ul className="list-disc pl-5">
                   {c.evidence.map((e) => (
                     <li key={e.url}>
-                      <a href={e.url} target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">
+                      <a
+                        href={e.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-brand-indigo underline decoration-black/20 underline-offset-4 hover:decoration-current"
+                      >
                         {e.label}
                       </a>{" "}
-                      <span className="text-slate-600">(checked {e.checkedOn})</span>
+                      <span className="text-muted">(checked {e.checkedOn})</span>
                     </li>
                   ))}
                 </ul>
@@ -84,7 +94,7 @@ export function ContactCard({
             </dd>
           </div>
         </dl>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-5 flex flex-wrap gap-2">
           <Button disabled={busy} onClick={() => onUse(c)}>
             Use in email
           </Button>

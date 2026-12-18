@@ -13,7 +13,7 @@ export function FieldsEditor({
 }) {
   const set = <K extends keyof RequestFields>(k: K, v: RequestFields[K]) => onChange({ ...fields, [k]: v });
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-5 md:grid-cols-2">
       <div className="md:col-span-2">
         <Field id={`${idPrefix}-need`} label="Need">
           <TextInput

@@ -41,9 +41,9 @@ export function DeckBuilder() {
     });
 
   return (
-    <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
+    <div className="grid max-w-[1120px] gap-8 lg:grid-cols-2">
       <Card>
-        <div className="grid gap-3">
+        <div className="grid gap-5">
           <Field id="db-aud" label="Audience">
             <TextInput id="db-aud" value={audience} onChange={(e) => setAudience(e.target.value)} />
           </Field>
@@ -61,7 +61,7 @@ export function DeckBuilder() {
             <ResultView loading={loading} result={data}>
               {(assets) =>
                 assets.length === 0 ? (
-                  <p className="text-sm text-slate-600">No accessible assets to build from.</p>
+                  <p className="text-sm text-muted">No accessible assets to build from.</p>
                 ) : (
                   <ul className="flex flex-col gap-1">
                     {assets.map((a) => (
@@ -78,7 +78,7 @@ export function DeckBuilder() {
               }
             </ResultView>
           </fieldset>
-          <p className="text-xs text-slate-600">Output inherits the most restrictive library among its sources.</p>
+          <p className="text-xs text-muted">Output inherits the most restrictive library among its sources.</p>
           <div className="flex gap-2">
             <Button variant="secondary" disabled={busy || ids.length === 0 || !audience} onClick={() => run(true)}>
               Preview outline
@@ -91,13 +91,16 @@ export function DeckBuilder() {
         </div>
       </Card>
       <Card>
-        <h2 className="mb-2 text-lg font-medium">Outline</h2>
+        <h2 className="mb-2 text-xl font-semibold tracking-tight text-ink">Outline</h2>
         <div aria-live="polite">
           {artifact ? (
             <p className="mb-3 text-sm">
               Generated <strong>{artifact.name}</strong>
               {artifact.restrictedBy.length ? ` (restricted by: ${artifact.restrictedBy.join(", ")})` : ""}.{" "}
-              <a href={artifact.downloadUrl} className="text-indigo-700 underline">
+              <a
+                href={artifact.downloadUrl}
+                className="text-brand-indigo underline decoration-black/20 underline-offset-4 hover:decoration-current"
+              >
                 Download
               </a>
             </p>
@@ -105,7 +108,7 @@ export function DeckBuilder() {
           {outline ? (
             <OutlinePreview outline={outline} />
           ) : (
-            <p className="text-sm text-slate-600">Pick sources and preview the outline.</p>
+            <p className="text-sm text-muted">Pick sources and preview the outline.</p>
           )}
         </div>
       </Card>

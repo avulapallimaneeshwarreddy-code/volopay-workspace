@@ -17,7 +17,7 @@ export function SignOutButton({ label = "Sign out" }: { label?: string }) {
         router.push("/login");
         router.refresh();
       }}
-      className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600"
+      className="rounded-full bg-black/[0.06] px-3.5 py-1.5 text-sm font-medium text-[#1d1d1f] transition-colors hover:bg-black/[0.1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-indigo"
     >
       {label}
     </button>

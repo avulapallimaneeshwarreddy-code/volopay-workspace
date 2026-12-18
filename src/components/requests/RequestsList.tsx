@@ -16,7 +16,7 @@ export function RequestsList() {
         actions={
           <Link
             href="/requests/new"
-            className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            className="rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white transition hover:bg-black/80 active:scale-[0.98]"
           >
             New request
           </Link>

@@ -32,14 +32,14 @@ export function MailTestCard() {
 
   return (
     <Card>
-      <h2 className="mb-2 text-lg font-medium">Email test</h2>
-      <p className="mb-3 text-sm text-slate-700">
+      <h2 className="mb-2 text-xl font-semibold tracking-[-0.025em]">Email test</h2>
+      <p className="mb-5 text-sm text-muted">
         Sends one short test message. Works only when live email is configured and the address is allowed.
       </p>
       <Field id="mt-to" label="Send test to">
         <TextInput id="mt-to" type="email" value={to} onChange={(e) => setTo(e.target.value)} />
       </Field>
-      <div className="mt-3 flex items-center gap-3">
+      <div className="mt-5 flex items-center gap-3">
         <Button disabled={busy || !to.includes("@")} onClick={send}>
           {busy ? "Sending..." : "Send test email"}
         </Button>

@@ -4,7 +4,7 @@ import { TextInput } from "@/components/ui/primitives";
 type Fact = Draft["facts"][number];
 
 export function DraftFacts({ facts, onChange }: { facts: Fact[]; onChange: (f: Fact[]) => void }) {
-  if (facts.length === 0) return <p className="text-sm text-slate-600">No facts or commitments extracted.</p>;
+  if (facts.length === 0) return <p className="text-sm text-muted">No facts or commitments extracted.</p>;
   const update = (i: number, patch: Partial<Fact>) => onChange(facts.map((f, j) => (j === i ? { ...f, ...patch } : f)));
   return (
     <ul className="flex flex-col gap-2">
@@ -16,7 +16,7 @@ export function DraftFacts({ facts, onChange }: { facts: Fact[]; onChange: (f: F
             checked={f.confirmed}
             onChange={(e) => update(i, { confirmed: e.target.checked })}
           />
-          <span className="w-24 shrink-0 text-xs uppercase text-slate-600">{f.kind}</span>
+          <span className="w-24 shrink-0 text-xs uppercase text-muted">{f.kind}</span>
           <TextInput
             aria-label={`Edit ${f.kind} ${i + 1}`}
             value={f.text}

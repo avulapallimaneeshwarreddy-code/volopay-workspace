@@ -5,7 +5,7 @@
   --background: #fbfbfd;
   --foreground: #1d1d1f;
   --surface: #ffffff;
-  --muted: #6e6e73;
+  --muted: #5f5f66;
   --hairline: rgba(0, 0, 0, 0.08);
   --brand-peach: #fbb394;
   --brand-pink: #f0507f;
@@ -37,15 +37,27 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-manrope), -apple-system, system-ui, sans-serif;
+  font-family:
+    var(--font-manrope),
+    -apple-system,
+    system-ui,
+    sans-serif;
   letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   letter-spacing: -0.03em;
 }
 .brand-gradient-text {
-  background: linear-gradient(90deg, var(--brand-peach), var(--brand-pink) 40%, var(--brand-violet) 70%, var(--brand-indigo));
+  background: linear-gradient(
+    90deg,
+    var(--brand-peach),
+    var(--brand-pink) 40%,
+    var(--brand-violet) 70%,
+    var(--brand-indigo)
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -55,6 +67,110 @@ h1, h2, h3 {
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
+/* Motion: gentle fade + rise. Use on page wrappers or cards. */
+@keyframes hx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-rise {
+  animation: hx-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.animate-rise-2 {
+  animation: hx-rise 0.5s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.animate-rise-3 {
+  animation: hx-rise 0.5s 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* Brand gradient fills (decorative) */
+.brand-gradient-bg {
+  background: linear-gradient(
+    120deg,
+    var(--brand-peach),
+    var(--brand-pink) 35%,
+    var(--brand-violet) 68%,
+    var(--brand-indigo)
+  );
+}
+/* Premium dark ground with brand glow (login / hero panels) */
+.dark-ground {
+  color: #f5f5f7;
+  background:
+    radial-gradient(60% 50% at 15% 0%, rgba(240, 80, 127, 0.35), transparent 70%),
+    radial-gradient(55% 50% at 90% 10%, rgba(84, 89, 196, 0.45), transparent 70%),
+    radial-gradient(50% 45% at 55% 100%, rgba(195, 95, 192, 0.28), transparent 70%), #000;
+}
+/* Soft elevated card hover (opt-in for clickable cards) */
+.card-hover {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.04),
+    0 16px 40px rgba(0, 0, 0, 0.09);
+}
+/* Text link: understated, underline on hover */
+.link {
+  color: var(--brand-indigo);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+.link:hover {
+  text-decoration: underline;
+  color: #3d41a8;
+}
+::selection {
+  background: rgba(195, 95, 192, 0.25);
+}
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Frosted dark card for the login screen; also re-skins primitives inside it. */
+.glass-dark {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  backdrop-filter: saturate(160%) blur(24px);
+  -webkit-backdrop-filter: saturate(160%) blur(24px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
+}
+.glass-dark label {
+  color: #f5f5f7 !important;
+}
+.glass-dark input {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.glass-dark input:focus {
+  border-color: var(--brand-peach);
+  box-shadow: 0 0 0 4px rgba(240, 80, 127, 0.3);
+}
+.glass-dark button:not([data-keep]) {
+  background: #fff;
+  color: #000;
+}
+.glass-dark button:not([data-keep]):hover:not(:disabled) {
+  background: #e8e8ed;
+}
+.glass-dark button:disabled {
+  background: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.7);
+}
+.glass-dark [role="alert"] {
+  background: rgba(240, 80, 127, 0.15);
+  border-color: rgba(240, 80, 127, 0.4);
+  color: #ffd6e2;
 }

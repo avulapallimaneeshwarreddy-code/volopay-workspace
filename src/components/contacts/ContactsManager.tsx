@@ -64,12 +64,16 @@ export function ContactsManager() {
         title="Contacts"
         subtitle="Import a reviewed CSV as your contact source. Imported contacts are never auto-verified."
       />
-      <div className="flex max-w-4xl flex-col gap-6">
+      <div className="flex max-w-[1120px] flex-col gap-8">
         <Card>
-          <h2 className="mb-2 font-medium text-slate-900">Import reviewed CSV</h2>
-          <p className="mb-3 text-sm text-slate-600">
+          <h2 className="mb-2 text-xl font-semibold tracking-tight text-ink">Import reviewed CSV</h2>
+          <p className="mb-5 text-sm leading-relaxed text-muted">
             Columns: name, title, company, linkedin_url, evidence_url, checked_on (optional: market, capabilities).{" "}
-            <a href={href} download="contacts-template.csv" className="text-indigo-700 underline">
+            <a
+              href={href}
+              download="contacts-template.csv"
+              className="text-brand-indigo underline decoration-black/20 underline-offset-4 hover:decoration-current"
+            >
               Download template
             </a>
           </p>
@@ -110,15 +114,15 @@ export function ContactsManager() {
           ) : null}
         </Card>
         <Card>
-          <h2 className="mb-2 font-medium text-slate-900">Imported contacts</h2>
+          <h2 className="mb-2 text-xl font-semibold tracking-tight text-ink">Imported contacts</h2>
           {contacts === null ? (
             <Loading />
           ) : contacts.length === 0 ? (
             <EmptyState title="No imported contacts yet">Upload a reviewed CSV above.</EmptyState>
           ) : (
-            <ul className="flex flex-col divide-y divide-slate-100">
+            <ul className="flex flex-col divide-y divide-hairline">
               {contacts.map((c) => (
-                <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
                   <span>
                     {c.fullName ?? "Role-level"}, {c.designation}, {c.organization}{" "}
                     <Badge tone="amber">
