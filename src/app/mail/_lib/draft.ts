@@ -1,5 +1,3 @@
-import Anthropic from "@anthropic-ai/sdk";
-import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
 
 export const DraftInput = z.object({
@@ -29,23 +27,33 @@ export function templateDraft(i: DraftInput): MailDraft {
   return { subject: first || "Following up", body: lines.join("\n").trimEnd(), source: "template" };
 }
 
-/** AI draft with a template fallback when no key is set or the call fails. */
-export async function draftMail(i: DraftInput): Promise<MailDraft> {
-  if (!process.env.ANTHROPIC_API_KEY) return templateDraft(i);
+/** AI draft via Groq (same key as contact search), with a template fallback when no key is set or the call fails. */
+export async function draftMail(i: DraftInput, fetchImpl: typeof fetch = fetch): Promise<MailDraft> {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) return templateDraft(i);
   try {
-    const res = await new Anthropic().messages.parse({
-      model: process.env.ANTHROPIC_MODEL || "claude-opus-5-5",
-      max_tokens: 1500,
-      output_config: { effort: "low", format: zodOutputFormat(Output) },
-      system: SYSTEM,
-      messages: [
-        {
-          role: "user",
-          content: `<recipient>${i.to}</recipient>\n<context>${i.context}</context>\n<notes>${i.notes}</notes>\n<attachments>${i.attachmentNames.join(", ")}</attachments>\n<sender>${i.senderName}</sender>`,
-        },
-      ],
+    const res = await fetchImpl("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      signal: AbortSignal.timeout(20_000),
+      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: process.env.GROQ_MODEL || "llama-3.3-70b-versatile",
+        temperature: 0.4,
+        response_format: { type: "json_object" },
+        messages: [
+          { role: "system", content: `${SYSTEM}\nReply as JSON: {"subject":"","body":""}` },
+          {
+            role: "user",
+            content: `<recipient>${i.to}</recipient>\n<context>${i.context}</context>\n<notes>${i.notes}</notes>\n<attachments>${i.attachmentNames.join(", ")}</attachments>\n<sender>${i.senderName}</sender>`,
+          },
+        ],
+      }),
     });
-    if (res.stop_reason === "end_turn" && res.parsed_output) return { ...res.parsed_output, source: "ai" };
+    if (res.ok) {
+      const j = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+      const out = Output.safeParse(JSON.parse(j.choices?.[0]?.message?.content ?? "{}"));
+      if (out.success && out.data.subject && out.data.body) return { ...out.data, source: "ai" };
+    }
   } catch (e) {
     console.warn("mail draft: llm failed", e instanceof Error ? e.message : e);
   }

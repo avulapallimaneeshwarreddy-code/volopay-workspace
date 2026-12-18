@@ -36,7 +36,7 @@ export function MailComposer() {
       setBody(j.data.body);
       setDrafted(true);
       if (j.data.source === "template")
-        setMsg({ kind: "ok", text: "AI is not configured; used a basic template. Edit below." });
+        setMsg({ kind: "ok", text: "AI is unavailable; used a basic template. Edit below." });
     } catch (e) {
       setMsg({ kind: "err", text: (e as Error).message });
     } finally {
