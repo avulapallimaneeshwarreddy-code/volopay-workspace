@@ -64,3 +64,11 @@ Do not claim live discovery unless a search key is configured, do not claim emai
 ## Prompt to paste into the next Claude session
 
 > You are continuing the build of Hercules, an internal Volopay tool, from where the previous session stopped. Read `docs/HANDOFF.md`, `CLAUDE.md`, `docs/status.md` and `docs/contracts.md` in the repo `avulapallimaneeshwarreddy-code/volopay-workspace` first. Then (1) run the resume commands and confirm all checks pass, (2) work down the "Remaining work" list in `docs/HANDOFF.md`, using separate git worktrees for parallel helpers with clear file ownership and merging them yourself, (3) never commit secrets, never claim a live integration without testing it, keep every sample or test-mode element labelled, and keep `docs/status.md` and the "Current state" section of `docs/HANDOFF.md` up to date. I will provide repo access, the Supabase connector, `VERCEL_TOKEN` and the secrets listed in the handoff. Ask me only for things only I can do, one list at a time, and keep working on everything else.
+
+## Ask Hercules: Library + Shared Drive + web (branch feat/ask)
+
+- With `GROQ_API_KEY` set, Ask (`src/features/knowledge/ask-live.ts`) gathers passages from the Library (permission-filtered as before), live Drive files (`src/integrations/drive/live.ts`) and Tavily web results (`web.ts`), and Groq (`llm/groq.ts`) writes a cited answer. No key, or any failure, falls back to the old deterministic library answer.
+- Web is queried only when the Library answer is weak. Picking a single library in the UI searches only that library.
+- Drive needs `GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON` and `GOOGLE_DRIVE_ROOT_ID` (the shared drive id). Set `GOOGLE_DRIVE_IMPERSONATE=1` (domain-wide delegation, drive.readonly) so Drive applies each asker's own permissions; without it the service account's access applies to everyone in the workspace. Hits under Hiring/Performance/Meetings-style folders are dropped (same deny list as the import policy); unknown ancestry is dropped too.
+- Drive reads Docs, Slides, Sheets, txt, md, csv only for now (no PDF/docx). Web and Drive citations use `assetId` `web:n` / `drive:<id>` with external URLs (contracts untouched).
+- Untested live: Groq, Tavily, Drive.
