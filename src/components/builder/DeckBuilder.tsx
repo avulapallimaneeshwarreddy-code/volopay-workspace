@@ -9,6 +9,13 @@ import { Badge, Button, Card, ErrorNote, Field, Select, TextInput } from "@/comp
 import { ResultView } from "@/components/ui/ResultView";
 import { OutlinePreview } from "./OutlinePreview";
 
+interface Pick {
+  id: string;
+  title: string;
+  library: string;
+  approvedForExternal: boolean;
+}
+
 export function DeckBuilder() {
   const user = useFixtureUser();
   const { loading, data } = useAsync(() => listAssets(), `builder-${user.key}`);
@@ -35,15 +42,34 @@ export function DeckBuilder() {
   };
   const [request, setRequest] = useState("");
   const [aiNote, setAiNote] = useState<string>();
-  const createDeck = async () => {
+  const [found, setFound] = useState<Pick[]>();
+  const [skip, setSkip] = useState<Set<string>>(new Set());
+  const post = (body: object) =>
+    callApi<GeneratedArtifact & { ai?: boolean; picks: Pick[] }>("/api/exports/ai", jsonInit("POST", body), () => ({
+      picks: [],
+      id: "fx",
+      name: "deck.pptx",
+      format: "pptx" as const,
+      restrictedBy: [],
+      downloadUrl: "#",
+      ai: false,
+    }));
+  const findSources = async () => {
     setBusy(true);
     setError(undefined);
     setAiNote(undefined);
-    const res = await callApi<GeneratedArtifact & { ai?: boolean }>(
-      "/api/exports/ai",
-      jsonInit("POST", { request, assetIds: ids }),
-      () => ({ id: "fx", name: "deck.pptx", format: "pptx" as const, restrictedBy: [], downloadUrl: "#", ai: false }),
-    );
+    const res = await post({ request, findOnly: true });
+    setBusy(false);
+    if (!res.ok) return setError(res.error.message);
+    setFound(res.data.picks);
+    setSkip(new Set());
+    if (res.data.picks.length === 0) setError("No Library files match that request. Try a product name.");
+  };
+  const createDeck = async () => {
+    setBusy(true);
+    setError(undefined);
+    const chosen = ids.length ? ids : (found ?? []).filter((f) => !skip.has(f.id)).map((f) => f.id);
+    const res = await post({ request, assetIds: chosen });
     setBusy(false);
     if (!res.ok) return setError(res.error.message);
     setArtifact(res.data);
@@ -71,17 +97,43 @@ export function DeckBuilder() {
               id="db-req"
               rows={3}
               value={request}
-              onChange={(e) => setRequest(e.target.value)}
+              onChange={(e) => {
+                setRequest(e.target.value);
+                setFound(undefined);
+              }}
               placeholder="e.g. 6-slide partnership pitch for accounting firms, focus on AR automation"
               className="w-full rounded-lg border border-black/10 p-2 text-sm"
             />
           </Field>
-          <Button disabled={busy || request.trim().length < 3} onClick={createDeck}>
-            Create deck with AI
+          <Button disabled={busy || request.trim().length < 3} onClick={found ? createDeck : findSources}>
+            {found ? "Create deck with AI" : "Find sources"}
           </Button>
+          {found && found.length ? (
+            <ul className="flex flex-col gap-1" aria-label="Sources to use">
+              {found.map((f) => (
+                <li key={f.id}>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={!skip.has(f.id)}
+                      onChange={() =>
+                        setSkip((p) => {
+                          const n = new Set(p);
+                          if (!n.delete(f.id)) n.add(f.id);
+                          return n;
+                        })
+                      }
+                    />
+                    {f.title} <Badge>{f.library}</Badge>
+                    {f.approvedForExternal ? null : <Badge tone="red">not approved for external</Badge>}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <p className="text-xs text-muted">
-            Type a product or topic and the matching Library files are found for you. Use Refine sources to choose files
-            yourself.
+            Type a product or topic and the matching Library files are found for you. Untick any you don&apos;t want,
+            then create. Ticking files under Refine sources overrides this.
           </p>
           <Field id="db-aud" label="Audience">
             <TextInput id="db-aud" value={audience} onChange={(e) => setAudience(e.target.value)} />
@@ -119,6 +171,11 @@ export function DeckBuilder() {
               </ResultView>
             </fieldset>
           </details>
+          {ids.length === 0 || !audience ? (
+            <p className="text-xs text-muted">
+              Manual export needs an audience and at least one file ticked under Refine sources.
+            </p>
+          ) : null}
           <p className="text-xs text-muted">Output inherits the most restrictive library among its sources.</p>
           <div className="flex gap-2">
             <Button variant="secondary" disabled={busy || ids.length === 0 || !audience} onClick={() => run(true)}>

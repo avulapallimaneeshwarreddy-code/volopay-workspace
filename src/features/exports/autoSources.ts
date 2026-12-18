@@ -1,7 +1,16 @@
-import type { AuthContext } from "@/contracts";
+import type { AuthContext, Library } from "@/contracts";
 import { canReadAsset } from "@/features/knowledge/access";
 import { getRepo } from "@/features/knowledge/repo";
 
+export interface PickedAsset {
+  id: string;
+  title: string;
+  library: Library;
+  approvedForExternal: boolean;
+}
+
+/** Deck sources come from these libraries only; leadership and restricted files never auto-feed a deck. */
+const DECK_LIBRARIES: Library[] = ["product", "design", "partnerships"];
 const STOP = new Set([
   "the",
   "and",
@@ -17,30 +26,40 @@ const STOP = new Set([
   "make",
   "create",
   "pitch",
+  "plan",
+  "focus",
 ]);
-const terms = (s: string) => [...new Set(s.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [])].filter((t) => !STOP.has(t));
+const words = (s: string) => s.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+/** Whole-word terms; 2-letter product names like "ar" and "ap" are kept, other short words are dropped. */
+const terms = (s: string) =>
+  [...new Set(words(s))].filter((t) => !STOP.has(t) && (t.length >= 4 || ["ar", "ap"].includes(t)));
+const stem = (t: string) => t.replace(/(ies|s)$/, "");
 
-/** Picks the readable assets that best match a request by title, tags, headings and body text. */
-export async function autoPickAssets(ctx: AuthContext, request: string, max = 6): Promise<string[]> {
-  const q = terms(request);
+/** Picks the best-matching deck sources for a request by whole-word match on title, tags, headings and body. */
+export async function autoPickAssets(ctx: AuthContext, request: string, max = 6): Promise<PickedAsset[]> {
+  const q = terms(request).map(stem);
   if (!q.length) return [];
   const repo = await getRepo();
-  const assets = (await repo.listAssets(ctx.workspaceId)).filter((a) => canReadAsset(ctx, a));
+  const assets = (await repo.listAssets(ctx.workspaceId)).filter(
+    (a) => canReadAsset(ctx, a) && DECK_LIBRARIES.includes(a.library) && !a.restricted && a.publishState !== "archived",
+  );
   const chunks = await repo.getChunks(assets.map((a) => a.id));
+  const has = (text: string) => {
+    const w = new Set(words(text).map(stem));
+    return q.filter((t) => w.has(t)).length;
+  };
   const scored = assets.map((a) => {
-    const meta = terms(`${a.title} ${a.tags.join(" ")} ${a.library}`);
-    let score = q.filter((t) => meta.some((m) => m.includes(t) || t.includes(m))).length * 5;
+    let score = has(`${a.title} ${a.product ?? ""} ${a.tags.join(" ")}`) * 5;
     for (const c of chunks.filter((x) => x.assetId === a.id)) {
-      const head = terms(c.section ?? "");
-      const body = c.text.toLowerCase();
-      score += q.filter((t) => head.includes(t)).length * 3;
-      score += Math.min(q.filter((t) => body.includes(t)).length, 3);
+      score += has(c.section ?? "") * 3 + Math.min(has(c.text), 3);
     }
-    return { id: a.id, score };
+    if (score > 0 && a.publishState === "live") score += 1;
+    if (score > 0 && a.approvedForExternal) score += 1;
+    return { a, score };
   });
   return scored
     .filter((s) => s.score > 0)
-    .sort((a, b) => b.score - a.score)
+    .sort((x, y) => y.score - x.score)
     .slice(0, max)
-    .map((s) => s.id);
+    .map(({ a }) => ({ id: a.id, title: a.title, library: a.library, approvedForExternal: a.approvedForExternal }));
 }
