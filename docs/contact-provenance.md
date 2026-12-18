@@ -36,3 +36,17 @@ All have `synthetic: true`, `fullName: null`, `linkedinUrl: null`, no evidence, 
 ## Aliases
 
 RuPay resolves to NPCI; Pine Labs variants (Ltd, Limited, Pvt Ltd, Pinelabs) resolve to Pine Labs; Visa Inc resolves to Visa. Pine Labs is issuer/processor; Visa and NPCI are networks.
+
+## Labels and seed mode
+
+- Every seeded record shows "Sample record from public sources, verify before outreach" plus a "Data source" badge; synthetic placeholders show "Synthetic" (`src/features/contacts/labels.ts`).
+- `CONTACT_SEED_MODE` (default `sample`; `off` returns no seeded rows at all, named executives and synthetic placeholders) lets external demos disable samples. Documented in `.env.example`.
+
+## Reviewed CSV import (the real source)
+
+- `POST /api/contacts/import` (multipart `file`, or a text body; `dryRun=1` previews). Columns `name,title,company,linkedin_url,evidence_url,checked_on` plus optional `market,capabilities` (`;`-separated). Template: `docs/contacts-template.csv` (3 synthetic rows).
+- Response: `{accepted, rejected: [{line, message}], persisted}`. Duplicates (name+title+company) are rejected.
+- Accepted rows are stored in `contacts` / `contact_evidence` (source `imported_list`, workspace scoped, under the signed-in user's RLS; file-backed `.data/contacts` in fixture mode). They are never `verified`: named rows are `needs_verification`, nameless rows `role_level_only`.
+- `GET /api/contacts` lists them; `DELETE /api/contacts/[id]` removes one with its evidence. UI: `/contacts`.
+- `rankContacts(fields, providers, { ctx })` adds the workspace's imported contacts. A requested company we know nothing about matches imported contacts by normalised name.
+- Requested companies with no candidates come back in `noResults`; the UI shows "No verified contacts for <company>. Import a reviewed CSV or add one manually." linking to `/contacts`.

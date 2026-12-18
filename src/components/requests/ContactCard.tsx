@@ -1,11 +1,7 @@
 import type { Contact, RankedContact } from "@/contracts";
 import { Badge, Button, Card } from "@/components/ui/primitives";
+import { SOURCE_BADGE, provenanceLabel } from "@/features/contacts/labels";
 
-const SOURCE_LABEL: Record<Contact["source"], string> = {
-  seeded_directory: "seeded",
-  imported_list: "imported",
-  live_integration: "live",
-};
 const VERIFY: Record<Contact["verification"], { label: string; tone: "green" | "amber" | "slate" }> = {
   verified: { label: "Verified", tone: "green" },
   needs_verification: { label: "Needs verification", tone: "amber" },
@@ -27,6 +23,7 @@ export function ContactCard({
 }) {
   const c = ranked.contact;
   const v = VERIFY[c.verification];
+  const label = provenanceLabel(c);
   return (
     <Card className={selected ? "ring-2 ring-indigo-600" : ""}>
       <article aria-label={c.fullName ?? c.designation} data-testid="contact-row">
@@ -42,10 +39,15 @@ export function ContactCard({
           </div>
           <div className="flex gap-1">
             <Badge tone={v.tone}>{v.label}</Badge>
-            <Badge tone="indigo">Source: {SOURCE_LABEL[c.source]}</Badge>
+            <Badge tone="indigo">Data source: {SOURCE_BADGE[c.source]}</Badge>
             {c.synthetic ? <Badge>Synthetic</Badge> : null}
           </div>
         </div>
+        {label && !c.synthetic ? (
+          <p className="mt-2 rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-900" data-testid="provenance-label">
+            {label}
+          </p>
+        ) : null}
         {c.linkedinUrl ? (
           <p className="mt-2 text-sm">
             <a href={c.linkedinUrl} target="_blank" rel="noopener noreferrer" className="text-indigo-700 underline">

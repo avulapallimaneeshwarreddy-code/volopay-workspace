@@ -92,6 +92,7 @@ export function IntakeForm() {
             <ContactResults
               contacts={contacts.contacts}
               providerLabel={contacts.providerLabel}
+              noResults={contacts.noResults}
               busy={saving}
               onUse={(c) => persist(c, "#composer")}
               onSave={(c) => persist(c, "")}

@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   const parsed = RequestFieldsSchema.safeParse(body);
   if (!parsed.success) return fail("validation", "Invalid request fields", parsed.error.flatten());
   try {
-    return ok(await rankContacts(parsed.data));
+    return ok(await rankContacts(parsed.data, undefined, { ctx }));
   } catch {
     return fail("internal", "Ranking failed");
   }
