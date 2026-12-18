@@ -1,6 +1,9 @@
 "use client";
-import { useSyncExternalStore } from "react";
-import type { Team } from "@/contracts";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import type { AuthContext, Team } from "@/contracts";
+
+/** Client-visible auth mode. Anything other than "fixture" means real Supabase auth. */
+export const IS_FIXTURE_AUTH = process.env.NEXT_PUBLIC_AUTH_MODE === "fixture";
 
 export type FixtureUserKey = "product" | "regular" | "leadership";
 export const FIXTURE_USER_OPTIONS: { key: FixtureUserKey; label: string; email: string; teams: Team[] }[] = [
@@ -27,7 +30,44 @@ function subscribe(cb: () => void) {
   return () => window.removeEventListener(EVENT, cb);
 }
 
-export function useFixtureUser() {
+export interface CurrentUser {
+  key: string;
+  label: string;
+  email: string;
+  teams: Team[];
+}
+
+/** Fetch the signed-in caller from the server (supabase mode). Null when unauthenticated. */
+export async function fetchMe(): Promise<AuthContext | null> {
+  try {
+    const res = await fetch("/api/me", { cache: "no-store" });
+    const body = (await res.json()) as { ok: boolean; data?: AuthContext };
+    return body.ok && body.data ? body.data : null;
+  } catch {
+    return null;
+  }
+}
+
+const SIGNED_OUT: CurrentUser = { key: "anonymous", label: "Signed out", email: "", teams: [] };
+
+function useMe(): CurrentUser {
+  const [user, setUser] = useState<CurrentUser>(SIGNED_OUT);
+  useEffect(() => {
+    let live = true;
+    void fetchMe().then((me) => {
+      if (live && me) setUser({ key: me.userId, label: me.email, email: me.email, teams: me.teams });
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  return user;
+}
+
+function useFixtureCookieUser(): CurrentUser {
   const key = useSyncExternalStore(subscribe, readCookie, () => "product" as FixtureUserKey);
   return FIXTURE_USER_OPTIONS.find((u) => u.key === key) ?? FIXTURE_USER_OPTIONS[0];
 }
+
+/** Current user: fixture cookie in fixture mode, GET /api/me in supabase mode (mode is a build-time constant). */
+export const useFixtureUser: () => CurrentUser = IS_FIXTURE_AUTH ? useFixtureCookieUser : useMe;
