@@ -1,6 +1,15 @@
 # Hercules
 
-Internal workspace: request -> ranked, sourced contacts -> tailored draft -> reviewed send -> follow-up; plus permission-filtered knowledge, cited answers and editable PPTX/DOCX exports.
+Internal Volopay workspace. Sections in the sidebar:
+
+- **Requests**: describe who you want to reach; get live-searched, sourced contacts and a tailored, cited draft; review, send, follow up.
+- **Mail**: write an email (recipient, context, notes, attachments), draft it with AI grounded in the Product library, preview and send. The LinkedIn note tab reads profile screenshots and fills your saved note template.
+- **Library**: permission-filtered team libraries, synced from Google Drive.
+- **Ask**: cited answers from the Library, Drive and the web.
+- **Builder**: editable PPTX/DOCX decks, with an AI outline.
+- **Settings** (admin): members and teams, Drive import, email test.
+
+Login is a work-email magic link (@volopay.co only). AI uses Groq (`GROQ_API_KEY`, optional `GROQ_API_KEY_2` fallback, `GROQ_MODEL`, `GROQ_VISION_MODEL`); without a key every AI step falls back to a plain template or library answer. Contacts management was dropped; contacts come from live search.
 
 ## Quick start
 
