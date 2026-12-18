@@ -30,4 +30,34 @@ describe("companyWebsite", () => {
   it("never guesses when no page matches", () => {
     expect(companyWebsite([hit("https://news.com/a", "t", "s")], { nameKeys: ["acme"] })).toBeUndefined();
   });
+  it("does not skip wix/box/dropbox-style hosts", () => {
+    const w = companyWebsite([hit("https://www.boxxy.com/a", "t", "s")], { nameKeys: ["boxxy"] });
+    expect(w?.url).toBe("https://boxxy.com");
+    expect(companyWebsite([hit("https://x.com/acme", "t", "s")], { nameKeys: ["x"] })).toBeUndefined();
+  });
+});
+
+describe("publicDetailsFor proximity and phones", () => {
+  it("does not give a person someone else's email from a multi-person page", () => {
+    const filler = " ".repeat(300);
+    const h = hit(
+      "https://acme.com/team",
+      "Team",
+      `Priya Rao, Head of Partnerships.${filler}Ravi Kumar: ravi@acme.com`,
+    );
+    expect(publicDetailsFor("Priya Rao", [h])).toEqual([]);
+    expect(publicDetailsFor("Ravi Kumar", [h]).map((d) => d.value)).toEqual(["ravi@acme.com"]);
+  });
+  it("ignores dates and bare digit groups as phones", () => {
+    const h = hit(
+      "https://acme.com/n",
+      "Priya Rao",
+      "Priya Rao spoke on 2026 12 18 and 2026-12-18, ref 1234 5678 9012",
+    );
+    expect(publicDetailsFor("Priya Rao", [h])).toEqual([]);
+  });
+  it("accepts a phone with context", () => {
+    const h = hit("https://acme.com/n", "Priya Rao", "Priya Rao, phone: 022 4567 8901");
+    expect(publicDetailsFor("Priya Rao", [h]).map((d) => d.kind)).toEqual(["phone"]);
+  });
 });

@@ -90,7 +90,7 @@ describe("KPMG partnership + accounts receivable", () => {
         ],
       },
     ]);
-    expect(calls).toHaveLength(3);
+    expect(calls).toHaveLength(4);
     expect(calls[0]).toMatch(/^"KPMG" \("technology alliances".*"alliances".*\) India site:linkedin\.com\/in$/);
   });
 
@@ -98,7 +98,7 @@ describe("KPMG partnership + accounts receivable", () => {
     const calls: string[] = [];
     const f = fields({ companies: [{ name: "Acme", domain: "acme-corp.com" }] });
     await mk([], { ...env, SEARCH_MAX_QUERIES_PER_COMPANY: "2" }, calls).search(f);
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(3);
     expect(calls[0]).toContain('"acme-corp"');
   });
 

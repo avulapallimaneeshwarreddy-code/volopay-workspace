@@ -67,6 +67,22 @@ export const PublicDetailSchema = z.object({
 });
 export type PublicDetail = z.infer<typeof PublicDetailSchema>;
 
+/** A company-level fact found verbatim on a fetched page, with that page as its source. */
+export const SourcedValueSchema = z.object({ value: z.string(), sourceUrl: z.string().url() });
+export type SourcedValue = z.infer<typeof SourcedValueSchema>;
+
+export const CompanyInfoSchema = z.object({
+  company: z.string(),
+  linkedin: z.object({ url: z.string().url(), sourceUrl: z.string().url() }).optional(),
+  website: z.object({ url: z.string().url(), sourceUrl: z.string().url() }).optional(),
+  hq: SourcedValueSchema.optional(),
+  description: SourcedValueSchema.optional(),
+  /** Generic public inbox or phone from the company's own site only. */
+  contactDetails: z.array(PublicDetailSchema).optional(),
+  checkedOn: z.string(),
+});
+export type CompanyInfo = z.infer<typeof CompanyInfoSchema>;
+
 export const ContactSchema = z.object({
   id: z.string(),
   fullName: z.string().nullable(), // null => role-level recommendation only

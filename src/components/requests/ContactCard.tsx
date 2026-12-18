@@ -80,7 +80,10 @@ export function ContactCard({
                   className="text-xs text-muted underline"
                 >
                   source
-                </a>
+                </a>{" "}
+                <Badge tone="amber">
+                  {c.website.sourceUrl === c.website.url ? "As entered" : "Unverified, from search"}
+                </Badge>
               </li>
             ) : null}
             {c.publicDetails?.map((d) => (
