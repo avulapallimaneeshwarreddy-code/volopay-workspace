@@ -91,7 +91,7 @@ export function mentionsCompany(text: string, names: string[]): boolean {
   const t = ` ${normalizeName(text)} `;
   return names.some((n) => {
     const k = normalizeName(n);
-    return k.length > 1 && t.includes(` ${k}`);
+    return k.length > 1 && t.includes(` ${k} `);
   });
 }
 

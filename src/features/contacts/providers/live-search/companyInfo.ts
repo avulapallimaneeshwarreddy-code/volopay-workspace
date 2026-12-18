@@ -8,7 +8,7 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}
 const GENERIC_LOCAL =
   /^(info|contact|hello|hi|partners?|partnerships?|business|sales|enquir(?:y|ies)|inquir(?:y|ies)|support|care|corporate)$/i;
 const HQ =
-  /\b(?:[Hh]eadquarters|[Hh]eadquartered(?: in)?|[Hh]ead [Oo]ffice|HQ)\s*[:\-]?\s*(?:in\s+)?([A-Z][\p{L}.' -]{1,40}(?:,\s*[A-Z][\p{L}.' -]{1,30}){0,2})/u;
+  /\b(?:[Hh]eadquarters|[Hh]eadquartered(?: in)?|[Hh]ead [Oo]ffice|HQ)\s*[:\-]?\s*(?:in\s+)?([A-Z][\p{L}' -]{1,40}(?:,\s*[A-Z][\p{L}' -]{1,30}){0,2})/u;
 
 function host(url: string): string {
   try {
