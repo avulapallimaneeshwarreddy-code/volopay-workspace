@@ -10,7 +10,7 @@ const sourceKind = (assetId: string) =>
 
 const EVIDENCE_TONE = { supported: "green", partial: "amber", conflicting: "red", none: "slate" } as const;
 
-export function AskPanel() {
+export function AskPanel({ compact = false }: { compact?: boolean }) {
   const [question, setQuestion] = useState("");
   const [library, setLibrary] = useState<Library | "">("");
   const [busy, setBusy] = useState(false);
@@ -34,7 +34,7 @@ export function AskPanel() {
   };
 
   return (
-    <div className="flex max-w-[820px] flex-col gap-6">
+    <div className={`flex flex-col gap-6 ${compact ? "" : "max-w-[820px]"}`}>
       <Card>
         <form onSubmit={submit} className="grid gap-5">
           <Field
