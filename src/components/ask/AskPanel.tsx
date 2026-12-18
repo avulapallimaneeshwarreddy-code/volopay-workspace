@@ -6,7 +6,7 @@ import { markAsked } from "./asked";
 import { Badge, Button, Card, ErrorNote, Field, FixtureNotice, Select, TextInput } from "@/components/ui/primitives";
 
 const sourceKind = (assetId: string) =>
-  assetId.startsWith("web:") ? "Web" : assetId.startsWith("drive:") ? "Drive" : "Library";
+  assetId.startsWith("web:") ? "Web" : assetId.startsWith("drive:") ? "Product (Drive)" : "Library";
 
 const EVIDENCE_TONE = { supported: "green", partial: "amber", conflicting: "red", none: "slate" } as const;
 
