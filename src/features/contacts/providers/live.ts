@@ -6,6 +6,7 @@ import { seniorityScore } from "../rank";
 import { backendFromEnv, SearchError, type Backend, type SearchHit } from "./live-search/backends";
 import { cacheGet, cacheSet, maxPerHour, takeQuota } from "./live-search/guard";
 import { groqKeys } from "@/lib/groq";
+import { companyWebsite, publicDetailsFor } from "./live-search/publicInfo";
 import { extractPeople } from "./live-search/llmExtract";
 import { clean, hitEvidence, isProfileHit, mentionsCompany, parseProfileHit, shortHash } from "./live-search/parse";
 
@@ -181,6 +182,15 @@ export class LiveProvider implements ContactProvider {
     const organization = canon ?? company;
     const brand = canon && companyKey(company) !== companyKey(canon) ? company : undefined;
     const pages = all.filter((h) => !isProfileHit(h));
+    const website = companyWebsite(all, {
+      domain,
+      stem,
+      nameKeys: names.map((n) => companyKey(n).replace(/[^a-z0-9]/g, "")),
+    });
+    const publicInfo = (name: string) => {
+      const d = publicDetailsFor(name, pages);
+      return { ...(d.length ? { publicDetails: d } : {}), ...(website ? { website } : {}) };
+    };
     const seen = new Set<string>();
     const kept: { contact: Contact; fit: number; sen: number }[] = [];
     for (const h of all) {
@@ -214,6 +224,7 @@ export class LiveProvider implements ContactProvider {
           market: f.market,
           capabilities: roleKeywordsIn(designation),
           linkedinUrl: h.url,
+          ...publicInfo(p.fullName),
           evidence: [hitEvidence(h, today, "title"), ...extra],
           verification: "needs_verification",
           source: "live_integration",
@@ -251,6 +262,7 @@ export class LiveProvider implements ContactProvider {
               market: f.market,
               capabilities: roleKeywordsIn(person.title),
               linkedinUrl: isProfileHit(pg) ? pg.url : null,
+              ...publicInfo(person.name),
               evidence: [hitEvidence(pg, today, "title")],
               verification: "needs_verification",
               source: "live_integration",

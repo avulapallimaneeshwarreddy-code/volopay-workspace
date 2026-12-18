@@ -59,6 +59,45 @@ export function ContactCard({
             </a>
           </p>
         ) : null}
+        {c.website || c.publicDetails?.length ? (
+          <ul className="mt-2 flex flex-col gap-1 text-sm" data-testid="public-details">
+            {c.website ? (
+              <li>
+                <span className="text-muted">Website: </span>
+                <a
+                  href={c.website.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-indigo underline"
+                >
+                  {c.website.url.replace(/^https?:\/\//, "")}
+                </a>{" "}
+                <a
+                  href={c.website.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-muted underline"
+                >
+                  source
+                </a>
+              </li>
+            ) : null}
+            {c.publicDetails?.map((d) => (
+              <li key={d.kind + d.value}>
+                <span className="text-muted">{d.kind === "email" ? "Public email: " : "Public phone: "}</span>
+                {d.value}{" "}
+                <a
+                  href={d.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs text-muted underline"
+                >
+                  source
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <dl className="mt-5 grid gap-4 rounded-2xl bg-white p-5 text-sm">
           <div>
             <dt className="mb-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Why this contact</dt>

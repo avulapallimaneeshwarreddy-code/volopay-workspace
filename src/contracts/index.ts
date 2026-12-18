@@ -30,7 +30,8 @@ export type ApiErrorCode =
   | "send_uncertain"
   | "internal";
 export type ApiResult<T> =
-  { ok: true; data: T } | { ok: false; error: { code: ApiErrorCode; message: string; details?: unknown } };
+  | { ok: true; data: T }
+  | { ok: false; error: { code: ApiErrorCode; message: string; details?: unknown } };
 
 // ---------- Contacts ----------
 export const REQUEST_TYPES = [
@@ -58,6 +59,14 @@ export const EvidenceSchema = z.object({
 });
 export type Evidence = z.infer<typeof EvidenceSchema>;
 
+/** A publicly listed email or phone found verbatim on a fetched page; never guessed. */
+export const PublicDetailSchema = z.object({
+  kind: z.enum(["email", "phone"]),
+  value: z.string(),
+  sourceUrl: z.string().url(),
+});
+export type PublicDetail = z.infer<typeof PublicDetailSchema>;
+
 export const ContactSchema = z.object({
   id: z.string(),
   fullName: z.string().nullable(), // null => role-level recommendation only
@@ -69,6 +78,10 @@ export const ContactSchema = z.object({
   market: z.string(), // e.g. "India"
   capabilities: z.array(z.string()), // e.g. ["issuing","sandbox","card_network","commercial_cards"]
   linkedinUrl: z.string().url().nullable(), // only if verified; NEVER constructed
+  /** Publicly listed business email/phone, each with its source page. Optional; absent when none found. */
+  publicDetails: z.array(PublicDetailSchema).optional(),
+  /** Company website taken from a fetched page (or the domain the user typed), with its source. */
+  website: z.object({ url: z.string().url(), sourceUrl: z.string().url() }).optional(),
   evidence: z.array(EvidenceSchema),
   verification: VerificationState,
   source: ContactSource,
