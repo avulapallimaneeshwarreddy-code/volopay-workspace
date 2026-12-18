@@ -5,6 +5,7 @@ Source-based audit by two product reviewers (design/UX, data/content). The live 
 ## A. Frontend fixes (build now, hand to design thread)
 
 ### P0
+
 1. `useAsync` has no `.catch` (`src/components/lib/useAsync.ts`): a failed fetch leaves a permanent "Loading". Store `{error}`, render `ErrorNote` with Retry. S
 2. Test-mode label only in the desktop sidebar. Show `ModeBadge` in the mobile header (`AppShell.tsx`) and suffix Send in `Composer.tsx` / `MailComposer.tsx`, e.g. "Send (test sink, not delivered)". S
 3. Sample data labelling is partial. Replace `FixtureNotice` copy with "Sample data, not real contacts" on Library, Ask, Builder; add a "Sample" chip to all `SEED_IDS` library assets and to drafts made in `test_sink` mode. S
@@ -12,6 +13,7 @@ Source-based audit by two product reviewers (design/UX, data/content). The live 
 5. Unverified contacts: add a clear "No match: import a list or paste a LinkedIn profile" path and warn in the composer when the recipient is `needs_verification`. S
 
 ### P1
+
 6. Company card (new feature) on request detail between Request and Contacts (`RequestDetail.tsx`), one collapsible block per company, three rows: LinkedIn company page, public contact details (generic inbox/phone/address only), website. Every row shows link + source label + checked date, or an explicit "Not found publicly" badge with a "Search manually" link; never an empty cell. Add shared `SourceLink` and `NotFound` components, and website/LinkedIn icon columns in `RequestTable.tsx`. M
    - Automatic lookup already exists on branch `agent/contact-links` (`publicInfo.ts`, `ContactCard.tsx`, contract fields). Build the Company card on top of those contract fields once that branch is merged; do not re-implement extraction. Until then, website from `companies[].domain` labelled "as entered".
    - Never guess or construct addresses (e.g. `info@`); show only values with a source link.
@@ -25,6 +27,7 @@ Source-based audit by two product reviewers (design/UX, data/content). The live 
 14. Show `checkedOn` and evidence URL beside every contact plus a stale-evidence label. S
 
 ### P2
+
 15. Mobile: stack `RequestTable` rows as cards below `md`; scroll fade or bottom tab bar for nav. M
 16. Replace `!important` recolours on UserSwitcher/`.glass-dark` with a `tone="dark"` prop. M
 17. Table polish: drop blanket `font-medium`, consistent `py-3`, one empty-value convention ("Not set"), sentence-case stage badges. S
@@ -38,4 +41,4 @@ Keep: skip link, `aria-live` on Ask/Builder, `role="alert"` ErrorNote, labelled 
 
 1. Company enrichment: done on `agent/contact-links` (per-contact LinkedIn, website, public contact details). Remaining gap to confirm after merge: whether org-level (company page) data is returned, not only per contact.
 2. Recall: fall back to company team/leadership pages via `domain` and role-level candidates with a source (today 0 to 1 strong candidates per company; Zerodha, Infosys, Swiggy 0). M
-4. Docs/ops: HANDOFF/status still mention email+password auth; two migrations numbered `0013` and `20260101000013_inbound_replies.sql` unapplied live.
+3. Docs/ops: HANDOFF/status still mention email+password auth; two migrations numbered `0013` and `20260101000013_inbound_replies.sql` unapplied live.
