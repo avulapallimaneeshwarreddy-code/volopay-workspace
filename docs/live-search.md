@@ -16,6 +16,14 @@ The contact finder can look up any company typed into a request on the live web.
 - Every live candidate is `needs_verification`, labelled "Live web result, verify before outreach", with "Freshness unknown" in the ranking.
 - Results are cached for 10 minutes, limited to 5 per company, with an 8 second timeout. Errors show the class (for example `http 401`, `timeout`), never secrets.
 
+## Role targeting
+
+- `roleClusters.ts` / `roleTarget.ts` map (request type, Volopay product detected from product/capability/need/why) to weighted title terms and negative terms (intern, recruiter, HR, talent acquisition, student, admin assistant, SDR/BDR unless direct sales for small companies, software engineer unless technical partnership).
+- One query per role cluster, for example `"KPMG" ("alliances" OR "partnerships") India site:linkedin.com/in`, at most `SEARCH_MAX_QUERIES_PER_COMPANY` (default 4) per company. Market and a typed domain are added to disambiguate.
+- A profile is kept only if the company is in the headline's company part and the designation matches a relevant term and no negative term. Unparseable headlines are dropped. At most 5 per company, ranked by role-fit first, seniority as tie-breaker.
+- Each kept person has "Why this person: matched role terms ...; headline ..." in `fitReason`. `RankResult.searchPlan` lists the planned roles per company.
+- If nobody survives: "No people at <company> matched the roles for <goal>. Broaden the roles or import a list."
+
 ## Privacy
 
 - Results describe named individuals' professional data (name, title, employer) taken from public pages.

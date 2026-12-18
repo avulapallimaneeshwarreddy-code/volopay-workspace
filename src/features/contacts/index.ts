@@ -25,6 +25,8 @@ export interface RankResult {
   providerLabel: string;
   /** Requested companies with no matching candidate ("no verified results" list). */
   noResults: string[];
+  /** Planned search roles per company that was looked up live (for the UI). */
+  searchPlan: { company: string; roles: string[] }[];
 }
 
 export function defaultProviders(ctx?: AuthContext): ContactProvider[] {
@@ -50,10 +52,12 @@ export async function rankContacts(
   );
   const uncovered = fields.companies.filter((c) => c.name.trim() && !known.has(companyKey(c.name)));
   const notices: string[] = [];
+  const searchPlan: RankResult["searchPlan"] = [];
   for (const p of list.filter(isLive)) {
     if (uncovered.length === 0) continue;
     add(await p.search({ ...fields, companies: uncovered }));
     notices.push(...((p as { notices?: string[] }).notices ?? []));
+    searchPlan.push(...((p as { plans?: RankResult["searchPlan"] }).plans ?? []));
   }
   const providerLabel = list.map((p) => (p as { label?: string }).label ?? p.id).join(" | ");
   const contacts = rankContactList([...seen.values()], fields, opts);
@@ -63,7 +67,7 @@ export async function rankContacts(
   const noResults = [
     ...new Set(fields.companies.map((c) => c.name.trim()).filter((n) => n && !covered.has(companyKey(n)))),
   ];
-  return { contacts, providerLabel, noResults, notices: [...new Set(notices)] };
+  return { contacts, providerLabel, noResults, searchPlan, notices: [...new Set(notices)] };
 }
 
 import { SEEDED_CONTACTS, SYNTHETIC_CONTACTS } from "./fixtures";

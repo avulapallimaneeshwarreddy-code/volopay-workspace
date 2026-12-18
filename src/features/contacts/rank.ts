@@ -4,6 +4,7 @@ import { OBJECTIVE_PROFILES, TYPE_PROFILES } from "./profiles";
 import { PROVENANCE_NOTES } from "./fixtures";
 import { fitReason, firstAsk } from "./text";
 import { liveFit } from "./liveScore";
+import { roleFit, rolePlan } from "./roleTarget";
 
 export const STALE_DAYS = 180;
 const DAY = 86_400_000;
@@ -49,6 +50,7 @@ export function rankContactList(contacts: Contact[], fields: RequestFields, opts
   const wantedCaps = op?.caps ?? tp.caps;
   const wantedRoles = op?.orgRoles ?? tp.orgRoles;
   const w = op?.weights ?? tp.weights;
+  const plan = rolePlan(fields);
   const requested = new Set(fields.companies.map((x) => companyKey(x.name)).filter(Boolean));
 
   const scored = contacts.flatMap((c) => {
@@ -91,11 +93,18 @@ export function rankContactList(contacts: Contact[], fields: RequestFields, opts
         : stale
           ? `Stale evidence (${age} days old, over ${STALE_DAYS}): needs verification.`
           : `Evidence checked ${age} day(s) ago${verification === "needs_verification" ? ", still needs verification" : ""}.`;
-    const role: RankedContact["role"] = tp.sponsorTeams.includes(team)
-      ? "executive_sponsor"
-      : tp.technicalTeams.includes(team)
-        ? "technical"
-        : "lead";
+    const rf = isLive ? roleFit(c.designation, plan) : null;
+    const headline = c.evidence[0]?.label ?? c.designation;
+    const why = rf
+      ? `Why this person: matched role terms ${rf.matched.map((m) => `"${m}"`).join(", ")}; headline "${headline}". `
+      : "";
+    const role: RankedContact["role"] = rf?.cluster
+      ? rf.cluster.kind
+      : tp.sponsorTeams.includes(team)
+        ? "executive_sponsor"
+        : tp.technicalTeams.includes(team)
+          ? "technical"
+          : "lead";
     return [
       {
         contact: { ...c, verification },
@@ -103,13 +112,26 @@ export function rankContactList(contacts: Contact[], fields: RequestFields, opts
         scoreBreakdown: Object.fromEntries(
           Object.entries(parts).map(([k, v]) => [k, Math.round(v * 10_000) / 100]),
         ) as RankedContact["scoreBreakdown"],
-        fitReason: fitReason(c, fields, objective, matched, evidenceNote, PROVENANCE_NOTES[c.id]),
+        fitReason: why + fitReason(c, fields, objective, matched, evidenceNote, PROVENANCE_NOTES[c.id]),
+        roleFit: lf ? lf.fit : null,
         firstAsk: firstAsk(c, fields, objective, fields.requestType),
         role,
       },
     ];
   });
 
-  scored.sort((a, b) => b.score - a.score || a.contact.id.localeCompare(b.contact.id));
-  return scored.map((s, i) => ({ ...s, rank: i + 1 }));
+  // Live candidates: role-fit first, seniority only breaks ties (the score still carries it).
+  scored.sort((a, b) => {
+    if (a.roleFit !== null && b.roleFit !== null && a.roleFit !== b.roleFit) return b.roleFit - a.roleFit;
+    return (
+      b.score - a.score ||
+      seniorityScore(b.contact.designation) - seniorityScore(a.contact.designation) ||
+      a.contact.id.localeCompare(b.contact.id)
+    );
+  });
+  return scored.map((s, i) => {
+    const { roleFit: _drop, ...rest } = s;
+    void _drop;
+    return { ...rest, rank: i + 1 };
+  });
 }

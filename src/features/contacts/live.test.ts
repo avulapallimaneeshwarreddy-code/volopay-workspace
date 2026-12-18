@@ -48,7 +48,7 @@ describe("LiveProvider (tavily)", () => {
     expect(calls[0].body).toMatchObject({ search_depth: "basic" });
     expect(calls.length).toBeGreaterThan(1);
     const resultUrls = new Set(tavily.results.map((r) => r.url));
-    expect(out.length).toBe(3); // Asha (deduped), Vikram, unparsed; unrelated company dropped
+    expect(out.length).toBe(2); // Asha (deduped), Vikram; unparsed and unrelated company dropped
     for (const c of out) {
       ContactSchema.parse(c);
       expect(validateContact(c).ok).toBe(true);
@@ -62,9 +62,6 @@ describe("LiveProvider (tavily)", () => {
     expect(asha.designation).toBe("Head of Payments & Cards");
     expect(asha.evidence.map((e) => e.url)).toContain("https://example-news.com/tata-digital-payments-head");
     expect(asha.evidence.every((e) => !/[<>]/.test(e.label))).toBe(true);
-    const unparsed = out.find((c) => c.fullName === null)!;
-    expect(unparsed.linkedinUrl).toBe("https://www.linkedin.com/in/some-person-unparsed");
-    expect(unparsed.designation).toMatch(/not confirmed/);
   });
 
   it("caps results per company", async () => {
@@ -145,9 +142,13 @@ describe("ranking an unseen company", () => {
     const out = await rankContacts(fields(), [mk((async () => json(tavily)) as typeof fetch)], { now: NOW });
     expect(out.providerLabel).toBe("Live web search (tavily)");
     expect(out.noResults).toEqual([]);
-    expect(out.contacts.length).toBe(3);
+    expect(out.contacts.length).toBe(2);
+    expect(out.searchPlan).toEqual([{ company: "Tata", roles: expect.any(Array) }]);
+    expect(out.contacts[0].fitReason).toMatch(
+      /Why this person: matched role terms .*headline "Vikram Sethi - Director, Partnerships/,
+    );
     const top = out.contacts[0];
-    expect(top.contact.fullName).toBe("Asha Rao");
+    expect(top.contact.fullName).toBe("Vikram Sethi");
     expect(top.fitReason).toMatch(/Freshness unknown/);
     expect(top.scoreBreakdown.freshness).toBe(0);
     for (const r of out.contacts) expect(r.contact.verification).not.toBe("verified");
