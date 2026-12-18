@@ -63,7 +63,7 @@ export function DeckBuilder() {
     });
 
   return (
-    <div className="grid max-w-[1120px] gap-8 lg:grid-cols-2">
+    <div className="grid gap-8 lg:grid-cols-2">
       <Card>
         <div className="grid gap-5">
           <Field id="db-req" label="Create deck: describe what you need">
@@ -73,7 +73,7 @@ export function DeckBuilder() {
               value={request}
               onChange={(e) => setRequest(e.target.value)}
               placeholder="e.g. 6-slide partnership pitch for accounting firms, focus on AR automation"
-              className="w-full rounded-lg border border-black/10 p-2 text-sm"
+              className="w-full rounded-2xl border border-black/25 bg-white px-4 py-2.5 text-sm placeholder:text-[#6e6e73] focus:border-brand-indigo focus:outline-none focus:ring-4 focus:ring-brand-indigo/20"
             />
           </Field>
           <Button disabled={busy || ids.length === 0 || request.trim().length < 3} onClick={createDeck}>
@@ -93,7 +93,7 @@ export function DeckBuilder() {
             </Select>
           </Field>
           <fieldset>
-            <legend className="mb-1 text-sm font-medium">Sources</legend>
+            <legend className="mb-2 text-sm font-semibold">Sources</legend>
             <ResultView loading={loading} result={data}>
               {(assets) =>
                 assets.length === 0 ? (
@@ -102,7 +102,7 @@ export function DeckBuilder() {
                   <ul className="flex flex-col gap-1">
                     {assets.map((a) => (
                       <li key={a.id}>
-                        <label className="flex items-center gap-2 text-sm">
+                        <label className="flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm">
                           <input type="checkbox" checked={a.id in picked} onChange={() => toggle(a.id, a.title)} />
                           {a.title} <Badge>{a.library}</Badge>
                           {a.restricted ? <Badge tone="red">restricted</Badge> : null}

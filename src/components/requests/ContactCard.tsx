@@ -27,17 +27,16 @@ export function ContactCard({
   return (
     <Card className={selected ? "ring-2 ring-brand-indigo/70" : ""}>
       <article aria-label={c.fullName ?? c.designation} data-testid="contact-row">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h3 className="text-lg font-semibold tracking-tight text-ink">
-              {ranked.rank}. {c.fullName ?? "Role-level recommendation"}
-            </h3>
-            <p className="text-sm text-foreground">
-              {c.designation}, {c.organization}
-              {c.brand ? ` (${c.brand})` : ""}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
+        <div>
+          <h3 className="text-2xl font-semibold tracking-[-0.03em] text-ink">
+            <span className="mr-2 text-muted">{ranked.rank}.</span>
+            {c.fullName ?? "Role-level recommendation"}
+          </h3>
+          <p className="mt-1 text-base text-muted">
+            {c.designation}, {c.organization}
+            {c.brand ? ` (${c.brand})` : ""}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-1.5">
             <Badge tone={v.tone}>{v.label}</Badge>
             <Badge tone="indigo">Data source: {SOURCE_BADGE[c.source]}</Badge>
             {c.synthetic ? <Badge>Synthetic</Badge> : null}
@@ -54,28 +53,28 @@ export function ContactCard({
               href={c.linkedinUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-brand-indigo underline decoration-black/20 underline-offset-4 hover:decoration-current"
+              className="inline-flex rounded-full bg-brand-indigo/10 px-3 py-1 text-xs font-semibold text-[#3d41a8] hover:bg-brand-indigo/20"
             >
               LinkedIn profile
             </a>
           </p>
         ) : null}
-        <dl className="mt-5 grid gap-3 border-t border-hairline pt-4 text-sm">
+        <dl className="mt-5 grid gap-4 rounded-2xl bg-white p-5 text-sm">
           <div>
-            <dt className="font-medium text-foreground">Why this contact</dt>
+            <dt className="mb-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Why this contact</dt>
             <dd className="text-foreground">{ranked.fitReason}</dd>
           </div>
           <div>
-            <dt className="font-medium text-foreground">First ask</dt>
+            <dt className="mb-0.5 text-xs font-semibold uppercase tracking-wider text-muted">First ask</dt>
             <dd className="text-foreground">{ranked.firstAsk}</dd>
           </div>
           <div>
-            <dt className="font-medium text-foreground">Sources</dt>
+            <dt className="mb-0.5 text-xs font-semibold uppercase tracking-wider text-muted">Sources</dt>
             <dd>
               {c.evidence.length === 0 ? (
                 <span className="text-muted">No sources on file. Verify before outreach.</span>
               ) : (
-                <ul className="list-disc pl-5">
+                <ul className="flex flex-col gap-1.5">
                   {c.evidence.map((e) => (
                     <li key={e.url}>
                       <a
