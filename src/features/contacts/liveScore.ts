@@ -1,4 +1,5 @@
 import type { Contact, RequestFields, RequestType } from "@/contracts";
+import { roleFit, rolePlan } from "./roleTarget";
 
 /** Designation keywords we recognise for companies with no seeded profile. */
 export const ROLE_KEYWORDS = [
@@ -40,17 +41,8 @@ export function typeKeywords(t: RequestType): string[] {
   return TYPE_KEYWORDS[t];
 }
 
-/** Keyword scoring of a live candidate's designation against the request's capability and type. */
-export function liveFit(c: Contact, f: RequestFields): { matched: string[]; cap: number; own: number } {
-  const text = ` ${[f.capability, f.product, f.need, f.why].join(" ").toLowerCase()} `;
-  const mine = c.capabilities.length ? c.capabilities : roleKeywordsIn(c.designation);
-  const wanted = new Set([...typeKeywords(f.requestType), ...ROLE_KEYWORDS.filter((k) => text.includes(k))]);
-  const matched = mine.filter((k) => wanted.has(k));
-  const typeHit = mine.some((k) => typeKeywords(f.requestType).includes(k));
-  return {
-    matched,
-    cap: Math.min(1, matched.length / 2),
-    // Requested company, unknown fit: stay visible at low ownership.
-    own: typeHit ? 1 : 0.3,
-  };
+/** Role-fit of a live candidate's designation (see roleTarget): matched role terms and a 0..1 capability score. */
+export function liveFit(c: Contact, f: RequestFields): { matched: string[]; cap: number; own: number; fit: number } {
+  const r = roleFit(c.designation, rolePlan(f));
+  return { matched: r.matched, cap: Math.min(1, r.score), own: r.score > 0 ? 1 : 0, fit: r.score };
 }
