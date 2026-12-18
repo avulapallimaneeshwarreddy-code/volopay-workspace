@@ -1,8 +1,8 @@
+import type { z } from "zod";
 import type {
   Asset,
   AskAnswer,
   Draft,
-  DeckInput,
   DeckOutline,
   DraftInput,
   GeneratedArtifact,
@@ -13,6 +13,7 @@ import type {
   SendInput,
   SendResult,
 } from "@/contracts";
+import type { DeckInput as DeckInputSchema } from "@/contracts";
 import { callApi, jsonInit } from "./envelope";
 import { FIXTURE_ASSETS, fixtureAsk, fixtureOutline, fixtureRanking } from "./fixtures";
 import { localGet, localSet } from "./localStore";
@@ -118,7 +119,7 @@ export const getDownloadUrl = (id: string) =>
 export const askVolopay = (question: string, library?: Library) =>
   callApi<AskAnswer>("/api/ask", jsonInit("POST", { question, library }), () => fixtureAsk(question));
 
-export const exportDeck = (input: DeckInput, titles: string[]) =>
+export const exportDeck = (input: z.input<typeof DeckInputSchema>, titles: string[]) =>
   callApi<DeckOutline | GeneratedArtifact>("/api/exports", jsonInit("POST", input), () =>
     fixtureOutline(input.audience, titles),
   );

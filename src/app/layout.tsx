@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description: "Partner outreach, team libraries and answers in one workspace",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full"><AppShell>{children}</AppShell></body>
