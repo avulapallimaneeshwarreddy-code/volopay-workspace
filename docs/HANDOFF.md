@@ -1,0 +1,48 @@
+# Hercules handoff (for a new Claude account or engineer)
+
+Hercules is an internal Volopay tool: request, live-searched or reviewed contacts, tailored draft, approved send, follow-up; plus a permission-filtered library with cited answers and PPTX/DOCX export.
+
+## Where things are
+
+- Code: GitHub repo `avulapallimaneeshwarreddy-code/volopay-workspace`, branch `main` (make sure it is private).
+- Live app: https://volopay-workspace.vercel.app (Vercel project `volopay-workspace`, team `basisfi`, deployed with the Vercel CLI).
+- Database: Supabase project ref `befdsemamgfimgxrvjow` (ap-south-1), migrations in `supabase/migrations` (applied through 0011 plus the domain-restriction migration, see below).
+- Read first: `README.md`, `docs/status.md`, `docs/architecture.md`, `docs/contracts.md`, `CLAUDE.md`, `docs/email-setup.md`, `docs/live-search.md`, `docs/collateral.md`.
+
+## What the new account needs from the owner (never commit these)
+
+Give the new session: this repo access, the Supabase project (connector on the owner's personal org), a `VERCEL_TOKEN`, and the values below as environment secrets.
+Vercel production env vars (names only): `AUTH_MODE=supabase`, `NEXT_PUBLIC_AUTH_MODE=supabase`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `MAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `MAIL_ALLOWED_RECIPIENT_DOMAINS`, `MAIL_MAX_PER_HOUR`, `REQUIRE_VERIFIED_SENDER`, `SEARCH_PROVIDER=tavily`, `TAVILY_API_KEY`, `OUTREACH_DATA_DIR=/tmp`, `KNOWLEDGE_DATA_DIR=/tmp`.
+Network hosts the sandbox must allow: `<ref>.supabase.co`, `api.vercel.com`, `api.tavily.com`.
+
+## Resume commands
+
+```
+git clone <repo> && cd volopay-workspace && npm install --legacy-peer-deps
+cp .env.example .env.local   # AUTH_MODE=fixture NEXT_PUBLIC_AUTH_MODE=fixture for local use
+npm run check                # format, lint, typecheck, unit tests
+npm run build && AUTH_MODE=fixture NEXT_PUBLIC_AUTH_MODE=fixture npm start -- -p 3100
+APP_URL=http://127.0.0.1:3100 npx vitest run --config tests/api/vitest.config.ts
+PW_NO_SERVER=1 APP_URL=http://127.0.0.1:3100 npx playwright test
+vercel deploy --prod --yes   # with VERCEL_TOKEN set
+```
+
+Note: in some sandboxes node needs `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=<proxy ca>` to reach hosts.
+
+## Working method that worked
+
+Lead keeps contracts (`src/contracts/index.ts`, `docs/contracts.md`) and merges. Each helper gets its own git worktree and branch (`git worktree add ../wt/<name> -b agent/<name>`), a narrow set of owned paths and a test requirement, then the lead merges, runs all checks and deploys. See `CLAUDE.md`.
+
+## Remaining work, in priority order (each is independent)
+
+1. Sign-in is limited to @volopay.co in the database (trigger on `auth.users`) and the app. Still needed in the Supabase dashboard: Authentication, URL Configuration, Site URL = the live URL and the same under Redirect URLs; optionally Google provider (then set `NEXT_PUBLIC_GOOGLE_AUTH=1`). Promote the owner to admin and add the `leadership` team with SQL in `team_roles`/`memberships` after their first sign-in.
+2. Verify live Tavily contact search for several unseen companies; tune parsing from real responses.
+3. Send one real email from the live app (Settings, Email test) and a full request-to-send flow; confirm delivery.
+4. Drive import (Shared Drive, partnership and product folders only; skip hiring, meetings, performance), after confirming which folders are shareable.
+5. LLM-backed Ask with citations (keep the keyword fallback), admin user management, reply sync, Google Slides deck export.
+6. Purge text derived from the restricted marketing files from git history if the repo was ever public (`collateral.ts`, `design-collateral.ts`).
+7. Rotate the Gmail app password and the Vercel and Tavily tokens after the demo.
+
+## Honesty rules
+
+Do not claim live discovery unless a search key is configured, do not claim email delivery unless a message was received, never invent URLs, emails or titles, and label every sample or test-mode element in the UI. Keep `docs/status.md` accurate.
