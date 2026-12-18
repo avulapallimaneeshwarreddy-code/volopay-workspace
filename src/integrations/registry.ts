@@ -26,8 +26,8 @@ export const adapters: ConnectorAdapter[] = [
   mk(
     "google_drive",
     "Google Drive",
-    ["GOOGLE_DRIVE_CLIENT_ID", "GOOGLE_DRIVE_CLIENT_SECRET"],
-    "Drive OAuth credentials present (sync not yet implemented)",
+    ["GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON"],
+    "Service account present (admin import from shared folders; not yet tested against real Drive)",
   ),
   mk("github", "GitHub", ["GITHUB_TOKEN"], "GitHub token present (sync not yet implemented)"),
   mk(

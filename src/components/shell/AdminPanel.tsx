@@ -1,6 +1,7 @@
 "use client";
 import { FIXTURE_USER_OPTIONS, IS_FIXTURE_AUTH, useFixtureUser } from "@/components/lib/user";
 import { Badge, Card } from "@/components/ui/primitives";
+import { DriveImportCard } from "@/components/admin/DriveImportCard";
 import { MembersCard } from "@/components/admin/MembersCard";
 import { MailTestCard } from "./MailTestCard";
 
@@ -21,6 +22,7 @@ export function AdminPanel() {
         </p>
       </Card>
       <MembersCard fixture={IS_FIXTURE_AUTH} />
+      {user.teams.length ? <DriveImportCard /> : null}
       {IS_FIXTURE_AUTH ? <FixtureUsers /> : null}
     </div>
   );
