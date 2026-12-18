@@ -2,8 +2,6 @@ import { groqComplete, groqKeys } from "@/lib/groq";
 import type { DeckOutline } from "@/contracts";
 import type { Chunk, StoredAsset } from "@/features/knowledge/types";
 
-const URL = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_MODEL = "llama-3.3-70b-versatile";
 const MAX_SOURCE_CHARS = 12000;
 const MAX_SLIDES = 12;
 

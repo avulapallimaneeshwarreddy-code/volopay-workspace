@@ -1,6 +1,6 @@
 const URL = "https://api.groq.com/openai/v1/chat/completions";
 const MODELS_URL = "https://api.groq.com/openai/v1/models";
-const CHAT_PREF = ["llama-3.3-70b", "gpt-oss-120b", "gpt-oss-20b", "llama-3.1-70b", "qwen", "llama-3.1-8b", "llama"];
+const CHAT_PREF = ["gpt-oss-120b", "llama-3.3-70b", "gpt-oss-20b", "llama-3.1-70b", "qwen", "llama-3.1-8b", "llama"];
 const VISION_PREF = ["llama-4-scout", "llama-4-maverick", "vision"];
 const NOT_CHAT = /whisper|guard|tts|embed|playai|orpheus|safeguard/i;
 const found = new Map<string, string>();
@@ -65,7 +65,7 @@ export async function groqComplete(
     try {
       let model =
         found.get(vision ? "v" : "c") ??
-        (typeof body.model === "string" ? body.model : env.GROQ_MODEL || "llama-3.3-70b-versatile");
+        (typeof body.model === "string" ? body.model : env.GROQ_MODEL || "openai/gpt-oss-120b");
       let res = await call(key, model);
       if (res.status === 404 || res.status === 400) {
         const alt = await discoverModel(key, vision, fetchFn);

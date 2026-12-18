@@ -17,7 +17,7 @@ describe("groqComplete", () => {
     }) as unknown as typeof fetch;
     const r = await groqComplete({ messages: [] }, { env: { GROQ_API_KEY: "k" }, fetchImpl: f });
     expect(r.text).toBe("hi");
-    expect(used).toEqual(["llama-3.3-70b-versatile", "openai/gpt-oss-20b"]);
+    expect(used).toEqual(["openai/gpt-oss-120b", "openai/gpt-oss-20b"]);
   });
   it("uses the second key when the first is rejected", async () => {
     const f = (async (_u: string, init?: RequestInit) =>
