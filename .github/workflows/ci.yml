@@ -1,0 +1,112 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  checks:
+    name: Format, lint, typecheck, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  database:
+    name: Supabase migrations and policy tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect supabase project
+        id: detect
+        run: |
+          if [ -f supabase/config.toml ]; then echo "present=true" >> "$GITHUB_OUTPUT"; else echo "present=false" >> "$GITHUB_OUTPUT"; echo "No supabase/config.toml; skipping database job"; fi
+      - uses: supabase/setup-cli@v1
+        if: steps.detect.outputs.present == 'true'
+        with:
+          version: latest
+      - name: Start local Supabase
+        if: steps.detect.outputs.present == 'true'
+        run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit
+      - name: Reset database (migrations + seed)
+        if: steps.detect.outputs.present == 'true'
+        run: supabase db reset
+      - name: Run SQL policy tests
+        if: steps.detect.outputs.present == 'true'
+        run: |
+          shopt -s nullglob
+          files=(supabase/tests/*.sql)
+          if [ ${#files[@]} -eq 0 ]; then echo "No supabase/tests/*.sql; skipping"; exit 0; fi
+          DB_URL=$(supabase status -o env | grep '^DB_URL=' | cut -d= -f2- | tr -d '"')
+          for f in "${files[@]}"; do
+            echo "== $f"
+            psql "$DB_URL" -v ON_ERROR_STOP=1 -f "$f"
+          done
+      - name: Stop Supabase
+        if: always() && steps.detect.outputs.present == 'true'
+        run: supabase stop --no-backup
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run build
+        env:
+          AUTH_MODE: fixture
+          MAIL_PROVIDER: test_sink
+
+  e2e:
+    name: Playwright smoke (fixture auth)
+    runs-on: ubuntu-latest
+    needs: [checks]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          CI: "true"
+          AUTH_MODE: fixture
+          MAIL_PROVIDER: test_sink
+      - name: API gate tests against the Playwright-built server
+        run: |
+          npm run build
+          (npm run start -- -p 3100 > server.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:3100/login && break; sleep 1; done
+          BASE_URL=http://localhost:3100 npx vitest run --config tests/api/vitest.config.ts
+        env:
+          AUTH_MODE: fixture
+          MAIL_PROVIDER: test_sink
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
