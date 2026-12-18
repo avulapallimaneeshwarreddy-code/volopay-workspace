@@ -60,6 +60,7 @@ function Body({ request, reload }: { request: RequestRecord; reload: () => void 
         <ContactResults
           contacts={contacts.contacts}
           providerLabel={contacts.providerLabel}
+          noResults={contacts.noResults}
           selectedId={selectedId}
           busy={busy}
           onUse={choose}

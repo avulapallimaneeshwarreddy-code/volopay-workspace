@@ -8,6 +8,7 @@ export function useContacts(fields: RequestFields | null, auto: boolean) {
   const [state, setState] = useState<{
     contacts: RankedContact[];
     providerLabel?: string;
+    noResults?: string[];
     error?: string;
     fixture?: boolean;
     loading: boolean;
@@ -27,7 +28,13 @@ export function useContacts(fields: RequestFields | null, auto: boolean) {
     if (mine !== seq.current) return;
     setState(
       res.ok
-        ? { contacts: res.data.contacts, providerLabel: res.data.providerLabel, fixture: res.fixture, loading: false }
+        ? {
+            contacts: res.data.contacts,
+            providerLabel: res.data.providerLabel,
+            noResults: (res.data as { noResults?: string[] }).noResults,
+            fixture: res.fixture,
+            loading: false,
+          }
         : { contacts: [], error: res.error.message, loading: false },
     );
   };

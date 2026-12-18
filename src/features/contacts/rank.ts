@@ -1,5 +1,5 @@
 import type { Contact, Objective, RankedContact, RequestFields, VerificationState } from "@/contracts";
-import { resolveOrg } from "./aliases";
+import { companyKey } from "./aliases";
 import { OBJECTIVE_PROFILES, TYPE_PROFILES } from "./profiles";
 import { PROVENANCE_NOTES } from "./fixtures";
 import { fitReason, firstAsk } from "./text";
@@ -48,20 +48,23 @@ export function rankContactList(contacts: Contact[], fields: RequestFields, opts
   const wantedCaps = op?.caps ?? tp.caps;
   const wantedRoles = op?.orgRoles ?? tp.orgRoles;
   const w = op?.weights ?? tp.weights;
-  const requested = new Set(fields.companies.map((x) => resolveOrg(x.name)).filter((x): x is string => !!x));
+  const requested = new Set(fields.companies.map((x) => companyKey(x.name)).filter(Boolean));
 
   const scored = contacts.flatMap((c) => {
     const matched = wantedCaps.filter((k) => c.capabilities.includes(k));
-    const company = requested.has(c.organization) ? 0.25 : 0;
+    const isRequested = requested.has(companyKey(c.organization)) || (!!c.brand && requested.has(companyKey(c.brand)));
+    const company = isRequested ? 0.25 : 0;
     const cap = Math.min(1, matched.length / wantedCaps.length + (matched.length ? company : 0));
     const team = c.team ?? "";
-    const own = c.orgRoles.some((r) => wantedRoles.includes(r))
+    const ownBase = c.orgRoles.some((r) => wantedRoles.includes(r))
       ? 1
       : tp.leadTeams.includes(team) || tp.technicalTeams.includes(team)
         ? 1
         : tp.sponsorTeams.includes(team)
           ? 0.7
           : 0;
+    // A reviewed import for a company the user asked about stays visible even for companies we know nothing about.
+    const own = ownBase === 0 && isRequested && c.source === "imported_list" ? 0.5 : ownBase;
     if (cap === 0 && own === 0) return [];
     const age = evidenceAge(c, now);
     const stale = age !== null && age > STALE_DAYS;

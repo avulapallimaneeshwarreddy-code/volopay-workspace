@@ -2,7 +2,16 @@ import type { Contact, ContactProvider, RequestFields } from "@/contracts";
 import { orgInfo, resolveOrg } from "../aliases";
 import { isLinkedInProfileUrl, validateEvidence } from "../validate";
 
-const COLUMNS = ["name", "title", "company", "linkedin_url", "evidence_url", "checked_on"] as const;
+export const COLUMNS = ["name", "title", "company", "linkedin_url", "evidence_url", "checked_on"] as const;
+export const OPTIONAL_COLUMNS = ["market", "capabilities"] as const;
+export const MAX_IMPORT_ROWS = 500;
+
+function splitList(s: string): string[] {
+  return s
+    .split(/[;|]/)
+    .map((x) => x.trim().toLowerCase().replace(/\s+/g, "_"))
+    .filter(Boolean);
+}
 
 export interface ImportResult {
   contacts: Contact[];
@@ -59,9 +68,13 @@ export function parseImportedList(csv: string): ImportResult {
     return result;
   }
   const idx = (c: string) => header.indexOf(c);
+  if (rows.length - 1 > MAX_IMPORT_ROWS) {
+    result.errors.push({ line: 1, message: `too many rows (max ${MAX_IMPORT_ROWS})` });
+    return result;
+  }
   rows.slice(1).forEach((r, n) => {
     const line = n + 2;
-    const get = (c: string) => (r[idx(c)] ?? "").trim();
+    const get = (c: string) => (idx(c) < 0 ? "" : (r[idx(c)] ?? "").trim());
     const name = get("name");
     const title = get("title");
     const company = get("company");
@@ -93,8 +106,8 @@ export function parseImportedList(csv: string): ImportResult {
       organization: canonical ?? company,
       brand: canonical && canonical.toLowerCase() !== company.toLowerCase() ? company : undefined,
       orgRoles: info?.orgRoles ?? ["other"],
-      market: "unspecified",
-      capabilities: info?.capabilities ?? [],
+      market: get("market") || "unspecified",
+      capabilities: [...new Set([...(info?.capabilities ?? []), ...splitList(get("capabilities"))])],
       linkedinUrl: linkedin || null,
       evidence,
       // An import alone never proves anything; the user must verify.

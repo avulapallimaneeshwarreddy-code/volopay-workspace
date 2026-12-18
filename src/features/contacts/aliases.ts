@@ -52,3 +52,9 @@ export function resolveOrg(name: string): string | null {
 export function orgInfo(canonical: string): OrgInfo | undefined {
   return ORG_DIRECTORY.find((o) => o.canonical === canonical);
 }
+
+/** Comparable key for a company: canonical name when known, else the normalised raw name (unseen companies). */
+export function companyKey(name: string): string {
+  const canon = resolveOrg(name);
+  return normalizeName(canon ?? name);
+}
