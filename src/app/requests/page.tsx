@@ -1,5 +1,5 @@
-import { RequestsList } from "@/components/requests/RequestsList";
+import { Home } from "@/components/requests/Home";
 
 export default function RequestsPage() {
-  return <RequestsList />;
+  return <Home />;
 }

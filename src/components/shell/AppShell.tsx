@@ -17,7 +17,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="glass sticky top-0 z-40 border-b border-hairline md:hidden">
+      <header className="sticky top-0 z-40 bg-black md:hidden">
         <div className="flex items-center justify-between px-4 py-2.5">
           <Link href="/" className="text-lg font-semibold tracking-[-0.03em]">
             <span className="brand-gradient-text">Hercules</span>
@@ -29,14 +29,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <div className="flex min-h-screen flex-1">
-        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 border-r border-hairline bg-white px-3 py-5 md:flex">
+        <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 bg-black px-3 py-5 md:flex">
           <Link href="/" className="px-3 text-xl font-semibold tracking-[-0.03em]">
             <span className="brand-gradient-text">Hercules</span>
           </Link>
           <div className="min-h-0 flex-1">
             <SideNav />
           </div>
-          <div className="flex flex-col gap-2 px-1">
+          <div className="flex flex-col gap-2 px-1 [&_label]:!text-white/70 [&_select]:!bg-white/15 [&_select]:!text-white [&_span]:!text-white/70">
             <ModeBadge />
             <UserSwitcher />
           </div>
