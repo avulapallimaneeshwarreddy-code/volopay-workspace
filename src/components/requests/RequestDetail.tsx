@@ -95,7 +95,7 @@ function Body({ request, reload }: { request: RequestRecord; reload: () => void 
         {active ? (
           <Composer key={active.id} requestId={request.id} contact={active} desiredNextStep={fields.desiredNextStep} />
         ) : (
-          <p className="text-sm text-muted">Choose a contact with &quot;Use in email&quot; to start a draft.</p>
+          <p className="text-sm text-muted">Select a contact to start a draft.</p>
         )}
       </div>
       <div id="followup" className="scroll-mt-16">

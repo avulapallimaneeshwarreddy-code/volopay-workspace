@@ -13,7 +13,7 @@ export function ContactCard({
   selected,
   busy,
   onUse,
-  onSave,
+  onSave: _onSave,
 }: {
   ranked: RankedContact;
   selected: boolean;
@@ -96,10 +96,7 @@ export function ContactCard({
         </dl>
         <div className="mt-5 flex flex-wrap gap-2">
           <Button disabled={busy} onClick={() => onUse(c)}>
-            Use in email
-          </Button>
-          <Button variant="secondary" disabled={busy || selected} onClick={() => onSave(c)}>
-            {selected ? "Saved to request" : "Save to request"}
+            {selected ? "Open draft" : "Select and draft"}
           </Button>
         </div>
       </article>
