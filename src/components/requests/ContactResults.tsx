@@ -1,6 +1,5 @@
 import type { Contact, RankedContact } from "@/contracts";
 import { EmptyState } from "@/components/ui/primitives";
-import Link from "next/link";
 import { ContactCard } from "./ContactCard";
 
 export function ContactResults({
@@ -49,13 +48,7 @@ export function ContactResults({
     <ul className="mb-3 flex flex-col gap-2" data-testid="no-verified-results">
       {noResults.map((n) => (
         <li key={n} className="rounded-2xl border border-dashed border-hairline p-3 text-sm text-foreground">
-          No verified contacts for {n}. Import a reviewed CSV or add one manually.{" "}
-          <Link
-            href="/contacts"
-            className="text-brand-indigo underline decoration-black/20 underline-offset-4 hover:decoration-current"
-          >
-            Go to Contacts
-          </Link>
+          No verified contacts for {n}. Try another company or role, or draft without a named contact.
         </li>
       ))}
     </ul>
