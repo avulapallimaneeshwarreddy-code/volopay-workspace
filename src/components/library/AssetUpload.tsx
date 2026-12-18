@@ -2,12 +2,14 @@
 import { useRef, useState } from "react";
 import { ASSET_STATES, type Library } from "@/contracts";
 import { uploadAsset } from "@/components/lib/client";
-import { Button, Card, ErrorNote, Field, Select, TextInput } from "@/components/ui/primitives";
+import { Button, Card, ErrorNote, Field, Select, TextArea, TextInput } from "@/components/ui/primitives";
+import { noteTag } from "./assetMeta";
 
 export function AssetUpload({ library, onUploaded }: { library: Library; onUploaded: () => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState("");
   const [tags, setTags] = useState("");
+  const [note, setNote] = useState("");
   const [product, setProduct] = useState("");
   const [publishState, setPublishState] = useState<string>("live");
   const [external, setExternal] = useState(false);
@@ -20,12 +22,20 @@ export function AssetUpload({ library, onUploaded }: { library: Library; onUploa
     if (!file) return setMsg({ ok: false, text: "Choose a file to upload." });
     setBusy(true);
     setMsg(undefined);
-    const res = await uploadAsset(file, { title, library, tags, product, publishState, approvedForExternal: external });
+    const res = await uploadAsset(file, {
+      title,
+      library,
+      tags: [tags, noteTag(note)].filter(Boolean).join(","),
+      product,
+      publishState,
+      approvedForExternal: external,
+    });
     setBusy(false);
     if (!res.ok) return setMsg({ ok: false, text: res.error.message });
     setMsg({ ok: true, text: `Uploaded ${res.data.title}.` });
     setTitle("");
     setTags("");
+    setNote("");
     if (fileRef.current) fileRef.current.value = "";
     onUploaded();
   };
@@ -45,25 +55,35 @@ export function AssetUpload({ library, onUploaded }: { library: Library; onUploa
         <Field id="up-title" label="Title" hint="Defaults to the file name">
           <TextInput id="up-title" value={title} onChange={(e) => setTitle(e.target.value)} />
         </Field>
-        <Field id="up-tags" label="Tags" hint="Comma separated">
-          <TextInput id="up-tags" value={tags} onChange={(e) => setTags(e.target.value)} />
-        </Field>
-        <Field id="up-product" label="Product">
-          <TextInput id="up-product" value={product} onChange={(e) => setProduct(e.target.value)} />
-        </Field>
-        <Field id="up-state" label="Publish state">
-          <Select id="up-state" value={publishState} onChange={(e) => setPublishState(e.target.value)}>
-            {ASSET_STATES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </Select>
-        </Field>
-        <label className="flex items-center gap-2 self-end text-sm">
-          <input type="checkbox" checked={external} onChange={(e) => setExternal(e.target.checked)} />
-          Approved for external sharing
-        </label>
+        <div className="md:col-span-2">
+          <Field id="up-note" label="Description" hint="Optional, one or two lines">
+            <TextArea id="up-note" rows={2} maxLength={160} value={note} onChange={(e) => setNote(e.target.value)} />
+          </Field>
+        </div>
+        <details className="md:col-span-2">
+          <summary className="cursor-pointer text-sm font-medium text-muted">More options</summary>
+          <div className="mt-4 grid gap-5 md:grid-cols-2">
+            <Field id="up-tags" label="Tags" hint="Comma separated">
+              <TextInput id="up-tags" value={tags} onChange={(e) => setTags(e.target.value)} />
+            </Field>
+            <Field id="up-product" label="Product">
+              <TextInput id="up-product" value={product} onChange={(e) => setProduct(e.target.value)} />
+            </Field>
+            <Field id="up-state" label="Publish state">
+              <Select id="up-state" value={publishState} onChange={(e) => setPublishState(e.target.value)}>
+                {ASSET_STATES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <label className="flex items-center gap-2 self-end text-sm">
+              <input type="checkbox" checked={external} onChange={(e) => setExternal(e.target.checked)} />
+              Approved for external sharing
+            </label>
+          </div>
+        </details>
         <div className="flex items-center gap-3 md:col-span-2">
           <Button type="submit" disabled={busy}>
             {busy ? "Uploading..." : "Upload"}
