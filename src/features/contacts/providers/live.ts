@@ -174,7 +174,8 @@ export class LiveProvider implements ContactProvider {
       );
     }
     const before = errors.size;
-    const all = (await Promise.all(queries.map((q) => this.run(backend, q, errors, max)))).flat();
+    const perQuery = await Promise.all(queries.map((q) => this.run(backend, q, errors, max)));
+    const all = perQuery.flat();
 
     const plan = rolePlan(f);
     const canon = resolveOrg(company);
@@ -234,13 +235,26 @@ export class LiveProvider implements ContactProvider {
     }
     if (groqKeys(this.env).length) {
       const ac = new AbortController();
-      const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
+      const timer = setTimeout(() => ac.abort(), 15000);
       try {
-        const cands = all.filter((pg) => mentionsCompany(pg.title + " " + pg.snippet, matchNames));
-        const people = await extractPeople(company, cands, this.env, this.opts.fetchImpl ?? fetch, ac.signal);
+        // One compact reading: dedupe, keep pages that name the company, and put the ones that mention a wanted role first.
+        const terms = plan.clusters.flatMap((c) => Object.keys(c.terms)).map((t) => t.toLowerCase());
+        const seenUrl = new Set<string>();
+        const cands = all
+          .filter((pg) => (seenUrl.has(pg.url) ? false : (seenUrl.add(pg.url), true)))
+          .filter((pg) => mentionsCompany(pg.title + " " + pg.snippet, matchNames))
+          .map((pg) => {
+            const t = (pg.title + " " + pg.snippet).toLowerCase();
+            return { pg, n: terms.filter((x) => t.includes(x)).length };
+          })
+          .sort((x, y) => y.n - x.n)
+          .slice(0, 14)
+          .map((x) => x.pg);
+        const found = await extractPeople(company, cands, this.env, this.opts.fetchImpl ?? fetch, ac.signal);
+        const people = found.map((p) => ({ ...p, pg: cands[p.hitIndex] }));
         for (const person of people) {
           const fit = roleFit(person.title, plan);
-          const pg = cands[person.hitIndex];
+          const pg = person.pg;
           const key = `${companyKey(company)}|${normalizeName(person.name)}`;
           if (
             fit.score <= 0 ||

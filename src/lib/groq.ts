@@ -67,6 +67,17 @@ export async function groqComplete(
         found.get(vision ? "v" : "c") ??
         (typeof body.model === "string" ? body.model : env.GROQ_MODEL || "openai/gpt-oss-120b");
       let res = await call(key, model);
+      if (res.status === 429) {
+        // Rate limits are per model: try smaller models before giving up on this key.
+        for (const alt of ["openai/gpt-oss-20b", "llama-3.1-8b-instant"]) {
+          if (alt === model) continue;
+          const r2 = await call(key, alt);
+          if (r2.status !== 429) {
+            res = r2;
+            break;
+          }
+        }
+      }
       if (res.status === 404 || res.status === 400) {
         const alt = await discoverModel(key, vision, fetchFn);
         if (alt && alt !== model) {

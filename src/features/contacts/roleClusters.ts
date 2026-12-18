@@ -224,10 +224,13 @@ export const TYPE_PLAN: Record<RequestType, [string, number][]> = {
     ["partnerships", 0.85],
     ["advisory", 0.7],
   ],
+  // Who to approach about a partnership: alliances first, then finance-transformation and product practice leads.
   technical_partnership: [
-    ["technical", 1],
-    ["partnerships", 0.85],
-    ["payments_tech", 0.7],
+    ["partnerships", 1],
+    ["advisory", 0.9],
+    ["ops", 0.85],
+    ["technical", 0.55],
+    ["payments_tech", 0.4],
   ],
 };
 
@@ -251,6 +254,12 @@ export const NEGATIVES = [
   "campus",
   "graduate",
   "apprentice",
+  "developer",
+  "programmer",
+  "mainframe",
+  "tester",
+  "qa engineer",
+  "support engineer",
 ];
 export const SDR_NEGATIVES = ["sales development", "sdr", "bdr", "business development representative"];
 export const ENGINEER_NEGATIVES = ["software engineer", "software developer"];

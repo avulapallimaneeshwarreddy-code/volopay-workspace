@@ -49,7 +49,13 @@ describe("role plan", () => {
       "exec",
       "ops_ap",
     ]);
-    expect(ids({ requestType: "technical_partnership" })).toEqual(["technical", "partnerships", "payments_tech"]);
+    expect(ids({ requestType: "technical_partnership" })).toEqual([
+      "partnerships",
+      "advisory",
+      "ops_ar",
+      "technical",
+      "payments_tech",
+    ]);
   });
   it("scores titles and applies negatives", () => {
     const plan = rolePlan(fields({ requestType: "direct_sales", product: "Accounts Payable" }));

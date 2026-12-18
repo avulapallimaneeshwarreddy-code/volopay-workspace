@@ -21,7 +21,7 @@ export async function extractPeople(
   _signal?: AbortSignal,
 ): Promise<LlmPerson[]> {
   if (hits.length === 0) return [];
-  const pages = hits.slice(0, 12).map((h, i) => `[${i}] ${h.title}\n${h.snippet.slice(0, 700)}`);
+  const pages = hits.slice(0, 14).map((h, i) => `[${i}] ${h.title}\n${h.snippet.slice(0, 450)}`);
   const r = await groqComplete(
     {
       temperature: 0,
@@ -35,7 +35,7 @@ export async function extractPeople(
         { role: "user", content: `Company: ${company}\n\n${pages.join("\n\n")}` },
       ],
     },
-    { env, fetchImpl, timeoutMs: 8000 },
+    { env, fetchImpl, timeoutMs: 15000 },
   );
   if (!r.text) return [];
   let rows: unknown;

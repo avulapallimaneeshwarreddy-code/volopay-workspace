@@ -3,6 +3,8 @@ import { fail, ok } from "@/lib/api";
 import { getAuthContext } from "@/lib/auth/context";
 import { rankContacts } from "@/features/contacts";
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
   const ctx = await getAuthContext();
   if (!ctx) return fail("unauthenticated", "Sign in required");

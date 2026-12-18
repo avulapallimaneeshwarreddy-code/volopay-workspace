@@ -17,7 +17,6 @@ export async function POST(req: Request) {
     {
       p_email: email,
       p_password: password,
-      p_secret: secret,
     } as never,
   );
   if (ensured.error) return NextResponse.json({ ok: false, error: "Could not create your account." }, { status: 500 });

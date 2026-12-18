@@ -64,6 +64,9 @@ export interface RoleFit {
   negative: string | null;
 }
 
+const JUNIOR = /\b(analyst|associate|specialist|consultant|accountant|clerk|assistant|executive officer|trainee)\b/;
+const SENIOR =
+  /\b(partner|director|head|vp|vice president|principal|lead|leader|chief|manager|president|managing|founder|owner)\b/;
 const has = (text: string, term: string) => ` ${text} `.includes(` ${normRole(term)} `);
 
 /** Score a designation against the plan. Negative keyword or no relevant keyword gives score 0. */
@@ -80,7 +83,10 @@ export function roleFit(designation: string, plan: RolePlan): RoleFit {
       if (!best || w * c.mult > best.w) best = { w: w * c.mult, cluster: c };
     }
   }
-  if (!best) return { score: 0, matched: [], cluster: null, negative: null };
+  // Individual contributors (analysts, associates, consultants...) are not who you approach about a partnership.
+  if (JUNIOR.test(d) && !SENIOR.test(d)) return { score: 0, matched: [], cluster: null, negative: "junior role" };
+  // Weak single-word matches (for example "cards" in an engineer's headline) are not a fit.
+  if (!best || best.w < 0.4) return { score: 0, matched: [], cluster: null, negative: null };
   const bonus = Math.min(3, matched.size - 1) * 0.05;
   return {
     score: Math.round((best.w + bonus) * 1000) / 1000,
