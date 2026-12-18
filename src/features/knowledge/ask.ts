@@ -75,7 +75,7 @@ export async function ask(ctx: AuthContext, input: unknown): Promise<Result<AskA
   const hits = await search(ctx, question, { library, limit: 8 });
   const strong = hits.filter((h) => h.coverage >= 0.4);
   const diag: { note?: string } = {};
-  if (groqConfigured() && !(strong.length && isConflicting(distinctCites(strong)))) {
+  if (groqConfigured()) {
     // Web only when the library does not already answer the question well.
     const live = await askLive(
       ctx,
