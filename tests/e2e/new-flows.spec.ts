@@ -78,6 +78,7 @@ test("contact cards show LinkedIn, website and public details with sources", asy
   await page.goto("/requests/new");
   await page.getByLabel("What do you need?").fill("Issuing APIs and sandbox for commercial cards");
   await page.getByRole("button", { name: "Extract fields" }).click();
+  await page.getByText("Edit details (optional)").click();
   await page.getByRole("radio", { name: /issuing apis/i }).check({ force: true });
   await page.getByRole("button", { name: "Find contacts" }).click();
   const row = page.getByTestId("contact-row").first();
