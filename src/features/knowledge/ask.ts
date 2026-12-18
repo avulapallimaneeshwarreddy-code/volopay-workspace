@@ -1,6 +1,8 @@
 import type { AskAnswer, AuthContext, Citation } from "@/contracts";
 import { AskInput } from "@/contracts";
 import { aiProvider } from "@/integrations/ai";
+import { askLive } from "./ask-live";
+import { groqConfigured } from "./llm/groq";
 import { llmAnswer, type LlmAnswer } from "./llm/answer";
 import { search, tokenize, type Hit } from "./search";
 import { errR, okR, type Result } from "./types";
@@ -54,6 +56,14 @@ function isConflicting(cites: { c: Citation; hit: Hit }[]): boolean {
   return false;
 }
 
+function distinctCites(strong: Hit[]) {
+  const seen = new Set<string>();
+  return strong
+    .filter((h) => !seen.has(h.asset.id) && !!seen.add(h.asset.id))
+    .slice(0, 3)
+    .map((h) => ({ c: toCitation(h), hit: h }));
+}
+
 export const NO_EVIDENCE =
   "No supporting evidence was found in the documents you can access, so I can't answer this from the library.";
 
@@ -64,12 +74,22 @@ export async function ask(ctx: AuthContext, input: unknown): Promise<Result<AskA
 
   const hits = await search(ctx, question, { library, limit: 8 });
   const strong = hits.filter((h) => h.coverage >= 0.4);
+  if (groqConfigured() && !(strong.length && isConflicting(distinctCites(strong)))) {
+    // Web only when the library does not already answer the question well.
+    const live = await askLive(
+      ctx,
+      question,
+      strong,
+      toCitation,
+      !!library,
+      !strong.length || strong[0].coverage < 0.67,
+    );
+    if (live) return okR(live);
+  }
   if (!strong.length) return okR({ answer: NO_EVIDENCE, citations: [], evidence: "none" });
 
   // One citation per asset first (diversity), up to 3.
-  const seen = new Set<string>();
-  const picked = strong.filter((h) => !seen.has(h.asset.id) && !!seen.add(h.asset.id)).slice(0, 3);
-  const cites = picked.map((h) => ({ c: toCitation(h), hit: h }));
+  const cites = distinctCites(strong);
   const citations = cites.map((x) => x.c);
   const conflicting = isConflicting(cites);
   const evidence: AskAnswer["evidence"] = conflicting

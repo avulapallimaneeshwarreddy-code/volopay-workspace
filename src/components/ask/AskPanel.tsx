@@ -5,6 +5,9 @@ import { askVolopay } from "@/components/lib/client";
 import { markAsked } from "./asked";
 import { Badge, Button, Card, ErrorNote, Field, FixtureNotice, Select, TextInput } from "@/components/ui/primitives";
 
+const sourceKind = (assetId: string) =>
+  assetId.startsWith("web:") ? "Web" : assetId.startsWith("drive:") ? "Product (Drive)" : "Library";
+
 const EVIDENCE_TONE = { supported: "green", partial: "amber", conflicting: "red", none: "slate" } as const;
 
 export function AskPanel() {
@@ -34,7 +37,11 @@ export function AskPanel() {
     <div className="flex max-w-[820px] flex-col gap-6">
       <Card>
         <form onSubmit={submit} className="grid gap-5">
-          <Field id="ask-q" label="Ask a question" hint="Answers cite only documents you can access.">
+          <Field
+            id="ask-q"
+            label="Ask a question"
+            hint="Searches the Library, the Shared Drive and the web. Answers cite their sources."
+          >
             <TextInput
               id="ask-q"
               value={question}
@@ -77,8 +84,10 @@ export function AskPanel() {
               <ol className="mt-1 list-decimal pl-5 text-sm">
                 {answer.citations.map((c, i) => (
                   <li key={`${c.assetId}-${i}`} className="mb-2" data-testid="citation">
+                    <Badge tone="slate">{sourceKind(c.assetId)}</Badge>{" "}
                     <a
                       href={c.url}
+                      {...(c.assetId.includes(":") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       className="font-medium text-brand-indigo underline decoration-black/20 underline-offset-4 hover:decoration-current"
                     >
                       {c.title}
