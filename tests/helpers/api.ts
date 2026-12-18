@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- loosely typed API envelopes in black-box tests */
 import type { FixtureUser } from "./shared";
 
-export const BASE_URL = process.env.BASE_URL ?? "http://localhost:3100";
+export const BASE_URL = process.env.APP_URL ?? "http://localhost:3100";
 
 export interface CallOpts {
   user?: FixtureUser | null;

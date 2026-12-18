@@ -27,3 +27,9 @@ export async function rankContacts(
   const providerLabel = providers.map((p) => (p as { label?: string }).label ?? p.id).join(" | ");
   return { contacts: rankContactList([...seen.values()], fields, opts), providerLabel };
 }
+
+import { SEEDED_CONTACTS, SYNTHETIC_CONTACTS } from "./fixtures";
+/** Server-side lookup of a directory contact by id (seeded + synthetic). */
+export function findKnownContact(id: string) {
+  return [...SEEDED_CONTACTS, ...SYNTHETIC_CONTACTS].find((c) => c.id === id) ?? null;
+}

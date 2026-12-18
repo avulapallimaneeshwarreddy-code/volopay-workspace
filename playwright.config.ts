@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.PORT ?? 3100);
-const BASE_URL = process.env.BASE_URL ?? `http://localhost:${PORT}`;
+const BASE_URL = process.env.APP_URL ?? `http://localhost:${PORT}`;
 // Set PW_SERVER=dev for a faster local loop (next dev). CI uses the production build.
 const command =
   process.env.PW_SERVER === "dev" ? `npm run dev -- -p ${PORT}` : `npm run build && npm run start -- -p ${PORT}`;

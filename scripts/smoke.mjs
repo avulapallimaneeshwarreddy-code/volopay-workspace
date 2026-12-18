@@ -5,7 +5,7 @@
  * i.e. local/preview; NEVER enable on a real deployment).
  * Exit code 0 = all checks passed.
  */
-const base = (process.argv[2] ?? process.env.BASE_URL ?? "").replace(/\/$/, "");
+const base = (process.argv[2] ?? process.env.APP_URL ?? "").replace(/\/$/, "");
 if (!base) {
   console.error("usage: node scripts/smoke.mjs <base-url>");
   process.exit(2);
