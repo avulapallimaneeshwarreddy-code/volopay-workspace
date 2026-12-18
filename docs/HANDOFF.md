@@ -80,3 +80,9 @@ Do not claim live discovery unless a search key is configured, do not claim emai
 - Search over title, tags and note; file-type chips; list/grid toggle (Design opens as a grid with lazy thumbnails for image files). Upload is a button that opens a short form (file, title, optional description); tags, product, state and external approval sit under "More options".
 - Assets imported from Drive (tag `drive:<id>`) show "Open in Drive" instead of Download.
 - Descriptions are stored as a `note:` tag because the Asset contract has no description field; the UI hides `note:`/`drive:` tags.
+
+## Drive text stored in the library (branch feat/drive-index)
+
+- Drive-imported assets start with one catalogue chunk (title, path, link). `POST /api/admin/drive-index` (admin, session/RLS, batches of 10) reads each file via the service account and stores its text as chunks 1..40 (`repo.addChunks`). The Admin > Drive card has a "Read file text for Ask" button that loops until done. Ask also stores a file's text the first time it has to read it live.
+- Anything that searches the library (Ask, Mail drafts, Decks) now finds that text. Needs `GOOGLE_DRIVE_SERVICE_ACCOUNT_JSON`/`GOOGLE_DRIVE_ROOT_ID` in Production and the account as Viewer on the Shared Drive.
+- Not done: refreshing text of files changed in Drive after indexing (chunks are only added, no delete, because chunk delete RLS is unverified).
