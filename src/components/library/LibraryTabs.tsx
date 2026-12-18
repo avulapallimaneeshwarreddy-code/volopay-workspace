@@ -6,7 +6,6 @@ import { fetchMe } from "@/components/lib/user";
 const TABS = [
   { href: "/library/product", label: "Product Hub" },
   { href: "/library/design", label: "Design Library" },
-  { href: "/ask", label: "Ask Hercules" },
   { href: "/vault", label: "Leadership Vault", leadership: true },
   { href: "/builder", label: "Deck Builder" },
 ];

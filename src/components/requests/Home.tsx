@@ -103,7 +103,6 @@ export function Home() {
           ["/requests/new", "New request"],
           ["/mail", "Mail"],
           ["/library/product", "Library"],
-          ["/ask", "Ask"],
         ].map(([h, l]) => (
           <Link
             key={h}

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { AskLauncher } from "./AskLauncher";
 import { ModeBadge } from "./ModeBadge";
 import { SideNav } from "./SideNav";
 import { UserSwitcher } from "./UserSwitcher";
@@ -47,6 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
       </div>
+      <AskLauncher />
     </div>
   );
 }
