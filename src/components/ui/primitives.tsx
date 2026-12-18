@@ -39,7 +39,7 @@ export function Button({
   );
 }
 
-const fieldBase = `w-full rounded-xl border border-black/15 bg-white px-3.5 py-2.5 text-sm text-[#1d1d1f] placeholder:text-[#6e6e73] shadow-[inset_0_1px_0_rgba(0,0,0,0.02)] transition duration-150 hover:border-black/25 focus:border-brand-indigo focus:outline-none focus:ring-4 focus:ring-brand-indigo/20 disabled:bg-black/[0.03] disabled:text-[#6e6e73]`;
+const fieldBase = `w-full rounded-2xl border-2 border-black/80 bg-white px-4 py-2.5 text-sm text-[#1d1d1f] placeholder:text-[#6e6e73] shadow-[inset_0_1px_0_rgba(0,0,0,0.02)] transition duration-150 hover:border-black focus:border-brand-indigo focus:outline-none focus:ring-4 focus:ring-brand-indigo/20 disabled:bg-black/[0.03] disabled:text-[#6e6e73]`;
 
 export function Field({
   label,
@@ -74,13 +74,7 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return (
-    <section
-      className={`animate-rise rounded-[20px] border border-hairline bg-surface p-6 shadow-soft md:p-7 ${className}`}
-    >
-      {children}
-    </section>
-  );
+  return <section className={`animate-rise rounded-3xl bg-[#f5f5f7] p-6 md:p-7 ${className}`}>{children}</section>;
 }
 
 export function Badge({
@@ -108,9 +102,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="animate-rise mb-10 flex flex-wrap items-end justify-between gap-4 pt-2">
       <div className="min-w-0">
-        <h1 className="text-[2rem] font-semibold leading-[1.1] tracking-[-0.035em] text-[#1d1d1f] md:text-[2.5rem]">
-          {title}
-        </h1>
+        <h1 className="text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-[#1d1d1f] md:text-5xl">{title}</h1>
         {subtitle ? <p className="mt-2 max-w-2xl text-base text-muted md:text-lg">{subtitle}</p> : null}
       </div>
       {actions}
@@ -128,7 +120,7 @@ export function ErrorNote({ message }: { message: string }) {
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-[20px] border border-dashed border-black/15 bg-black/[0.015] px-8 py-12 text-center">
+    <div className="rounded-3xl border-2 border-dashed border-black/20 bg-[#f5f5f7] px-8 py-12 text-center">
       <p className="text-base font-semibold text-[#1d1d1f]">{title}</p>
       {children ? <div className="mt-1.5 text-sm text-muted">{children}</div> : null}
     </div>

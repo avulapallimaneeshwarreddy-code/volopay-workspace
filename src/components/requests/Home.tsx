@@ -49,9 +49,8 @@ export function Home() {
         <h1 className="text-4xl font-semibold tracking-[-0.04em] text-[#1d1d1f] md:text-5xl">
           What do you want to do?
         </h1>
-        <Card className="mt-5 !rounded-3xl !border-0 !bg-[#f5f5f7] !shadow-none">
+        <Card className="mt-5">
           <TextArea
-            className="!rounded-3xl !border-2 !border-black !bg-white"
             id="home-need"
             aria-label="What do you want to do?"
             rows={3}
@@ -70,7 +69,7 @@ export function Home() {
         <h2 id="needs-you" className="mb-3 text-lg font-semibold tracking-[-0.025em]">
           Needs you now
         </h2>
-        <Card className="!rounded-3xl !border-0 !bg-[#f5f5f7] !shadow-none">
+        <Card>
           {loading || !data ? (
             <p role="status" className="text-sm text-muted">
               Loading...
@@ -97,9 +96,7 @@ export function Home() {
             All requests
           </h2>
         </div>
-        <Card className="!rounded-3xl !border-0 !bg-[#f5f5f7] !shadow-none">
-          {loading || !data ? null : <RequestTable rows={data.rows} />}
-        </Card>
+        <Card>{loading || !data ? null : <RequestTable rows={data.rows} />}</Card>
       </section>
       <nav aria-label="Quick links" className="flex flex-wrap gap-2">
         {[
