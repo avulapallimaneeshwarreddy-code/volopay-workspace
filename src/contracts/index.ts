@@ -30,8 +30,7 @@ export type ApiErrorCode =
   | "send_uncertain"
   | "internal";
 export type ApiResult<T> =
-  | { ok: true; data: T }
-  | { ok: false; error: { code: ApiErrorCode; message: string; details?: unknown } };
+  { ok: true; data: T } | { ok: false; error: { code: ApiErrorCode; message: string; details?: unknown } };
 
 // ---------- Contacts ----------
 export const REQUEST_TYPES = [
