@@ -42,28 +42,4 @@ insert into public.mailboxes (id, workspace_id, owner_user_id, email, display_na
    '00000000-0000-0000-0000-000000000001', 'product@volopay.test', 'Product (synthetic)', 'test_sink')
 on conflict do nothing;
 
--- Synthetic assets. Content is invented for testing only.
-insert into public.assets (id, workspace_id, library, owner, title, file_type, product, publish_state, revision,
-                           tags, approved_for_external, restricted, storage_path) values
-  ('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000a1', 'product', 'product@volopay.test',
-   'Cards product overview', 'pdf', 'AP > Cards', 'live', 1, '{cards,overview}', true, false,
-   '00000000-0000-0000-0000-0000000000a1/product/cards-product-overview.pdf'),
-  ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000a1', 'leadership', 'leadership@volopay.test',
-   'FY27 strategy sample', 'pdf', null, 'live', 1, '{strategy,confidential}', false, true,
-   '00000000-0000-0000-0000-0000000000a1/leadership/fy27-strategy-sample.pdf')
-on conflict do nothing;
-
-insert into public.chunks (id, workspace_id, asset_id, text, section, page) values
-  ('00000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000c1',
-   'Synthetic: Volopay corporate cards support virtual and physical issuance with per-card spend limits.', 'Overview', 1),
-  ('00000000-0000-0000-0000-0000000000d2', '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000c1',
-   'Synthetic: Card controls include merchant category restrictions and receipt capture.', 'Controls', 2),
-  ('00000000-0000-0000-0000-0000000000d3', '00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000c2',
-   'Synthetic CONFIDENTIAL: FY27 plan prioritises card network partnerships over new geographies.', 'Priorities', 1)
-on conflict do nothing;
-
-insert into public.generated_artifacts (id, workspace_id, name, format, source_asset_ids, restricted_by, created_by) values
-  ('00000000-0000-0000-0000-0000000000e1', '00000000-0000-0000-0000-0000000000a1', 'Strategy brief (synthetic).pptx', 'pptx',
-   '{00000000-0000-0000-0000-0000000000c1,00000000-0000-0000-0000-0000000000c2}', '{product,leadership}',
-   '00000000-0000-0000-0000-000000000003')
-on conflict do nothing;
+-- Knowledge assets and chunks live in seed_knowledge.sql (UUIDs are v4-shaped so zod accepts them).
