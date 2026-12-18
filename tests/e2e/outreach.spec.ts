@@ -12,12 +12,13 @@ test("create, save, draft, send once, reload shows saved next action", async ({ 
   await page.goto("/requests/new");
   await page.getByLabel("What do you need?").fill(`Issuing APIs and sandbox ${marker}`);
   await page.getByRole("button", { name: "Extract fields" }).click();
+  await page.getByText("Edit details (optional)").click();
   await page.getByRole("radio", { name: /issuing apis/i }).check({ force: true });
   await page.getByRole("button", { name: "Find contacts" }).click();
   await page
     .getByTestId("contact-row")
     .first()
-    .getByRole("button", { name: /use in email/i })
+    .getByRole("button", { name: /select and draft|use in email/i })
     .click();
   await expect(page).toHaveURL(/\/requests\/[0-9a-f-]{36}/);
 

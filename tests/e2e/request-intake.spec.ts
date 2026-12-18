@@ -7,6 +7,7 @@ test("extraction fills dropdowns, chips and the search plan", async ({ page }) =
   await page.goto("/requests/new");
   await page.getByLabel("What do you need?").fill("I want a KPMG partnership for account receivables");
   await page.getByRole("button", { name: "Extract fields" }).click();
+  await page.getByText("Edit details (optional)").click();
   await expect(page.getByLabel("What do you want to do?")).toHaveValue("technical_partnership");
   await expect(page.getByLabel("Volopay product")).toHaveValue("Accounts Receivable");
   await expect(page.getByRole("button", { name: "Remove KPMG" })).toBeVisible();
@@ -19,6 +20,7 @@ test("dropdowns and chips keep text and fields in sync", async ({ page }) => {
   await page.goto("/requests/new");
   await page.getByLabel("What do you need?").fill("Hello");
   await page.getByRole("button", { name: "Extract fields" }).click();
+  await page.getByText("Edit details (optional)").click();
   await page.getByLabel("What do you need?").fill("");
   await page.getByLabel("What do you want to do?").selectOption("direct_sales");
   await page.getByLabel("Volopay product").selectOption("Treasury");
@@ -74,6 +76,7 @@ test("voice transcript is appended, then extracted on stop", async ({ page }) =>
   await expect(page.getByText("Listening")).toBeVisible();
   await expect(page.getByLabel("What do you need?")).toHaveValue(/Deloitte partnership for payables/);
   await page.getByRole("button", { name: "Stop voice input" }).click();
+  await page.getByText("Edit details (optional)").click();
   await expect(page.getByLabel("Volopay product")).toHaveValue("Accounts Payable");
   await expect(page.getByRole("button", { name: "Remove Deloitte" })).toBeVisible();
 });

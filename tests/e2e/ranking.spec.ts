@@ -9,6 +9,7 @@ async function rank(page: import("@playwright/test").Page, objective: RegExp) {
     .getByLabel("What do you need?")
     .fill("Explore issuing and processing for virtual commercial cards in India");
   await page.getByRole("button", { name: "Extract fields" }).click();
+  await page.getByText("Edit details (optional)").click();
   await page.getByRole("radio", { name: objective }).check({ force: true });
   await page.getByRole("button", { name: "Find contacts" }).click();
   const rows = page.getByTestId("contact-row");
