@@ -9,6 +9,12 @@ import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
  */
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  // A sign-in link that lands on "/" with a code (when the auth Site URL is the app root) is completed here.
+  if (pathname === "/" && req.nextUrl.searchParams.get("code")) {
+    return NextResponse.redirect(
+      new URL(`/auth/callback?code=${encodeURIComponent(req.nextUrl.searchParams.get("code")!)}`, req.url),
+    );
+  }
   const isApi = pathname.startsWith("/api");
   if (process.env.AUTH_MODE === "fixture") {
     if (isApi || pathname === "/login" || pathname.startsWith("/auth/") || req.cookies.get("fixture_user")?.value)
