@@ -24,6 +24,20 @@ Static code review of main (direct login, drive index, contact links). Not run a
 - **S2 host filter too broad.** `SKIP_HOSTS` contains `x\.` unanchored, so any host label ending in x (wix, box, dropbox, index) is skipped as a possible website. Anchor to the registrable domain (`(^|\.)x\.com$`).
 - **S2** website derived from a search hit is labelled with `sourceUrl` but not clearly marked "found via search" in `ContactCard`; show as unverified. Org-level LinkedIn company page is not returned (per-contact only).
 
+## Decks (`32bbee6`, `9f14b4d`) - owner: decks thread
+
+- **S1 leak risk in auto-pick.** `autoPickAssets` takes any asset the user can read, including restricted libraries (people/leadership), matched on loose substrings of the request and body text. A request like "pitch plan" can pull a "Hiring plan" into an external-facing deck. Restrict auto-pick to live, externally-approved Product/Design assets (non-archived) and show the chosen files to the user before generating.
+- **S1 noisy matching.** `m.includes(t) || t.includes(m)` with 3-letter terms (e.g. "car" matches "card", "ap" style stems) and unscored common words; also loads every chunk for the whole workspace on each request. Use whole-word match and only query chunks for candidate assets.
+- **S2 dead code.** `products.ts`, `products.test.ts` and `PRODUCTS`/`autoSelect` (from `9f14b4d`) are no longer used by `DeckBuilder.tsx` after `32bbee6`; the product picker was lost in the merge. Decide which UX wins and delete the other.
+- **S2 manual path hidden.** "Preview outline" and "Create" stay disabled until sources are ticked, but the picker is now collapsed under "Refine sources" with no hint why the buttons are disabled. Open the details by default or explain the disabled state.
+- **S2** "Create deck with AI" no longer shows which files were auto-picked; the artifact notes should list them.
+
+## design-align and Requests (`23afdcb`, `b79a6fd`) - owner: design thread
+
+- **S2 Requests mic** (`VoiceInput` on Home): works only in Chromium/Safari; unsupported browsers render nothing, which is fine, but recording keeps running when the user clicks Go and the final transcript is not re-read (`onDone` is a no-op). Stop recognition in `go()`.
+- **S2** Quick-links nav removed from Home; confirm e2e/Playwright specs no longer reference it (none found by grep in `tests/`).
+- Not run: full e2e, mobile and keyboard pass; layout commits (`b79a6fd`) only skimmed.
+
 ## Not reviewed in depth
 
-design-align (UI) and decks (auto-pick sources): spot-checked commit messages only. Suggest running the e2e suite and a keyboard/mobile pass on the Requests mic input and the Builder "Adjust sources" flow.
+Nothing was run against live; run `npm run check` and the Playwright suite on main to confirm.
