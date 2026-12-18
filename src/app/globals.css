@@ -1,19 +1,60 @@
 @import "tailwindcss";
 
+/* Hercules design tokens: Apple-grade restraint, Volopay brand (black ground, Manrope, peach→pink→violet→indigo gradient). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fbfbfd;
+  --foreground: #1d1d1f;
+  --surface: #ffffff;
+  --muted: #6e6e73;
+  --hairline: rgba(0, 0, 0, 0.08);
+  --brand-peach: #fbb394;
+  --brand-pink: #f0507f;
+  --brand-violet: #c35fc0;
+  --brand-indigo: #5459c4;
+  --ink: #000000;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-hairline: var(--hairline);
+  --color-ink: var(--ink);
+  --color-brand-peach: var(--brand-peach);
+  --color-brand-pink: var(--brand-pink);
+  --color-brand-violet: var(--brand-violet);
+  --color-brand-indigo: var(--brand-indigo);
+  --font-sans: var(--font-manrope), -apple-system, "SF Pro Display", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 30px rgba(0, 0, 0, 0.06);
+  --radius-card: 20px;
 }
 
+html {
+  scroll-behavior: smooth;
+}
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-manrope), -apple-system, system-ui, sans-serif;
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 {
+  letter-spacing: -0.03em;
+}
+.brand-gradient-text {
+  background: linear-gradient(90deg, var(--brand-peach), var(--brand-pink) 40%, var(--brand-violet) 70%, var(--brand-indigo));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
