@@ -7,6 +7,9 @@ import { createSupabaseStore } from "./store/supabase-store";
 
 /** Live check against the staging project. Run with SUPABASE_TEST=1. Synthetic data only; cleaned up after. */
 const live = process.env.SUPABASE_TEST === "1";
+/** Demo users' passwords were randomised on the live project: pass the current one in DEMO_USER_PASSWORD. */
+const PASSWORD = process.env.DEMO_USER_PASSWORD ?? "";
+if (live && !PASSWORD) throw new Error("SUPABASE_TEST=1 needs DEMO_USER_PASSWORD (see docs/HANDOFF.md)");
 const WS = "00000000-0000-0000-0000-0000000000a1";
 
 function env() {
@@ -29,7 +32,7 @@ async function signIn(name: string) {
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await db.auth.signInWithPassword({
     email: `${name}@volopay.test`,
-    password: "volopay-test-1234",
+    password: PASSWORD,
   });
   if (error || !data.user) throw new Error(`sign-in failed: ${error?.message}`);
   const ctx: AuthContext = {

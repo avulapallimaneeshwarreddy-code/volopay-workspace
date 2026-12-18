@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 export type FixtureUser = "product" | "regular" | "leadership";
-export const OUTBOX = path.resolve(process.cwd(), ".data/outbox.json");
+/** Same location the test_sink provider writes to (OUTREACH_DATA_DIR, default .data). */
+export const OUTBOX = path.resolve(process.env.OUTREACH_DATA_DIR ?? path.join(process.cwd(), ".data"), "outbox.json");
 
 /** Read test_sink deliveries written by the mail provider (.data/outbox.json). Missing file => []. */
 export function readOutbox(): Record<string, unknown>[] {

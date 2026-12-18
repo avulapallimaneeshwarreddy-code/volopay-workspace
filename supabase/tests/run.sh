@@ -11,7 +11,13 @@ trap '"$PGBIN/pg_ctl" -D "$DIR" -m immediate stop >/dev/null 2>&1 || true; rm -r
 "$PGBIN/pg_ctl" -D "$DIR" -o "-p $PORT -k $DIR" -l "$DIR/log" -w start >/dev/null
 P="$PGBIN/psql -h $DIR -p $PORT -v ON_ERROR_STOP=1 -q -d postgres"
 $P -f "$HERE/_stub.sql"
-for f in "$SB"/migrations/*.sql; do echo "migrate $(basename "$f")"; $P -f "$f"; done
-$P -f "$SB/seed.sql"
+# seed.sql must run after the schema but before 0011 (which adds a user to the seeded workspace)
+# and 0012 (whose trigger rejects the non-@volopay.co demo addresses), matching the live order.
+SEEDED=0
+for f in "$SB"/migrations/*.sql; do
+  case "$(basename "$f")" in 20260101000011_*|20260101000012_*) [ $SEEDED = 1 ] || { echo "seed"; $P -f "$SB/seed.sql"; $P -f "$SB/seed_knowledge.sql"; SEEDED=1; };; esac
+  echo "migrate $(basename "$f")"; $P -f "$f"
+done
+[ $SEEDED = 1 ] || { $P -f "$SB/seed.sql"; $P -f "$SB/seed_knowledge.sql"; }
 if OUT=$($P -f "$HERE/policies.sql" 2>&1); then echo "$OUT" | grep -E 'ok -'; echo "ALL POLICY TESTS PASSED"
 else echo "$OUT" | grep -E 'ok -|FAIL|ERROR'; echo "POLICY TESTS FAILED"; exit 1; fi

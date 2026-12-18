@@ -10,7 +10,9 @@ import { createSupabaseRepo } from "./supabase-repo";
 /** Live access-matrix against the staging project. Run with SUPABASE_TEST=1 (reads .env.local, never prints keys). */
 const live = process.env.SUPABASE_TEST === "1";
 const WS = "00000000-0000-0000-0000-0000000000a1";
-const PASSWORD = "volopay-test-1234";
+/** Demo users' passwords were randomised on the live project: pass the current one in DEMO_USER_PASSWORD. */
+const PASSWORD = process.env.DEMO_USER_PASSWORD ?? "";
+if (live && !PASSWORD) throw new Error("SUPABASE_TEST=1 needs DEMO_USER_PASSWORD (see docs/HANDOFF.md)");
 
 function env(): { url: string; key: string } {
   let url = process.env.NEXT_PUBLIC_SUPABASE_URL;

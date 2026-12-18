@@ -36,7 +36,10 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 if (!url || !key) throw new Error("Supabase env missing (use --env-file=.env.local)");
 const sb = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-const { data: s, error: e } = await sb.auth.signInWithPassword({ email: OWNER, password: "volopay-test-1234" });
+// Demo users' passwords were randomised on the live project: pass the current one in DEMO_USER_PASSWORD.
+const PASSWORD = process.env.DEMO_USER_PASSWORD;
+if (!PASSWORD) throw new Error("Set DEMO_USER_PASSWORD (see docs/HANDOFF.md)");
+const { data: s, error: e } = await sb.auth.signInWithPassword({ email: OWNER, password: PASSWORD });
 if (e || !s.user) throw new Error(`sign in failed: ${e?.message}`);
 const { data: mem, error: me } = await sb.from("memberships").select("workspace_id").eq("user_id", s.user.id);
 if (me || !mem?.length) throw new Error(`no workspace membership: ${me?.message}`);
