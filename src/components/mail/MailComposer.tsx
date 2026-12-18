@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useStatus } from "@/components/lib/status";
 import { MailTabs } from "./MailTabs";
 import { Banner, Card, Field, inputCls, PageShell, primaryBtn } from "./ui";
 
@@ -10,6 +11,7 @@ interface Result<T> {
 }
 
 export function MailComposer() {
+  const testMode = useStatus()?.mailProvider === "test_sink";
   const [to, setTo] = useState("");
   const [context, setContext] = useState("");
   const [notes, setNotes] = useState("");
@@ -94,7 +96,7 @@ export function MailComposer() {
           </Field>
           <Field label="Attachments">
             <input
-              className={`${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-sm`}
+              className={`${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-black/[0.06] file:px-3 file:py-1.5 file:text-sm`}
               type="file"
               multiple
               onChange={(e) => setFiles(Array.from(e.target.files ?? []))}
@@ -114,17 +116,17 @@ export function MailComposer() {
                 <textarea className={inputCls} rows={14} value={body} onChange={(e) => setBody(e.target.value)} />
               </Field>
               {files.length > 0 && (
-                <p className="text-xs text-neutral-500">Attached: {files.map((f) => f.name).join(", ")}</p>
+                <p className="text-xs text-muted">Attached: {files.map((f) => f.name).join(", ")}</p>
               )}
               <div className="flex items-center justify-between gap-3">
-                <span className="truncate text-sm text-neutral-500">To: {to || "add a recipient"}</span>
+                <span className="truncate text-sm text-muted">To: {to || "add a recipient"}</span>
                 <button className={primaryBtn} disabled={busy || !to || !subject || !body} onClick={send}>
-                  Send email
+                  {testMode ? "Send email (test sink, not delivered)" : "Send email"}
                 </button>
               </div>
             </>
           ) : (
-            <p className="rounded-xl border border-dashed border-neutral-300 px-4 py-12 text-center text-sm text-neutral-500">
+            <p className="rounded-3xl border-2 border-dashed border-black/20 bg-white px-4 py-12 text-center text-sm text-muted">
               Your draft will appear here for review before sending.
             </p>
           )}

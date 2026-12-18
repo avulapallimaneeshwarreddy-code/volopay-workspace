@@ -81,7 +81,7 @@ export function LinkedInNotes() {
         <Card title="1. Profile">
           <Field label="Screenshots" hint="Experience and title card">
             <input
-              className={`${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-neutral-100 file:px-3 file:py-1.5 file:text-sm`}
+              className={`${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-black/[0.06] file:px-3 file:py-1.5 file:text-sm`}
               type="file"
               accept="image/*"
               multiple
@@ -129,7 +129,7 @@ export function LinkedInNotes() {
           <Field label="Template" hint="Saved on this device">
             <textarea className={inputCls} rows={11} value={template} onChange={(e) => setTemplate(e.target.value)} />
           </Field>
-          <p className="text-xs text-neutral-500">
+          <p className="text-xs text-muted">
             Placeholders: {"{first_name} {company} {role} {highlight} {sender_name} {sender_role}"}
           </p>
           <button className={ghostBtn} onClick={saveTemplate}>
