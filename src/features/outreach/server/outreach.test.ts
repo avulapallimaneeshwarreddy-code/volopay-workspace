@@ -55,6 +55,8 @@ const asset = (o: Partial<Asset>): Asset => ({
   ...o,
 });
 
+const EMPTY_CATALOG = { list: async () => [], get: async () => null, content: async () => null };
+
 let dir: string;
 let sendMock: ReturnType<typeof vi.fn>;
 function provider(impl: MailProvider["send"]): MailProvider {
@@ -149,12 +151,12 @@ describe.each(backends)("outreach contract ($name)", (be) => {
     await be.init();
     setRepoForTests(be.fresh());
     setMailProviderForTests(provider(okSend));
-    setAssetCatalog(null);
+    setAssetCatalog(EMPTY_CATALOG);
   });
   afterEach(async () => {
     setRepoForTests(null);
     setMailProviderForTests(null);
-    setAssetCatalog(null);
+    setAssetCatalog(EMPTY_CATALOG);
     await be.cleanup();
     rmSync(dir, { recursive: true, force: true });
   });

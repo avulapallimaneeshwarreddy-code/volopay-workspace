@@ -1,11 +1,15 @@
 "use client";
 import { useRef, useState } from "react";
 import type { Contact, Draft, SendResult } from "@/contracts";
+
 import { createDraft, sendEmail } from "@/components/lib/client";
 import { useFixtureUser } from "@/components/lib/user";
 import { Button, Card, ErrorNote, Field, Select, TextArea, TextInput } from "@/components/ui/primitives";
 import { DraftFacts } from "./DraftFacts";
 import { SendStatus } from "./SendStatus";
+
+/** Draft plus the approved-document facts quoted in the body (server adds `sources`). */
+type DraftWithSources = Draft & { sources?: { assetId: string; title: string; excerpt: string }[] };
 
 const MAILBOXES = [
   { id: "default", label: "Default outreach mailbox" },
@@ -24,7 +28,7 @@ export function Composer({
   const user = useFixtureUser();
   const [conversation, setConversation] = useState("");
   const [nextStep, setNextStep] = useState(desiredNextStep);
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<DraftWithSources | null>(null);
   const [to, setTo] = useState("");
   const [mailbox, setMailbox] = useState(MAILBOXES[0].id);
   const [attach, setAttach] = useState(true);
@@ -111,6 +115,18 @@ export function Composer({
               <h3 className="mb-1 text-sm font-medium">Facts and commitments (confirm before sending)</h3>
               <DraftFacts facts={draft.facts} onChange={(facts) => patch({ facts })} />
             </div>
+            {draft.sources?.length ? (
+              <div aria-label="Sources used">
+                <h3 className="mb-1 text-sm font-medium">Sources used</h3>
+                <ul className="list-disc pl-5 text-sm text-slate-700">
+                  {draft.sources.map((s, i) => (
+                    <li key={`${s.assetId}-${i}`}>
+                      <strong>{s.title}</strong>: {s.excerpt}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             <Field id="cp-to" label="Recipient email" hint="Enter a verified address. We never guess email addresses.">
               <TextInput
                 id="cp-to"
