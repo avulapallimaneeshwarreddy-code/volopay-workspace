@@ -1,9 +1,11 @@
 import type PptxGenJS from "pptxgenjs";
+import { COVER_BG, LOGO_DARK, LOGO_RATIO, LOGO_WHITE } from "./assets";
 import type { RichDeck, RichItem, RichSlide } from "./richDeck";
 
 const FONT = "Manrope";
 const MONO = "Consolas";
 const INK = "0A0A0F";
+const DARK = "171717";
 const MUTED = "5F5F66";
 const LINE = "E4E4EA";
 const INDIGO = "5459C4";
@@ -49,18 +51,7 @@ function eyebrow(s: Slide, text: string | undefined, y: number, color: string) {
 
 function footer(s: Slide, n: number) {
   s.addText(String(n), { x: X, y: 6.95, w: 1, h: 0.3, fontFace: FONT, fontSize: 9, color: "9A9AA3", margin: 0 });
-  s.addText("volopay", {
-    x: W - X - 2,
-    y: 6.95,
-    w: 2,
-    h: 0.3,
-    fontFace: FONT,
-    fontSize: 11,
-    bold: true,
-    color: INK,
-    align: "right",
-    margin: 0,
-  });
+  s.addImage({ data: LOGO_DARK, x: W - X - 0.9, y: 6.93, w: 0.9, h: 0.9 / LOGO_RATIO });
 }
 
 function head(s: Slide, d: RichSlide, n: number) {
@@ -312,29 +303,32 @@ function dark(
   s: Slide,
   d: { eyebrow?: string; title: string; highlight?: string; subtitle?: string },
   ty: number,
+  waves = false,
 ) {
-  s.background = { color: INK };
-  bands(pptx, s, 0, 0.12);
-  s.addText("volopay", {
-    x: X,
-    y: 0.55,
-    w: 3,
-    h: 0.4,
-    fontFace: FONT,
-    fontSize: 16,
-    bold: true,
-    color: "FFFFFF",
-    margin: 0,
-  });
-  eyebrow(s, d.eyebrow, ty - 0.45, "8B8FE8");
-  const th = Math.ceil(d.title.length / 32) * 0.7 + 0.1;
+  s.background = waves ? { data: COVER_BG } : { color: DARK };
+  s.addImage({ data: LOGO_WHITE, x: 0.8, y: 0.6, w: 1.7, h: 1.7 / LOGO_RATIO });
+  if (d.eyebrow) {
+    s.addShape(pptx.ShapeType.line, { x: X, y: ty - 0.3, w: 0.5, h: 0, line: { color: INDIGO, width: 1.5 } });
+    s.addText(d.eyebrow.toUpperCase(), {
+      x: X + 0.7,
+      y: ty - 0.45,
+      w: 8,
+      h: 0.3,
+      fontFace: MONO,
+      fontSize: 10.5,
+      color: "8B8FE8",
+      charSpacing: 3,
+      margin: 0,
+    });
+  }
+  const th = Math.ceil(d.title.length / (waves ? 22 : 32)) * 0.75 + 0.1;
   s.addText(titleRuns(d.title, d.highlight, "FFFFFF", "A9ACF7"), {
     x: X,
     y: ty,
-    w: 10.5,
+    w: waves ? 7.6 : 10.5,
     h: th,
     fontFace: FONT,
-    fontSize: 40,
+    fontSize: 42,
     bold: true,
     margin: 0,
     valign: "top",
@@ -343,7 +337,7 @@ function dark(
     s.addText(d.subtitle, {
       x: X,
       y: ty + th + 0.25,
-      w: 8.5,
+      w: waves ? 7 : 8.5,
       h: 0.9,
       fontFace: FONT,
       fontSize: 15,
@@ -402,7 +396,7 @@ const notes = (d: RichSlide) =>
 /** Builds the deck in the Volopay design language: dark cover and closing, white content slides, hairline cards. */
 export function renderRich(pptx: PptxGenJS, deck: RichDeck, sourcesNote: string): void {
   const c = pptx.addSlide();
-  dark(pptx, c, deck.cover, 2.6);
+  dark(pptx, c, deck.cover, 2.9, true);
   c.addNotes(sourcesNote);
   deck.slides.forEach((d, i) => {
     const s = pptx.addSlide();
