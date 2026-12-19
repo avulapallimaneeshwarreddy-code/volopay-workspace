@@ -96,7 +96,9 @@ test("linkedin reply templates: customise, save, persist and pick", async ({ pag
   await expect(page.getByLabel("Template text")).toContainText("STAGES AND WHAT TO DO");
   page.once("dialog", (d) => d.accept("Shorter"));
   await page.getByRole("button", { name: "Customise as new template" }).click();
+  await expect(page.getByText("Template saved to your account.")).toBeVisible();
   await page.getByLabel("Template text").fill("Be brief. One line only.");
+  await page.getByRole("button", { name: "Save changes" }).click();
   await page.reload();
   await expect(sel.locator("option", { hasText: "Shorter" })).toHaveCount(1);
   await sel.selectOption({ label: "Shorter" });

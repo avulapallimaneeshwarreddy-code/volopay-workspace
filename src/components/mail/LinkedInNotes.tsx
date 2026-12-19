@@ -5,12 +5,13 @@ import { Banner, Card, Field, ghostBtn, inputCls, PageShell, primaryBtn } from "
 import { DEFAULT_TEMPLATE, type Profile } from "@/app/mail/_lib/profile";
 import { DEFAULT_REPLY_TEMPLATE } from "@/app/mail/_lib/replyTemplate";
 
-const TPL_KEY = "hercules.linkedin.replyTemplates";
+const TPL_KEY = "hercules.linkedin.replyTemplates"; // legacy device-only copy, migrated to the account on load
+const SEL_KEY = "hercules.linkedin.replyTemplateSel";
 const DEFAULT_ID = "default";
 interface ReplyTpl {
   id: string;
   name: string;
-  text: string;
+  body: string;
 }
 
 const KEY = "hercules.linkedin.template";
@@ -40,6 +41,7 @@ export function LinkedInNotes() {
   } | null>(null);
   const [tpls, setTpls] = useState<ReplyTpl[]>([]);
   const [tplId, setTplId] = useState(DEFAULT_ID);
+  const [draftText, setDraftText] = useState<string | null>(null);
 
   /* eslint-disable react-hooks/set-state-in-effect -- one-time load from localStorage */
   useEffect(() => {
@@ -47,13 +49,6 @@ export function LinkedInNotes() {
     if (saved) setTemplate(saved);
     const s = localStorage.getItem(`${KEY}.sender`);
     if (s) setSender(JSON.parse(s) as { name: string; role: string });
-    try {
-      const t = JSON.parse(localStorage.getItem(TPL_KEY) ?? "null") as { list: ReplyTpl[]; sel: string } | null;
-      if (t) {
-        setTpls(t.list);
-        setTplId(t.sel);
-      }
-    } catch {}
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
 
@@ -98,32 +93,73 @@ export function LinkedInNotes() {
     }
   }
 
-  const current = tpls.find((t) => t.id === tplId);
-  const tplText = current ? current.text : DEFAULT_REPLY_TEMPLATE;
-  function persist(list: ReplyTpl[], sel: string) {
-    setTpls(list);
-    setTplId(sel);
-    localStorage.setItem(TPL_KEY, JSON.stringify({ list, sel }));
+  async function api<T>(method: string, body?: unknown, query = ""): Promise<T | null> {
+    try {
+      const res = await fetch(`/api/mail/templates${query}`, {
+        method,
+        ...(body ? { headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}),
+      });
+      const j = (await res.json()) as Result<T>;
+      if (!j.ok || !j.data) throw new Error(j.error?.message ?? "Failed");
+      return j.data;
+    } catch (e) {
+      setMsg((e as Error).message);
+      return null;
+    }
   }
-  function newTpl() {
+
+  async function loadTemplates() {
+    let list = (await api<ReplyTpl[]>("GET")) ?? [];
+    // One-time move of templates saved on this device into the account.
+    try {
+      const old = JSON.parse(localStorage.getItem(TPL_KEY) ?? "null") as {
+        list: { name: string; text: string }[];
+      } | null;
+      if (old?.list?.length && !list.length) {
+        for (const t of old.list) await api("POST", { name: t.name, body: t.text });
+        list = (await api<ReplyTpl[]>("GET")) ?? [];
+      }
+      if (old) localStorage.removeItem(TPL_KEY);
+    } catch {}
+    setTpls(list);
+    const sel = localStorage.getItem(SEL_KEY);
+    if (sel && list.some((t) => t.id === sel)) setTplId(sel);
+  }
+
+  /* eslint-disable react-hooks/set-state-in-effect -- load the account's templates once */
+  useEffect(() => {
+    void loadTemplates();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  const current = tpls.find((t) => t.id === tplId);
+  const tplText = draftText ?? (current ? current.body : DEFAULT_REPLY_TEMPLATE);
+  function pick(id: string) {
+    setTplId(id);
+    setDraftText(null);
+    localStorage.setItem(SEL_KEY, id);
+  }
+  async function newTpl() {
     const name = window.prompt("Name this template");
     if (!name?.trim()) return;
-    const t = { id: String(Date.now()), name: name.trim(), text: tplText };
-    persist([...tpls, t], t.id);
+    const t = await api<ReplyTpl>("POST", { name: name.trim(), body: tplText });
+    if (!t) return;
+    setTpls([...tpls, t]);
+    pick(t.id);
+    setMsg("Template saved to your account.");
   }
-  function editTpl(text: string) {
-    if (!current) return;
-    persist(
-      tpls.map((t) => (t.id === current.id ? { ...t, text } : t)),
-      current.id,
-    );
+  async function saveTpl() {
+    if (!current || draftText === null) return;
+    if (!(await api("PUT", { id: current.id, name: current.name, body: draftText }))) return;
+    setTpls(tpls.map((t) => (t.id === current.id ? { ...t, body: draftText } : t)));
+    setDraftText(null);
+    setMsg("Template saved to your account.");
   }
-  function deleteTpl() {
-    if (current)
-      persist(
-        tpls.filter((t) => t.id !== current.id),
-        DEFAULT_ID,
-      );
+  async function deleteTpl() {
+    if (!current || !(await api("DELETE", undefined, `?id=${current.id}`))) return;
+    setTpls(tpls.filter((t) => t.id !== current.id));
+    pick(DEFAULT_ID);
   }
 
   async function fromScreens() {
@@ -182,11 +218,11 @@ export function LinkedInNotes() {
           </div>
         )}
         <div className="grid gap-3 border-t border-black/10 pt-4">
-          <Field label="Reply template" hint="Saved on this device. Replies follow the template you pick.">
+          <Field label="Reply template" hint="Saved to your account. Replies follow the template you pick.">
             <select
               className={inputCls}
               value={tplId}
-              onChange={(e) => setTplId(e.target.value)}
+              onChange={(e) => pick(e.target.value)}
               aria-label="Reply template"
             >
               <option value={DEFAULT_ID}>Default (from team conversations)</option>
@@ -203,12 +239,17 @@ export function LinkedInNotes() {
             aria-label="Template text"
             value={tplText}
             readOnly={!current}
-            onChange={(e) => editTpl(e.target.value)}
+            onChange={(e) => setDraftText(e.target.value)}
           />
           <div className="flex gap-2">
             <button className={ghostBtn} onClick={newTpl}>
               {current ? "Save as new template" : "Customise as new template"}
             </button>
+            {current && draftText !== null && (
+              <button className={ghostBtn} onClick={saveTpl}>
+                Save changes
+              </button>
+            )}
             {current && (
               <button className={ghostBtn} onClick={deleteTpl}>
                 Delete template
