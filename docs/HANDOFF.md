@@ -1,5 +1,7 @@
 # Hercules handoff (give this whole file to a new Claude or ChatGPT)
 
+> **RULE FOR MINOR-CHANGE MODE: do not change any feature that currently works well.** Requests, Mail, LinkedIn note, Library, Ask, Drive index, Builder basics, sign-in and admin were accepted by the owner on 2026-12-19 ("now it is good"). Make only the small change you were asked for, in the files it needs, run `npm run check`, and touch nothing else. Do not refactor, rename routes, change contracts, migrations, env var names, or backend behaviour. If a change might affect a working feature, ask first. Current focus the owner wants improved: deck content and deck design (section 16).
+
 Owner agent: the "handoff" thread keeps this file current. Never put secret values in it (names only). Last full rewrite: 2026-12-18.
 
 ## 1. Product goal
@@ -191,3 +193,14 @@ Status: no `netlify.toml` or Netlify workflow is in the repo yet. Nothing here i
 - Dual deploy: Vercel stays the primary (`https://volopay-workspace.vercel.app`). Netlify is the fallback when Vercel is rate limited. Both read the same Supabase project, so data is shared.
 - Batched releases: do not deploy per merge. The lead merges a batch, runs `npm run check`, then deploys once to Vercel (and Netlify if enabled), then runs `node scripts/smoke.mjs <url>`.
 - Owner must do: create or connect the Netlify account and site, and add the token; this cannot be done by an agent without the owner.
+
+## 16. Sites, deck work and project links (2026-12-19)
+
+- Vercel (primary): https://volopay-workspace.vercel.app, project `volopay-workspace`, team `basisfi`. Free plan caps at 100 deploys a day.
+- Netlify (second target, live per the coordinator 2026-12-19, secrets set in the Netlify UI): https://fanciful-salmiakki-b6d96f.netlify.app. Not independently tested by the handoff keeper; no `netlify.toml` is on `main`. Add this URL to Supabase Auth Site/Redirect URLs (`/auth/callback`) if sign-in links fail there. Section 15 has the plan.
+- GitHub: https://github.com/avulapallimaneeshwarreddy-code/volopay-workspace (`main`).
+- Deck feature (Builder, `src/features/exports`, `src/components/builder`, `src/app/api/exports`): Groq writes slide content, PPTX is Volopay-styled, sources auto-picked from the Library. Owner feedback 2026-12-19: the generated content is weak and the design is not good enough. Work underway in a separate thread to rewrite the slide-content prompt and apply the Volopay design language, using the reference deck `references/Volopay x BDO - Contract to Cash.pdf` (project files). Treat the deck module as the only area open for change; keep its API shape and the rest of the app untouched.
+- Project files folder (shared by all threads): `references/` holds the BDO reference deck; marketing zips are in the project root. Never commit those to git.
+- Owner artifacts: design options and the revised product spec were published as project artifacts (Hercules design options; Volopay Workspace revised product spec).
+- Minor-change starter prompt: "You are making small edits to Hercules (repo `avulapallimaneeshwarreddy-code/volopay-workspace`). Read `docs/HANDOFF.md` first, especially the rule at the top: do not change any feature that works. Make only the change I describe, run `npm run check`, commit on a new branch, and tell me what you changed. Never put secrets in the repo."
+- 2026-12-19 update log: `main` now also has Spec A UI polish, large-firm contact search, Mail restyled to look E, QA re-check, company card (LinkedIn, website, HQ).
