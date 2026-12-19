@@ -8,6 +8,8 @@ const MAX_BULLETS = 6;
 
 export interface OutlineWithSources {
   outline: DeckOutline;
+  /** Set when the AI wrote the deck: richer layouts for the PPTX renderer. */
+  rich?: import("./richDeck").RichDeck;
   assets: StoredAsset[];
   restrictedBy: ReturnType<typeof import("@/features/knowledge/access").restrictedByOf>;
   audience: string;

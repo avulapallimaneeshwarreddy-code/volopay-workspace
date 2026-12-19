@@ -28,7 +28,7 @@ export async function groqAnswer(
     const r = await groqComplete(
       {
         temperature: 0,
-        max_tokens: 500,
+        max_tokens: 1500,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: SYSTEM },

@@ -8,7 +8,7 @@ export async function GET() {
   const ctx = await getAuthContext();
   if (!ctx) return new Response("Sign in required", { status: 401 });
   return adminGuard(async () => {
-    const r = await groqComplete({ max_tokens: 5, messages: [{ role: "user", content: "Reply with: ok" }] });
+    const r = await groqComplete({ max_tokens: 200, messages: [{ role: "user", content: "Reply with: ok" }] });
     return ok({ keys: groqKeys().length, working: !!r.text, error: r.error ?? null });
   });
 }
