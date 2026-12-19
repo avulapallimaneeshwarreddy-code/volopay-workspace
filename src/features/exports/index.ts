@@ -6,6 +6,7 @@ import { errR, okR, type Result, type StoredArtifact } from "@/features/knowledg
 import { renderDocx } from "./docx";
 import { groqOutline } from "./aiOutline";
 import { buildOutline as build } from "./outline";
+import { searchVolopaySite } from "./siteContext";
 import { loadSources } from "./sources";
 import { renderPptx } from "./pptx";
 
@@ -30,7 +31,10 @@ async function generate(
       ctx,
       o.assets.map((a) => a.id),
     );
-    const gen = src.ok ? await groqOutline(aiRequest, src.data.assets, src.data.chunks) : null;
+    const web = src.ok ? await searchVolopaySite(aiRequest) : [];
+    const gen = src.ok
+      ? await groqOutline(aiRequest, src.data.assets, src.data.chunks, undefined, undefined, web)
+      : null;
     if (gen) {
       o.outline = { title: gen.title, slides: gen.slides };
       o.rich = gen.rich;

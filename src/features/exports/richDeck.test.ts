@@ -34,3 +34,14 @@ describe("parseRich", () => {
     expect(parseRich('{"slides":[{"title":"x","items":[]}]}', assets)).toBeNull();
   });
 });
+
+describe("parseRich with web sources", () => {
+  it("labels citations beyond the Library files with the web page", () => {
+    const d = parseRich(
+      JSON.stringify({ slides: [{ layout: "list", title: "T", items: [{ heading: "H" }], sources: [2] }] }),
+      assets,
+      ["Volopay AR (https://www.volopay.com/ar)"],
+    );
+    expect(d?.slides[0].sources).toEqual(["Volopay AR (https://www.volopay.com/ar)"]);
+  });
+});

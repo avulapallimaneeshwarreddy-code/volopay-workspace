@@ -68,7 +68,8 @@ const gapsOf = (texts: (string | undefined)[]) => [
 ];
 
 /** Validates the model's rich JSON and derives the plain outline from it. Null if unusable. */
-export function parseRich(raw: string, assets: StoredAsset[]): GeneratedDeck | null {
+export function parseRich(raw: string, assets: StoredAsset[], webLabels: string[] = []): GeneratedDeck | null {
+  const labels = [...assets.map((a) => `${a.title} (rev ${a.revision}, ${a.library})`), ...webLabels];
   let j: { cover?: Record<string, unknown>; slides?: unknown };
   try {
     j = JSON.parse(raw);
@@ -94,9 +95,7 @@ export function parseRich(raw: string, assets: StoredAsset[]): GeneratedDeck | n
       items: its,
       table: tb,
       callout: str(s.callout, 180),
-      sources: [...new Set(nums.map((n) => assets[n - 1]).filter(Boolean))].map(
-        (a) => `${a.title} (rev ${a.revision}, ${a.library})`,
-      ),
+      sources: [...new Set(nums.map((n) => labels[n - 1]).filter(Boolean))],
     });
   }
   if (slides.length === 0) return null;
