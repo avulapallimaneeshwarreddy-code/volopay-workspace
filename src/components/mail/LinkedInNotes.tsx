@@ -21,6 +21,11 @@ export function LinkedInNotes() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
+  const [shots, setShots] = useState<File[]>([]);
+  const [hint, setHint] = useState("");
+  const [out, setOut] = useState<{ personName: string; theirReply: string; initial: string; followUp: string } | null>(
+    null,
+  );
 
   /* eslint-disable react-hooks/set-state-in-effect -- one-time load from localStorage */
   useEffect(() => {
@@ -72,11 +77,67 @@ export function LinkedInNotes() {
     }
   }
 
+  async function fromScreens() {
+    const fd = new FormData();
+    fd.set("hint", hint);
+    fd.set("senderName", sender.name);
+    shots.forEach((f) => fd.append("images", f));
+    const r = await call<NonNullable<typeof out>>("/api/mail/screens", { method: "POST", body: fd });
+    if (r) setOut(r);
+  }
+
   const set = (k: keyof Profile) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setProfile({ ...profile, [k]: e.target.value });
 
   return (
     <PageShell title="LinkedIn note" tabs={<MailTabs active="linkedin" />}>
+      <Card title="From screenshots">
+        <Field label="Screenshots" hint="A profile and/or the conversation, up to 4 images">
+          <input
+            className={`${inputCls} file:mr-3 file:rounded-lg file:border-0 file:bg-black/[0.06] file:px-3 file:py-1.5 file:text-sm`}
+            type="file"
+            accept="image/*"
+            multiple
+            data-testid="screens-input"
+            onChange={(e) => setShots(Array.from(e.target.files ?? []))}
+          />
+        </Field>
+        <Field label="Anything to add (optional)">
+          <input className={inputCls} value={hint} onChange={(e) => setHint(e.target.value)} />
+        </Field>
+        <div>
+          <button className={primaryBtn} disabled={busy || !shots.length} onClick={fromScreens}>
+            {busy ? "Reading…" : "Write messages from screenshots"}
+          </button>
+        </div>
+        {out && (
+          <div className="grid gap-4">
+            {out.theirReply && <Banner kind="info">They replied: {out.theirReply}</Banner>}
+            <Field label={`Initial message${out.personName ? ` to ${out.personName}` : ""}`}>
+              <textarea
+                className={inputCls}
+                rows={8}
+                value={out.initial}
+                onChange={(e) => setOut({ ...out, initial: e.target.value })}
+              />
+            </Field>
+            <button className={ghostBtn} onClick={() => navigator.clipboard.writeText(out.initial)}>
+              Copy initial message
+            </button>
+            <Field label={out.theirReply ? "Follow-up replying to them" : "Follow-up if they do not reply"}>
+              <textarea
+                className={inputCls}
+                rows={7}
+                value={out.followUp}
+                onChange={(e) => setOut({ ...out, followUp: e.target.value })}
+              />
+            </Field>
+            <button className={ghostBtn} onClick={() => navigator.clipboard.writeText(out.followUp)}>
+              Copy follow-up
+            </button>
+          </div>
+        )}
+      </Card>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <Card title="1. Profile">
           <Field label="Screenshots" hint="Experience and title card">
