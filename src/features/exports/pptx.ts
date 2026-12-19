@@ -1,11 +1,16 @@
 import PptxGenJS from "pptxgenjs";
 import type { OutlineWithSources } from "./outline";
+import { renderRich } from "./richPptx";
 
 /** Real editable deck: title slide + one slide per outline entry with text boxes; sources in speaker notes. */
 export async function renderPptx(o: OutlineWithSources): Promise<Uint8Array> {
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE";
   pptx.title = o.outline.title;
+  if (o.rich) {
+    renderRich(pptx, o.rich, `Sources: ${o.assets.map((a) => `${a.title} (rev ${a.revision})`).join("; ")}`);
+    return (await pptx.write({ outputType: "nodebuffer" })) as Buffer;
+  }
 
   const FONT = "Manrope";
   const BRAND = ["FBB394", "F0507F", "C35FC0", "5459C4"];

@@ -59,7 +59,8 @@ export async function groqComplete(
       method: "POST",
       signal: AbortSignal.timeout(opts.timeoutMs ?? 25_000),
       headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      body: JSON.stringify({ ...body, model }),
+      // gpt-oss models reason before answering and the hidden tokens count against max_tokens: keep it short.
+      body: JSON.stringify({ ...(/gpt-oss/i.test(model) ? { reasoning_effort: "low" } : {}), ...body, model }),
     });
   for (const [i, key] of keys.entries()) {
     try {

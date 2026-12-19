@@ -32,7 +32,8 @@ async function generate(
     );
     const gen = src.ok ? await groqOutline(aiRequest, src.data.assets, src.data.chunks) : null;
     if (gen) {
-      o.outline = gen;
+      o.outline = { title: gen.title, slides: gen.slides };
+      o.rich = gen.rich;
       ai = true;
     }
   }
