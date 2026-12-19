@@ -21,7 +21,7 @@ export async function groqChat(
       ...(opts.json ? { response_format: { type: "json_object" } } : {}),
       messages,
     },
-    { fetchImpl, timeoutMs: 30_000 },
+    { fetchImpl, timeoutMs: 40_000 },
   );
   return r.text;
 }

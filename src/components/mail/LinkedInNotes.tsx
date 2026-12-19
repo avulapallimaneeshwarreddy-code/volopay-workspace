@@ -24,11 +24,11 @@ interface Result<T> {
   error?: { message: string };
 }
 
-/** Shrinks a screenshot to a JPEG of at most 1600px so uploads stay small and fast. */
+/** Shrinks a screenshot to a JPEG of at most 1280px so uploads stay small and fast. */
 async function shrink(file: File): Promise<File> {
   try {
     const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
     const c = document.createElement("canvas");
     c.width = Math.round(bmp.width * scale);
     c.height = Math.round(bmp.height * scale);

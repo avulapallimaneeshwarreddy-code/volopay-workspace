@@ -71,7 +71,18 @@ export async function groqComplete(
         found.get(vision ? "v" : "c") ??
         (typeof body.model === "string" ? body.model : env.GROQ_MODEL || "openai/gpt-oss-120b");
       let res = await call(key, model);
-      if (res.status === 429 && !vision) {
+      if (res.status === 429 && vision) {
+        // Vision has no smaller fallback model: wait out the per-minute token limit once, then retry.
+        const wait = /try again in ([\d.]+)s/i.exec(
+          await res
+            .clone()
+            .text()
+            .catch(() => ""),
+        );
+        const ms = Math.min(15_000, Math.ceil(Number(wait?.[1] ?? 8) * 1000) + 500);
+        await new Promise((r) => setTimeout(r, ms));
+        res = await call(key, model);
+      } else if (res.status === 429) {
         // Rate limits are per model: try smaller models before giving up on this key.
         for (const alt of ["openai/gpt-oss-20b", "llama-3.1-8b-instant"]) {
           if (alt === model) continue;
