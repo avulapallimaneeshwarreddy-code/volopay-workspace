@@ -1,7 +1,7 @@
 const URL = "https://api.groq.com/openai/v1/chat/completions";
 const MODELS_URL = "https://api.groq.com/openai/v1/models";
 const CHAT_PREF = ["gpt-oss-120b", "llama-3.3-70b", "gpt-oss-20b", "llama-3.1-70b", "qwen", "llama-3.1-8b", "llama"];
-const VISION_PREF = ["llama-4-scout", "llama-4-maverick", "vision"];
+const VISION_PREF = ["qwen3", "llama-4-scout", "llama-4-maverick", "vision"];
 const NOT_CHAT = /whisper|guard|tts|embed|playai|orpheus|safeguard/i;
 const found = new Map<string, string>();
 
@@ -53,7 +53,10 @@ export async function groqComplete(
   if (!keys.length) return { text: null, error: "no key set" };
   const errs: string[] = [];
   const fetchFn = opts.fetchImpl ?? fetch;
-  const vision = typeof body.model === "string" && /llama-4|vision|scout|maverick/i.test(body.model);
+  // A request is a vision request when any message carries an image part (not decided by model name).
+  const vision =
+    JSON.stringify(body.messages ?? "").includes('"image_url"') ||
+    (typeof body.model === "string" && /llama-4|vision|scout|maverick|qwen3/i.test(body.model));
   const call = (key: string, model: string) =>
     fetchFn(URL, {
       method: "POST",
@@ -68,7 +71,7 @@ export async function groqComplete(
         found.get(vision ? "v" : "c") ??
         (typeof body.model === "string" ? body.model : env.GROQ_MODEL || "openai/gpt-oss-120b");
       let res = await call(key, model);
-      if (res.status === 429) {
+      if (res.status === 429 && !vision) {
         // Rate limits are per model: try smaller models before giving up on this key.
         for (const alt of ["openai/gpt-oss-20b", "llama-3.1-8b-instant"]) {
           if (alt === model) continue;

@@ -1,6 +1,6 @@
 import { groqComplete } from "@/lib/groq";
 const URL = "https://api.groq.com/openai/v1/chat/completions";
-export const VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+export const VISION_MODEL = "qwen/qwen3.8-27b";
 
 type Part = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
 export interface GroqMsg {

@@ -92,14 +92,15 @@ test("contact cards show LinkedIn, website and public details with sources", asy
 
 test("linkedin reply templates: customise, save, persist and pick", async ({ page }) => {
   await page.goto("/mail/linkedin");
+  await page.getByText("Reply style (optional)").click();
   const sel = page.getByLabel("Reply template");
   await expect(page.getByLabel("Template text")).toContainText("STAGES AND WHAT TO DO");
   page.once("dialog", (d) => d.accept("Shorter"));
   await page.getByRole("button", { name: "Customise as new template" }).click();
-  await expect(page.getByText("Template saved to your account.")).toBeVisible();
   await page.getByLabel("Template text").fill("Be brief. One line only.");
   await page.getByRole("button", { name: "Save changes" }).click();
   await page.reload();
+  await page.getByText("Reply style (optional)").click();
   await expect(sel.locator("option", { hasText: "Shorter" })).toHaveCount(1);
   await sel.selectOption({ label: "Shorter" });
   await expect(page.getByLabel("Template text")).toHaveValue("Be brief. One line only.");

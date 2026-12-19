@@ -9,7 +9,7 @@ export function MailTabs({ active }: { active: "email" | "linkedin" }) {
         Email
       </Link>
       <Link href="/mail/linkedin" className={t(active === "linkedin")}>
-        LinkedIn note
+        LinkedIn reply
       </Link>
     </nav>
   );

@@ -1,3 +1,5 @@
+export const maxDuration = 60;
+
 import { fail, ok } from "@/lib/api";
 import { getAuthContext } from "@/lib/auth/context";
 import { nameFromEmail } from "@/app/mail/_lib/draft";
