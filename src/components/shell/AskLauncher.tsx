@@ -17,7 +17,7 @@ export function AskLauncher() {
         <div
           role="dialog"
           aria-label="Ask Hercules"
-          className="fixed inset-x-3 bottom-20 z-50 flex max-h-[75vh] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/10 md:inset-x-auto md:right-6 md:w-[440px]"
+          className="fixed inset-x-3 bottom-40 z-50 flex max-h-[70vh] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-black/10 md:inset-x-auto md:right-6 md:w-[440px]"
         >
           <div className="flex items-center justify-between px-5 py-4">
             <h2 className="text-lg font-semibold tracking-[-0.03em]">Ask Hercules</h2>
@@ -40,7 +40,7 @@ export function AskLauncher() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label="Ask Hercules"
-        className="fixed bottom-5 right-5 z-50 flex h-14 items-center gap-2 rounded-full bg-gradient-to-r from-brand-pink to-brand-indigo px-5 text-sm font-semibold text-white shadow-lg transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:right-6"
+        className="fixed bottom-20 right-5 z-50 flex h-14 items-center gap-2 rounded-full bg-gradient-to-r from-brand-pink to-brand-indigo px-5 text-sm font-semibold text-white shadow-lg transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black md:right-6"
       >
         <span aria-hidden>✦</span> Ask
       </button>

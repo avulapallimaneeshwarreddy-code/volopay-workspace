@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Button, Card, Field, TextInput } from "@/components/ui/primitives";
 
-/** Sends one test message through the configured mail provider (server enforces allowlist and rate limit). */
+/** Sends one test message through the configured mail provider (server enforces the hourly rate limit). */
 export function MailTestCard() {
   const [to, setTo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -34,7 +34,7 @@ export function MailTestCard() {
     <Card>
       <h2 className="mb-2 text-xl font-semibold tracking-[-0.025em]">Email test</h2>
       <p className="mb-5 text-sm text-muted">
-        Sends one short test message. Works only when live email is configured and the address is allowed.
+        Sends one short test message. Works only when live email is configured. The hourly sending limit still applies.
       </p>
       <Field id="mt-to" label="Send test to">
         <TextInput id="mt-to" type="email" value={to} onChange={(e) => setTo(e.target.value)} />

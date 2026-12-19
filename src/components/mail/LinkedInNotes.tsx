@@ -58,6 +58,12 @@ export function LinkedInNotes() {
   const [tpls, setTpls] = useState<Tpl[]>([]);
   const [tplId, setTplId] = useState(DEFAULT_ID);
   const [draft, setDraft] = useState<string | null>(null);
+  // Editor state: name + body of the template being edited; isNew means it is not saved yet.
+  const [name, setName] = useState("");
+  const [isNew, setIsNew] = useState(false);
+  const [tplMsg, setTplMsg] = useState("");
+  const [confirmDel, setConfirmDel] = useState(false);
+  const [open, setOpen] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
   const current = tpls.find((t) => t.id === tplId);
@@ -70,7 +76,10 @@ export function LinkedInNotes() {
         const list = await api<Tpl[]>("GET");
         setTpls(list);
         const sel = localStorage.getItem(SEL_KEY);
-        if (sel && list.some((t) => t.id === sel)) setTplId(sel);
+        if (sel && list.some((t) => t.id === sel)) {
+          setTplId(sel);
+          setName(list.find((t) => t.id === sel)?.name ?? "");
+        }
       } catch {
         /* templates are optional; the default still works */
       }
@@ -98,39 +107,59 @@ export function LinkedInNotes() {
     }
   }
 
+  const dirty = isNew || (!!current && (draft !== null || name !== current.name));
+
   function pick(id: string) {
     setTplId(id);
     setDraft(null);
+    setIsNew(false);
+    setTplMsg("");
+    setName(tpls.find((t) => t.id === id)?.name ?? "");
     localStorage.setItem(SEL_KEY, id);
+  }
+  function startNew() {
+    setIsNew(true);
+    setName("");
+    setDraft(current?.body ?? tplText);
+    setTplMsg("");
   }
   async function guard(fn: () => Promise<void>) {
     try {
       await fn();
     } catch (e) {
-      setMsg((e as Error).message);
+      setTplMsg((e as Error).message);
     }
   }
-  const saveAsNew = () =>
+  const save = () =>
     guard(async () => {
-      const name = window.prompt("Name this template");
-      if (!name?.trim()) return;
-      const t = await api<Tpl>("POST", { name: name.trim(), body: tplText });
-      setTpls([...tpls, t]);
-      pick(t.id);
-    });
-  const saveChanges = () =>
-    guard(async () => {
-      if (!current || draft === null) return;
-      await api("PUT", { id: current.id, name: current.name, body: draft });
-      setTpls(tpls.map((t) => (t.id === current.id ? { ...t, body: draft } : t)));
+      const n = name.trim();
+      if (!n) return setTplMsg("Give the template a name first.");
+      if (isNew) {
+        const t = await api<Tpl>("POST", { name: n, body: tplText });
+        const list = [...tpls, t];
+        setTpls(list);
+        setTplId(t.id);
+        localStorage.setItem(SEL_KEY, t.id);
+      } else if (current) {
+        await api("PUT", { id: current.id, name: n, body: tplText });
+        setTpls(tpls.map((t) => (t.id === current.id ? { ...t, name: n, body: tplText } : t)));
+      }
+      setIsNew(false);
       setDraft(null);
+      setTplMsg("Saved to your account.");
     });
   const remove = () =>
     guard(async () => {
       if (!current) return;
       await api("DELETE", undefined, `?id=${current.id}`);
-      setTpls(tpls.filter((t) => t.id !== current.id));
-      pick(DEFAULT_ID);
+      const list = tpls.filter((t) => t.id !== current.id);
+      setTpls(list);
+      setTplId(DEFAULT_ID);
+      setName("");
+      setDraft(null);
+      setConfirmDel(false);
+      setTplMsg("Deleted.");
+      localStorage.setItem(SEL_KEY, DEFAULT_ID);
     });
 
   return (
@@ -197,46 +226,86 @@ export function LinkedInNotes() {
             </div>
           </div>
         )}
-        <details className="rounded-2xl bg-white/60 px-4 py-3 text-sm">
+        <details
+          className="rounded-2xl bg-white/60 px-4 py-3 text-sm"
+          open={open}
+          onToggle={(e) => setOpen(e.currentTarget.open)}
+        >
           <summary className="cursor-pointer font-semibold text-[#1d1d1f]">
             Reply style (optional){current ? ` · ${current.name}` : ""}
           </summary>
           <div className="mt-3 grid gap-3">
-            <select
-              className={inputCls}
-              value={tplId}
-              onChange={(e) => pick(e.target.value)}
-              aria-label="Reply template"
-            >
-              <option value={DEFAULT_ID}>Default (from team conversations)</option>
-              {tpls.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-wrap gap-2">
+              <select
+                className={`${inputCls} !mt-0 max-w-xs`}
+                value={isNew ? "__new" : tplId}
+                onChange={(e) => pick(e.target.value)}
+                aria-label="Reply template"
+              >
+                <option value={DEFAULT_ID}>Default (from team conversations)</option>
+                {tpls.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+                {isNew && <option value="__new">New template (unsaved)</option>}
+              </select>
+              <button className={ghostBtn} onClick={startNew}>
+                + New template
+              </button>
+            </div>
+            {(isNew || current) && (
+              <input
+                className={`${inputCls} !mt-0`}
+                placeholder="Template name"
+                aria-label="Template name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            )}
             <textarea
               className={inputCls}
               rows={9}
               aria-label="Template text"
               value={tplText}
-              readOnly={!current}
-              onChange={(e) => setDraft(e.target.value)}
+              onChange={(e) => {
+                if (!isNew && !current) setIsNew(true); // typing over the default starts a new template
+                setDraft(e.target.value);
+              }}
             />
-            <div className="flex flex-wrap gap-2">
-              <button className={ghostBtn} onClick={saveAsNew}>
-                {current ? "Save as new template" : "Customise as new template"}
-              </button>
-              {current && draft !== null && (
-                <button className={ghostBtn} onClick={saveChanges}>
-                  Save changes
+            {!isNew && !current && (
+              <p className="text-xs text-muted">
+                The default can&apos;t be edited. Press &ldquo;New template&rdquo; to make your own copy.
+              </p>
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {(isNew || current) && (
+                <button className={primaryBtn} onClick={save} disabled={!dirty}>
+                  {isNew ? "Save template" : "Save changes"}
                 </button>
               )}
-              {current && (
-                <button className={ghostBtn} onClick={remove}>
-                  Delete template
+              {isNew && (
+                <button className={ghostBtn} onClick={() => pick(DEFAULT_ID)}>
+                  Cancel
                 </button>
               )}
+              {current &&
+                !isNew &&
+                (confirmDel ? (
+                  <>
+                    <button className={ghostBtn} onClick={remove}>
+                      Yes, delete
+                    </button>
+                    <button className={ghostBtn} onClick={() => setConfirmDel(false)}>
+                      Keep
+                    </button>
+                  </>
+                ) : (
+                  <button className={ghostBtn} onClick={() => setConfirmDel(true)}>
+                    Delete
+                  </button>
+                ))}
+              {tplMsg && <span className="text-sm text-muted">{tplMsg}</span>}
             </div>
           </div>
         </details>

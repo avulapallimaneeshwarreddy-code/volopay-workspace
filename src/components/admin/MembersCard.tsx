@@ -58,9 +58,13 @@ export function MembersCard({ fixture }: { fixture: boolean }) {
         <Loading label="Loading members" />
       ) : (
         <ul>
-          {members.map((m) => (
-            <MemberRow key={`${m.userId}:${m.role}:${m.teams.join()}`} member={m} onSave={save} />
-          ))}
+          {[...members]
+            // Real people first; the built-in demo accounts (@volopay.test) go last.
+            .sort((a, b) => Number(a.email.endsWith("@volopay.test")) - Number(b.email.endsWith("@volopay.test")))
+            .filter((m) => process.env.NEXT_PUBLIC_AUTH_MODE === "fixture" || !m.email.endsWith("@volopay.test"))
+            .map((m) => (
+              <MemberRow key={`${m.userId}:${m.role}:${m.teams.join()}`} member={m} onSave={save} />
+            ))}
         </ul>
       )}
     </Card>

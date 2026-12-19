@@ -90,18 +90,23 @@ test("contact cards show LinkedIn, website and public details with sources", asy
   await expect(row.locator('a[href="https://acme.com/team"]').first()).toBeVisible();
 });
 
-test("linkedin reply templates: customise, save, persist and pick", async ({ page }) => {
+test("linkedin reply templates: create, save, persist, edit and delete", async ({ page }) => {
   await page.goto("/mail/linkedin");
   await page.getByText("Reply style (optional)").click();
-  const sel = page.getByLabel("Reply template");
   await expect(page.getByLabel("Template text")).toContainText("STAGES AND WHAT TO DO");
-  page.once("dialog", (d) => d.accept("Shorter"));
-  await page.getByRole("button", { name: "Customise as new template" }).click();
-  await page.getByLabel("Template text").fill("Be brief. One line only.");
-  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByLabel("Template text").fill("Be brief. One line only."); // typing over the default starts a new one
+  await page.getByLabel("Template name").fill("Shorter");
+  await page.getByRole("button", { name: "Save template" }).click();
+  await expect(page.getByText("Saved to your account.")).toBeVisible();
   await page.reload();
   await page.getByText("Reply style (optional)").click();
-  await expect(sel.locator("option", { hasText: "Shorter" })).toHaveCount(1);
+  const sel = page.getByLabel("Reply template");
   await sel.selectOption({ label: "Shorter" });
   await expect(page.getByLabel("Template text")).toHaveValue("Be brief. One line only.");
+  await page.getByLabel("Template text").fill("Two lines max.");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Saved to your account.")).toBeVisible();
+  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
+  await expect(sel.locator("option", { hasText: "Shorter" })).toHaveCount(0);
 });
