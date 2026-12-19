@@ -7,7 +7,7 @@ const TABS = [
   { href: "/library/product", label: "Product Hub" },
   { href: "/library/design", label: "Design Library" },
   { href: "/vault", label: "Leadership Vault", leadership: true },
-  { href: "/builder", label: "Deck Builder" },
+  { href: "/builder", label: "Decks" },
 ];
 
 /** Tabs inside the Library section. The Leadership Vault tab shows only for leadership team members. */

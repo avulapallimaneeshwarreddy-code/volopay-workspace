@@ -118,7 +118,7 @@ export async function ask(ctx: AuthContext, input: unknown): Promise<Result<AskA
     evidence === "conflicting"
       ? "The sources disagree, so I can't give a single answer. Please confirm with the owners:"
       : evidence === "partial"
-        ? "I found only partial evidence for this question:"
+        ? "Only part of this is covered in the Library text I can read (some Drive files may not be text-indexed yet). What I found:"
         : "From the library:";
   const answer = `${head}\n${lines.join("\n")}${why ? `\n\n(${why.trim()})` : ""}`;
   if (evidence !== "conflicting" && aiProvider() === "anthropic") {

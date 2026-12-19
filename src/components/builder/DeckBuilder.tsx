@@ -68,7 +68,22 @@ export function DeckBuilder() {
   const createDeck = async () => {
     setBusy(true);
     setError(undefined);
-    const chosen = ids.length ? ids : (found ?? []).filter((f) => !skip.has(f.id)).map((f) => f.id);
+    let list = found;
+    if (!ids.length && !list) {
+      // One click: find the matching Library files first, then write the deck from them.
+      const f = await post({ request, findOnly: true });
+      if (!f.ok) {
+        setBusy(false);
+        return setError(f.error.message);
+      }
+      list = f.data.picks;
+      setFound(list);
+      if (!list.length) {
+        setBusy(false);
+        return setError("No Library files match that request. Try a product name.");
+      }
+    }
+    const chosen = ids.length ? ids : (list ?? []).filter((f) => !skip.has(f.id)).map((f) => f.id);
     const res = await post({ request, assetIds: chosen });
     setBusy(false);
     if (!res.ok) return setError(res.error.message);
@@ -105,8 +120,8 @@ export function DeckBuilder() {
               className="w-full rounded-lg border border-black/10 p-2 text-sm"
             />
           </Field>
-          <Button disabled={busy || request.trim().length < 3} onClick={found ? createDeck : findSources}>
-            {found ? "Create deck with AI" : "Find sources"}
+          <Button disabled={busy || request.trim().length < 3} onClick={createDeck}>
+            {busy ? "Working…" : "Create deck"}
           </Button>
           {found && found.length ? (
             <ul className="flex flex-col gap-1" aria-label="Sources to use">
@@ -132,59 +147,69 @@ export function DeckBuilder() {
             </ul>
           ) : null}
           <p className="text-xs text-muted">
-            Type a product or topic and the matching Library files are found for you. Untick any you don&apos;t want,
-            then create. Ticking files under Refine sources overrides this.
+            Describe the deck. Matching Library files are found for you and used as sources.
           </p>
-          <Field id="db-aud" label="Audience">
-            <TextInput id="db-aud" value={audience} onChange={(e) => setAudience(e.target.value)} />
-          </Field>
-          <Field id="db-purpose" label="Purpose">
-            <TextInput id="db-purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
-          </Field>
-          <Field id="db-format" label="Format">
-            <Select id="db-format" value={format} onChange={(e) => setFormat(e.target.value as "pptx" | "docx")}>
-              <option value="pptx">PowerPoint (pptx)</option>
-              <option value="docx">Word (docx)</option>
-            </Select>
-          </Field>
           <details>
-            <summary className="cursor-pointer text-sm font-medium">Refine sources (optional)</summary>
-            <fieldset>
-              <ResultView loading={loading} result={data}>
-                {(assets) =>
-                  assets.length === 0 ? (
-                    <p className="text-sm text-muted">No accessible assets to build from.</p>
-                  ) : (
-                    <ul className="flex flex-col gap-1">
-                      {assets.map((a) => (
-                        <li key={a.id}>
-                          <label className="flex items-center gap-2 text-sm">
-                            <input type="checkbox" checked={a.id in picked} onChange={() => toggle(a.id, a.title)} />
-                            {a.title} <Badge>{a.library}</Badge>
-                            {a.restricted ? <Badge tone="red">restricted</Badge> : null}
-                          </label>
-                        </li>
-                      ))}
-                    </ul>
-                  )
-                }
-              </ResultView>
-            </fieldset>
+            <summary className="cursor-pointer text-sm font-medium">
+              Advanced: choose sources and export manually
+            </summary>
+            <div className="mt-4 grid gap-5">
+              <Field id="db-aud" label="Audience">
+                <TextInput id="db-aud" value={audience} onChange={(e) => setAudience(e.target.value)} />
+              </Field>
+              <Field id="db-purpose" label="Purpose">
+                <TextInput id="db-purpose" value={purpose} onChange={(e) => setPurpose(e.target.value)} />
+              </Field>
+              <Field id="db-format" label="Format">
+                <Select id="db-format" value={format} onChange={(e) => setFormat(e.target.value as "pptx" | "docx")}>
+                  <option value="pptx">PowerPoint (pptx)</option>
+                  <option value="docx">Word (docx)</option>
+                </Select>
+              </Field>
+              <details>
+                <summary className="cursor-pointer text-sm font-medium">Pick source files yourself</summary>
+                <fieldset>
+                  <ResultView loading={loading} result={data}>
+                    {(assets) =>
+                      assets.length === 0 ? (
+                        <p className="text-sm text-muted">No accessible assets to build from.</p>
+                      ) : (
+                        <ul className="flex flex-col gap-1">
+                          {assets.map((a) => (
+                            <li key={a.id}>
+                              <label className="flex items-center gap-2 text-sm">
+                                <input
+                                  type="checkbox"
+                                  checked={a.id in picked}
+                                  onChange={() => toggle(a.id, a.title)}
+                                />
+                                {a.title} <Badge>{a.library}</Badge>
+                                {a.restricted ? <Badge tone="red">restricted</Badge> : null}
+                              </label>
+                            </li>
+                          ))}
+                        </ul>
+                      )
+                    }
+                  </ResultView>
+                </fieldset>
+              </details>
+              {ids.length === 0 || !audience ? (
+                <p className="text-xs text-muted">
+                  Manual export needs an audience and at least one source file ticked.
+                </p>
+              ) : null}
+              <p className="text-xs text-muted">Output inherits the most restrictive library among its sources.</p>
+              <div className="flex gap-2">
+                <Button variant="secondary" disabled={busy || ids.length === 0 || !audience} onClick={() => run(true)}>
+                  Preview outline
+                </Button>
+                <Button disabled={busy || ids.length === 0 || !audience} onClick={() => run(false)}>
+                  Export {format}
+                </Button>
+              </div>
+            </div>
           </details>
-          {ids.length === 0 || !audience ? (
-            <p className="text-xs text-muted">
-              Manual export needs an audience and at least one file ticked under Refine sources.
-            </p>
-          ) : null}
-          <p className="text-xs text-muted">Output inherits the most restrictive library among its sources.</p>
-          <div className="flex gap-2">
-            <Button variant="secondary" disabled={busy || ids.length === 0 || !audience} onClick={() => run(true)}>
-              Preview outline
-            </Button>
-            <Button disabled={busy || ids.length === 0 || !audience} onClick={() => run(false)}>
-              Export {format}
-            </Button>
-          </div>
           {error ? <ErrorNote message={error} /> : null}
           {aiNote ? <p className="text-sm text-muted">{aiNote}</p> : null}
         </div>
@@ -207,7 +232,7 @@ export function DeckBuilder() {
           {outline ? (
             <OutlinePreview outline={outline} />
           ) : (
-            <p className="text-sm text-muted">Pick sources and preview the outline.</p>
+            <p className="text-sm text-muted">Your deck appears here once created.</p>
           )}
         </div>
       </Card>

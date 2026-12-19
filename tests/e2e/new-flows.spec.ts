@@ -110,3 +110,13 @@ test("linkedin reply templates: create, save, persist, edit and delete", async (
   await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(sel.locator("option", { hasText: "Shorter" })).toHaveCount(0);
 });
+
+test("decks: one box and one Create deck button builds a deck", async ({ page }) => {
+  await page.goto("/builder");
+  await expect(page.getByRole("button", { name: "Create deck" })).toBeDisabled();
+  await page
+    .getByLabel(/describe what you need/i)
+    .fill("partnership pitch deck for accounting firms about AR automation");
+  await page.getByRole("button", { name: "Create deck" }).click();
+  await expect(page.getByText(/Generated/)).toBeVisible({ timeout: 30000 });
+});

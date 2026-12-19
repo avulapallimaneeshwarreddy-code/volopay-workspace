@@ -6,7 +6,7 @@ export default function BuilderPage() {
   return (
     <>
       <LibraryTabs active="/builder" />
-      <PageHeader title="Deck Builder" subtitle="Turn approved sources into an outline, then export." />
+      <PageHeader title="Decks" subtitle="Describe what you need and Hercules builds an editable deck from the Library." />
       <DeckBuilder />
     </>
   );
