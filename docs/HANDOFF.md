@@ -197,7 +197,7 @@ Status: no `netlify.toml` or Netlify workflow is in the repo yet. Nothing here i
 ## 16. Sites, deck work and project links (2026-12-19)
 
 - Vercel (primary): https://volopay-workspace.vercel.app, project `volopay-workspace`, team `basisfi`. Free plan caps at 100 deploys a day.
-- Netlify: a Netlify site was requested as a second deploy target. Its URL and build settings are NOT recorded here and no `netlify.toml` is on `main`; ask the lead thread or the owner for the site URL, then add it here. Section 15 has the plan.
+- Netlify (second target, live per the coordinator 2026-12-19, secrets set in the Netlify UI): https://fanciful-salmiakki-b6d96f.netlify.app. Not independently tested by the handoff keeper; no `netlify.toml` is on `main`. Add this URL to Supabase Auth Site/Redirect URLs (`/auth/callback`) if sign-in links fail there. Section 15 has the plan.
 - GitHub: https://github.com/avulapallimaneeshwarreddy-code/volopay-workspace (`main`).
 - Deck feature (Builder, `src/features/exports`, `src/components/builder`, `src/app/api/exports`): Groq writes slide content, PPTX is Volopay-styled, sources auto-picked from the Library. Owner feedback 2026-12-19: the generated content is weak and the design is not good enough. Work underway in a separate thread to rewrite the slide-content prompt and apply the Volopay design language, using the reference deck `references/Volopay x BDO - Contract to Cash.pdf` (project files). Treat the deck module as the only area open for change; keep its API shape and the rest of the app untouched.
 - Project files folder (shared by all threads): `references/` holds the BDO reference deck; marketing zips are in the project root. Never commit those to git.
